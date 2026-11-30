@@ -1,0 +1,22 @@
+{
+  "checked_on": "2026-11-03",
+  "artifacts": [
+    {
+      "artifact": "triage_model.joblib",
+      "sha256": "ea4762c8eceba50cb470a78e5d29ef52a87e96ad3f58ef8dadaed127d5db35a8",
+      "version": "3.0.0",
+      "target": "ktas_expert",
+      "family": "CLASSICAL_ML",
+      "prediction_ok": true
+    },
+    {
+      "artifact": "ktas_neural_network.joblib",
+      "sha256": "e814a2d957fa5653ad73b10545b4fb3cb669d3a3febdcdfd5f8487d62f83c4df",
+      "version": "3.0.0",
+      "target": "ktas_expert",
+      "family": "NEURAL_NETWORK",
+      "prediction_ok": true
+    }
+  ],
+  "active_artifact_replaced": false
+}

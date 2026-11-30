@@ -1,0 +1,23 @@
+{
+  "reviewed_on": "2026-11-09",
+  "backend_tests": {
+    "command": "python -u -B -m pytest -q -p no:cacheprovider tests",
+    "working_directory": "backend",
+    "passed": 241,
+    "warnings": 138,
+    "elapsed_seconds": 44.12,
+    "exit_code": 0,
+    "new_hybrid_and_ordinal_tests": 49,
+    "warning_context": "Existing test JWT key-length and deprecated HTTP-422 warnings."
+  },
+  "focused_new_tests": {
+    "hybrid_models": 15,
+    "hybrid_fusion": 16,
+    "ordinal_neural": 18
+  },
+  "research_checkpoint_roundtrip": {
+    "verified_by": "ml.training.hybrid_experiments before nested evaluation",
+    "development_rows": 254,
+    "probabilities_match_after_reload": true
+  }
+}

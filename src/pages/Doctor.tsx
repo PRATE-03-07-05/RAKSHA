@@ -9,6 +9,7 @@ import {
 import { api, getDB, facilityName, nextStatuses, isOverdue, followUpState, REF_FLOW, ApiError } from "../store/backend";
 import { useAuth, useApi, useI18n, useToast } from "../store/providers";
 import { Card, StatCard, Pill, RiskBadge, RefStatusBadge, Btn, Spinner, EmptyState, Field, Input, Select, Textarea, Modal, Banner, KV, Avatar, SectionHead, Progress } from "../components/ui";
+import { DashboardHeader } from "../components/DashboardHeader";
 import { PatientRecordPage } from "./RecordPages";
 import { ReferralPanel } from "./FieldWorker";
 import type { Assessment, Referral, RefStatus, Patient, ClinicalQueueItem } from "../lib/types";
@@ -41,18 +42,26 @@ export function DoctorDashboard() {
       if (!cur || a.ts > cur.ts) latestByPatient.set(a.patientId, a);
     });
     const highRisk = [...latestByPatient.values()].filter(a => a.level === "HIGH" || a.level === "CRITICAL").slice(0, 5);
-    const activeEmg = (emgQ.data ?? []).filter(e => e.status === "ACTIVE");
+    const activeEmg = (emgQ.data ?? []).filter(e => e.status !== "RESOLVED");
     return { incoming, waiting, inDept, queue, highRisk, activeEmg };
   }, [refQ.data, apQ.data, emgQ.data, user?.facilityId]);
 
   if (refQ.loading) return <Spinner label={t("loading")} />;
 
+  const role = user!.role;
+  const primaryAction: { to: string; label: Parameters<typeof t>[0] } = role === "SPECIALIST"
+    ? { to: "/app/tele", label: "teleconsultation" }
+    : role === "CHC_DOCTOR"
+      ? { to: "/app/referrals", label: "referrals" }
+      : { to: "/app/queue", label: "patientQueue" };
+
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-clay-600">{facilityName(user!.facilityId)} · {t("welcome")}</p>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-brand-950 sm:text-3xl">{user!.name}</h1>
-      </div>
+      <DashboardHeader role={role} eyebrow={facilityName(user!.facilityId)} title={user!.name} compact>
+        <Link to={primaryAction.to} className="dashboard-action saffron-action mt-4">
+          {t(primaryAction.label)} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </Link>
+      </DashboardHeader>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="In queue today" value={derived.queue.length + derived.inDept.length} sub={`${derived.inDept.length} referred patients in department`} icon={<ListOrdered className="h-4 w-4" />} onClick={() => nav("/app/queue")} />
@@ -233,7 +242,7 @@ export function QueuePage() {
           <Card key={row.id}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="font-display w-8 text-center text-xl font-extrabold text-brand-300">{i + 1}</span>
+                <span className="font-display w-8 text-center text-xl font-extrabold text-brand-600">{i + 1}</span>
                 <Avatar name={row.patientName} />
                 <div>
                   <p className="text-sm font-bold text-brand-950">{row.patientName}</p>
@@ -616,7 +625,8 @@ export function EmergencyPage() {
     setBusy(id);
     try {
       await api.redeemSmsCommand(user as never, id, tokens[id] ?? "");
-      toast("Command verified — alarm triggered at receiving facility.", "success");
+      toast("Emergency acknowledged.", "success");
+      emgQ.reload();
     } catch (e) { toast(e instanceof Error ? e.message : "Rejected", "error"); }
     setBusy(null);
   };
@@ -626,7 +636,7 @@ export function EmergencyPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <SectionHead kicker="Critical events" title={t("emergency")} />
-      <Banner tone="info">Push notifications use an isolated FCM adapter (in-app simulation here). The SMS fallback sends only <span className="font-mono font-bold">EMERGENCY|EVENT_ID|ONE_TIME_TOKEN</span> — never medical data. Tokens expire in 10 minutes and replay is blocked.</Banner>
+      <Banner tone="info">Emergency alerts appear in Raksha. SMS and push delivery are simulated in this demo. A valid one-time token acknowledges an active event.</Banner>
       {list.length === 0 && <EmptyState icon={<Siren className="h-8 w-8" />} title="No emergency events" hint="Doctors can raise an emergency from any patient record." />}
       {list.map(e => {
         const p = getDB().patients.find(x => x.id === e.patientId);
@@ -670,7 +680,7 @@ export function EmergencyPage() {
             </div>
             {e.status !== "RESOLVED" && (
               <div className="mt-3 flex justify-end">
-                <Btn size="sm" variant="secondary" onClick={() => { void api.resolveEmergency(user as never, e.id).then(() => toast("Emergency resolved.", "success")).catch(err => toast(err instanceof Error ? err.message : "Failed", "error")); }}><CheckCircle2 className="h-4 w-4" /> Mark resolved</Btn>
+                <Btn size="sm" variant="secondary" onClick={() => { void api.resolveEmergency(user as never, e.id).then(() => { toast("Emergency resolved.", "success"); emgQ.reload(); }).catch(err => toast(err instanceof Error ? err.message : "Failed", "error")); }}><CheckCircle2 className="h-4 w-4" /> Mark resolved</Btn>
               </div>
             )}
           </Card>

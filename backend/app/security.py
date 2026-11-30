@@ -36,11 +36,12 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 # ---------------------------------------------------------------------- JWT
 
-def create_access_token(user_id: str, role: str) -> str:
+def create_access_token(user_id: str, role: str, session_version: int = 0) -> str:
     now = datetime.now(timezone.utc)
     payload = {
         "sub": user_id,
         "role": role,
+        "session_version": session_version,
         "iat": now,
         "exp": now + timedelta(minutes=settings.access_token_expire_minutes),
     }
@@ -54,7 +55,7 @@ def decode_token(token: str) -> dict:
 
 # -------------------------------------------------------------- dependencies
 
-async def get_current_user(
+def get_current_user(
     request: Request,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
     db: Annotated[Session, Depends(get_db)],
@@ -76,6 +77,8 @@ async def get_current_user(
     user = db.get(User, user_id)
     if user is None or not user.is_active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "User not found or disabled")
+    if payload.get("session_version", 0) != user.session_version:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Session revoked")
     request.state.actor = user
     return user
 

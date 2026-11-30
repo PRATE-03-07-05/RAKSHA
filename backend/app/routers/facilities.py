@@ -72,7 +72,7 @@ def get_resources(facility_id: str, _: CurrentUser, db: DB):
 def update_resources(facility_id: str, body: FacilityResourceUpdate, user: CurrentUser, db: DB):
     if user.role != Role.DISTRICT_ADMIN and user.facility_id != facility_id:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "You can only update resources of your own facility")
-    r = db.get(FacilityResource, facility_id)
+    r = db.get(FacilityResource, facility_id, with_for_update=True)
     if r is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No resource record — run seed.py")
     from ..models import ResourceAvailability as _RA
@@ -81,6 +81,8 @@ def update_resources(facility_id: str, body: FacilityResourceUpdate, user: Curre
         value = getattr(body, field)
         if value is not None:
             setattr(r, field, value)
+    if r.available_beds > r.total_beds or r.icu_beds > r.total_beds:
+        raise HTTPException(422, "Available beds and ICU beds cannot exceed the total bed count")
     for field in ("cbc", "xray", "ultrasound"):
         value = getattr(body, field)
         if value is not None:

@@ -18,7 +18,7 @@
  *    utilities (decision support only — never a diagnosis).
  */
 import { rq, ApiError, getToken, setToken, TOKEN_KEY } from "../lib/http";
-import { syncOpsAll, syncOpsPut, syncOpsRemove, cachedPatientsAll, cachedPatientsPutMany, cachedReferralsAll, cachedReferralsPutMany, cachedFollowupsAll, cachedFollowupsPutMany, metaSet, metaGet } from "../lib/idb";
+import { syncOpsAll, syncOpsPut, syncOpsRemove, unassignedSyncCount, cachedPatientsAll, cachedPatientsPutMany, cachedReferralsAll, cachedReferralsPutMany, cachedFollowupsAll, cachedFollowupsPutMany, metaSet, metaGet } from "../lib/idb";
 import { assessRisk } from "../lib/triage";
 import { uid, todayISO, daysUntil } from "../lib/utils";
 import type {
@@ -87,8 +87,31 @@ export function patientName(id: string): string {
 let offlineProbe: () => boolean = () => false;
 export function setOfflineProbe(fn: () => boolean) { offlineProbe = fn; }
 
-let syncBridge: { persist?: (op: SyncOp) => void; drain?: (ids: string[]) => void } = {};
-export function registerSyncBridge(b: typeof syncBridge) { syncBridge = b; }
+let sessionOwnerId: string | undefined;
+let sessionScope: string | undefined;
+const OFFLINE_SESSION_KEY = "raksha.offline-user.v1";
+
+function rememberSession(user: User) {
+  const scope = offlineScope(user);
+  if (sessionScope !== scope) cache = emptyDB();
+  sessionOwnerId = user.id;
+  sessionScope = scope;
+  _sessionFacilityId = user.facilityId;
+  try { localStorage.setItem(OFFLINE_SESSION_KEY, JSON.stringify(user)); } catch { /* storage unavailable */ }
+}
+
+function offlineScope(user: Pick<User, "id" | "role" | "facilityId">) {
+  return `${user.id}:${user.role}:${user.facilityId ?? ""}`;
+}
+
+function offlineSession(token: string): User | null {
+  try {
+    const user = JSON.parse(localStorage.getItem(OFFLINE_SESSION_KEY) ?? "null") as User | null;
+    const encoded = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const claims = JSON.parse(atob(encoded)) as { sub: string; exp: number };
+    return user && claims.sub === user.id && claims.exp * 1000 > Date.now() ? user : null;
+  } catch { return null; }
+}
 
 const OFFLINE_MSG = "This action needs a live connection to the RAKSHA server — retry when online.";
 function requireOnline(): void {
@@ -96,10 +119,11 @@ function requireOnline(): void {
 }
 
 /** Queue an offline-safe create: replica + IndexedDB (PENDING). */
-function queue(entity: string, operation: "create" | "update", payload: Record<string, unknown>, label: string): SyncOp {
-  const op: SyncOp = { id: uid("op"), ts: Date.now(), entity, label, status: "PENDING", attempts: 0, operation, payload };
+async function queue(ownerId: string, entity: string, operation: "create" | "update", payload: Record<string, unknown>, label: string): Promise<SyncOp> {
+  const op: SyncOp = { id: uid("op"), ownerId, ts: Date.now(), entity, label, status: "PENDING", attempts: 0, operation, payload };
+  await syncOpsPut(op);
+  if (sessionOwnerId !== ownerId) return op;
   cache.sync.unshift(op);
-  syncBridge.persist?.(op);
   save();
   return op;
 }
@@ -186,12 +210,31 @@ function mapAssessment(a: AnyObj): Assessment {
       spo2: snap.spo2 ?? undefined, hr: snap.heart_rate ?? snap.hr ?? undefined,
       rr: snap.respiratory_rate ?? snap.rr ?? undefined, age: snap.age ?? 0,
       pregnant: snap.pregnant ?? false, conditions: snap.conditions ?? [],
-      severity: snap.severity_reported ?? snap.severity ?? "MODERATE",
+      severity: snap.severity_reported ?? snap.severity ?? undefined,
+      chiefComplaint: snap.chief_complaint ?? "",
+      painScore: snap.pain_score ?? undefined, painPresent: snap.pain_present ?? "UNKNOWN",
+      mentalStatus: snap.mental_status ?? "UNKNOWN", injury: snap.injury ?? "UNKNOWN",
+      researchModel: snap.research_model ?? undefined, esiIntake: snap.esi_intake ?? undefined,
     },
     level: a.level, factors: (a.factors ?? []).map(mapFactor),
     recommendation: a.recommendation, version: a.rule_version,
     confirmed: !!a.confirmed, confirmedBy: a.confirmed_by_name ?? undefined,
     confirmedAt: a.confirmed_at ? ep(a.confirmed_at) : undefined,
+    ...mapModelMetadata(a.decision_support ?? {}),
+  };
+}
+
+function mapModelMetadata(a: AnyObj): Partial<Assessment> {
+  return {
+    mode: a.mode ?? undefined, confidence: a.confidence ?? undefined,
+    ktasLevel: a.ktas_level ?? undefined, ktasProbabilities: a.ktas_probabilities ?? undefined,
+    esi: a.esi ?? undefined,
+    modelName: a.model_name ?? undefined, modelVersion: a.model_version ?? undefined,
+    modelFamily: a.model_family ?? undefined,
+    modelFeatures: a.model_features ?? [], missingFeatures: a.missing_features ?? [],
+    modelFactors: (a.model_factors ?? []).map((f: AnyObj) => ({
+      label: f.label, detail: `${f.weight}% global weight (training data)`, severity: "info" as const,
+    })), fallbackReason: a.fallback_reason ?? undefined,
   };
 }
 
@@ -373,7 +416,7 @@ export const PERMS: Record<Role, string[]> = {
   DISTRICT_ADMIN: ["admin.read", "patient.search", "patient.record", "audit.read"],
 };
 
-function requireUser(tokenUser: User | null): User {
+function requireUser<T extends Pick<User, "id">>(tokenUser: T | null): T {
   if (!tokenUser) throw new ApiError(401, "Authentication required.");
   return tokenUser;
 }
@@ -419,31 +462,35 @@ export function followUpState(f: FollowUp): "COMPLETED" | "DUE_TODAY" | "OVERDUE
  *  latest assessments + sync baseline). Failures are non-fatal: the offline
  *  banner and empty states handle a downed server. */
 async function warmCacheFor(user: User): Promise<void> {
+  const token = getToken();
+  const active = () => token === getToken() && sessionOwnerId === user.id;
   try {
-    const facs = await rq<AnyObj[]>("GET", "/facilities");
-    cache.facilities = await Promise.all(facs.map(async f => {
-      let res: AnyObj | null = null;
-      try { res = await rq<AnyObj>("GET", `/facilities/${f.id}/resources`); } catch { res = null; }
-      return mapFacility(f, res);
-    }));
-    const page = await rq<AnyObj>("GET", user.role === "PATIENT" ? "/patients?limit=10" : "/patients?q=&limit=200");
-    const mappedPatients = (page.items ?? []).map(mapPatient);
+    await loadFacilities();
+    if (!active()) return;
+    const page = await rq<AnyObj>("GET", user.role === "PATIENT" ? "/patients?limit=10" : "/patients?limit=100");
+    if (!active()) return;
+    const nextPage = user.role !== "PATIENT" && page.total > 100
+      ? await rq<AnyObj>("GET", "/patients?limit=100&offset=100")
+      : null;
+    const mappedPatients = [...(page.items ?? []), ...(nextPage?.items ?? [])].map(mapPatient);
+    if (!active()) return;
     mergeMany(cache.patients, mappedPatients);
     if (user.role !== "PATIENT") {
       // Offline field cache — only what this role is already permitted to see.
-      void cachedPatientsPutMany(mappedPatients);
-      void metaSet("lastWarmAt", Date.now());
+      void cachedPatientsPutMany(offlineScope(user), mappedPatients);
     }
     if (user.role !== "PATIENT") {
       const asess = await rq<AnyObj[]>("GET", "/triage/assessments/latest").catch(() => [] as AnyObj[]);
+      if (!active()) return;
       mergeMany(cache.assessments, asess.map(mapAssessment));
     }
     const sync = await rq<AnyObj>("GET", "/sync/status").catch(() => null);
+    if (!active()) return;
     if (sync) {
       cache.syncBaseline.synced = sync.applied ?? 0;
       cache.lastSyncAt = sync.last_sync_at ? ep(sync.last_sync_at) : cache.lastSyncAt;
-      void metaSet("syncBaseline", cache.syncBaseline.synced);
-      if (cache.lastSyncAt) void metaSet("lastSyncAt", cache.lastSyncAt);
+      void metaSet(`syncBaseline:${user.id}`, cache.syncBaseline.synced);
+      if (cache.lastSyncAt) void metaSet(`lastSyncAt:${user.id}`, cache.lastSyncAt);
     }
     save();
   } catch {
@@ -454,9 +501,13 @@ async function warmCacheFor(user: User): Promise<void> {
 /* ------------------------------------------- shared internals (no `this`) */
 
 async function fetchPatientAccess(u: User, id: string, purpose: string) {
-  const p = mapPatient(await rq<AnyObj>("GET", `/patients/${id}`, { headers: { "X-Access-Purpose": purpose } }));
+  const cached = offlineProbe()
+    ? cache.patients.find(p => p.id === id) ?? (await cachedPatientsAll(offlineScope(u)) as Patient[]).find(p => p.id === id)
+    : undefined;
+  if (offlineProbe() && !cached) throw new ApiError(503, "This patient is not cached for offline access.");
+  const p = cached ?? mapPatient(await rq<AnyObj>("GET", `/patients/${id}`, { headers: { "X-Access-Purpose": purpose } }));
   upsert(cache.patients, p);
-  const restricted = p.consent === "LIMITED";
+  const restricted = p.consent === "LIMITED" && u.role !== "PATIENT" && u.role !== "DISTRICT_ADMIN";
   return {
     patient: p, restricted, consent: p.consent,
     accessedBy: { name: u.name, role: u.role, purpose, at: Date.now() },
@@ -466,7 +517,7 @@ async function fetchPatientAccess(u: User, id: string, purpose: string) {
 async function listReferralsFor(u: User, opts?: { patientId?: string }): Promise<Referral[]> {
   if (offlineProbe()) {
     if (cache.referrals.length === 0) {
-      const cached = await cachedReferralsAll().catch(() => [] as Referral[]);
+      const cached = await cachedReferralsAll(offlineScope(u)).catch(() => [] as Referral[]);
       mergeMany(cache.referrals, cached as Referral[]);
     }
     let list = cache.referrals;
@@ -475,35 +526,50 @@ async function listReferralsFor(u: User, opts?: { patientId?: string }): Promise
   }
   const page = await rq<{ items?: AnyObj[] }>("GET", "/referrals?limit=200");
   const list: Referral[] = (page.items ?? []).map((r: AnyObj) => mapReferral(r));
-  mergeMany(cache.referrals, list);
-  if (u.role !== "PATIENT") void cachedReferralsPutMany(list);
+  if (sessionOwnerId === u.id) mergeMany(cache.referrals, list);
+  if (u.role !== "PATIENT") void cachedReferralsPutMany(offlineScope(u), list);
   const filtered = opts?.patientId ? list.filter((r: Referral) => r.patientId === opts.patientId) : list;
   void u;
   return [...filtered].sort((a: Referral, b: Referral) => b.ts - a.ts);
 }
 
 async function loadFacilities(): Promise<Facility[]> {
+  const token = getToken();
   const facs = await rq<AnyObj[]>("GET", "/facilities");
   const mapped = await Promise.all(facs.map(async f => {
     let res: AnyObj | null = null;
     try { res = await rq<AnyObj>("GET", `/facilities/${f.id}/resources`); } catch { res = null; }
     return mapFacility(f, res);
   }));
-  cache.facilities = mapped;
-  save();
+  if (token === getToken()) {
+    cache.facilities = mapped;
+    save();
+  }
   return mapped;
 }
 
-async function buildSyncState() {
-  const idbOps = await syncOpsAll().catch(() => [] as SyncOp[]);
-  // Merge queued ops the replica doesn't know about (e.g. fresh page load).
-  idbOps.forEach(o => { if (o.status !== "SYNCED" && !cache.sync.some(x => x.id === o.id)) cache.sync.unshift(o); });
+interface SyncState {
+  ops: SyncOp[];
+  pending: number;
+  failed: number;
+  synced: number;
+  lastSyncAt: number | null;
+  unassigned: number;
+}
+
+async function buildSyncState(): Promise<SyncState> {
+  const ownerId = sessionOwnerId;
+  const idbOps = ownerId ? await syncOpsAll(ownerId) : [];
+  if (ownerId !== sessionOwnerId) return buildSyncState();
+  cache.sync = [...cache.sync.filter(op => op.status === "SYNCED"), ...idbOps.filter(op => op.status !== "SYNCED")];
   // Restore persisted baseline after reload (SYNCED history is memory-only).
-  if (cache.syncBaseline.synced === 0) {
-    const saved = await metaGet<number>("syncBaseline").catch(() => null);
+  if (ownerId && cache.syncBaseline.synced === 0) {
+    const saved = await metaGet<number>(`syncBaseline:${ownerId}`).catch(() => null);
+    if (ownerId !== sessionOwnerId) return buildSyncState();
     if (typeof saved === "number" && saved > 0) cache.syncBaseline.synced = saved;
     if (!cache.lastSyncAt) {
-      const last = await metaGet<number>("lastSyncAt").catch(() => null);
+      const last = await metaGet<number>(`lastSyncAt:${ownerId}`).catch(() => null);
+      if (ownerId !== sessionOwnerId) return buildSyncState();
       if (typeof last === "number") cache.lastSyncAt = last;
     }
   }
@@ -513,6 +579,7 @@ async function buildSyncState() {
     failed: cache.sync.filter(o => o.status === "FAILED").length,
     synced: cache.syncBaseline.synced + cache.sync.filter(o => o.status === "SYNCED").length,
     lastSyncAt: cache.lastSyncAt,
+    unassigned: ownerId ? await unassignedSyncCount() : 0,
   };
 }
 
@@ -521,7 +588,9 @@ async function buildSyncState() {
 export const api = {
   /* ---- health (GET /health) */
   async health() {
-    return rq<{ status: string; database: string; version: string }>("GET", "/health");
+    const health = await rq<{ status: string; database: string; version: string }>("GET", "/health", { timeoutMs: 5000 });
+    if (health.status !== "ok") throw new ApiError(503, "Database unavailable");
+    return health;
   },
 
   /* ---- auth */
@@ -530,34 +599,41 @@ export const api = {
       "POST", "/auth/login", { body: { email: email.trim().toLowerCase(), password } });
     setToken(res.access_token);
     const user = mapUser(res.user);
-    _sessionFacilityId = user.facilityId;
+    rememberSession(user);
     void warmCacheFor(user);
     return { token: res.access_token, user };
   },
 
   /** Restore the session via GET /auth/me (real JWT validation server-side). */
   async sessionUser(): Promise<User | null> {
-    if (!getToken()) return null;
+    const token = getToken();
+    if (!token) return null;
     try {
-      const me = await rq<AnyObj>("GET", "/auth/me");
+      const me = await rq<AnyObj>("GET", "/auth/me", { timeoutMs: 5000 });
+      if (token !== getToken()) return null;
       const user = mapUser(me);
-      _sessionFacilityId = user.facilityId;
+      rememberSession(user);
       void warmCacheFor(user);
       return user;
-    } catch {
-      setToken(null);
+    } catch (error) {
+      if (error instanceof ApiError && (error.status === 0 || error.status >= 500)) {
+        const cached = offlineSession(token);
+        if (cached && token === getToken()) {
+          rememberSession(cached);
+          return cached;
+        }
+      }
+      if (token === getToken()) setToken(null);
       return null;
     }
   },
 
-  logout(user: User) {
-    void user;
+  logout() {
     setToken(null);
+    try { localStorage.removeItem(OFFLINE_SESSION_KEY); } catch { /* storage unavailable */ }
+    sessionOwnerId = undefined;
+    sessionScope = undefined;
     _sessionFacilityId = undefined;
-    // Prevent cross-user data leak: clear in-memory replica. IDB queue is
-    // per-device; pending ops from the previous user are left in IDB but
-    // scoped check in syncNow filters by user? For safety, keep queue but
-    // drop cached patients/referrals from memory.
     cache = emptyDB();
     save();
   },
@@ -568,7 +644,7 @@ export const api = {
     if (offlineProbe()) {
       // Hydrate the replica from the IndexedDB field cache (survives restarts).
       if (cache.patients.length === 0) {
-        const cached = await cachedPatientsAll().catch(() => [] as Patient[]);
+        const cached = await cachedPatientsAll(offlineScope(u)).catch(() => [] as Patient[]);
         mergeMany(cache.patients, cached as Patient[]);
       }
       const term = q.trim().toLowerCase();
@@ -578,8 +654,7 @@ export const api = {
     }
     const page = await rq<{ items?: AnyObj[] }>("GET", `/patients?q=${encodeURIComponent(q)}&limit=100`);
     const list: Patient[] = (page.items ?? []).map(mapPatient);
-    mergeMany(cache.patients, list);
-    void u;
+    if (sessionOwnerId === u.id) mergeMany(cache.patients, list);
     return list;
   },
 
@@ -597,13 +672,13 @@ export const api = {
       pregnant: !!data.pregnant, consent_granted: true,
     };
     if (offlineProbe()) {
-      const localId = uid("p");
+      const localId = crypto.randomUUID();
       const p: Patient = {
         ...data, id: localId, rakId: "RAK-PAT-2026-·····", ashaId: u.id, ashaName: u.name,
         phcId: u.facilityId ?? "", consent: "ACTIVE", createdAt: Date.now(),
       };
-      upsert(cache.patients, p);
-      queue("patient", "create", { ...payload, id: localId }, `Register patient — ${p.name}`);
+      await queue(u.id, "patient", "create", { ...payload, id: localId }, `Register patient — ${p.name}`);
+      if (sessionOwnerId === u.id) upsert(cache.patients, p);
       return p;
     }
     const p = mapPatient(await rq<AnyObj>("POST", "/patients", { body: payload }));
@@ -618,16 +693,16 @@ export const api = {
     const u = requireUser(user);
     if (offlineProbe()) {
       const v: Visit = {
-        id: uid("v"), workerId: u.id, workerName: u.name, role: u.role, facilityId: u.facilityId,
+        id: crypto.randomUUID(), workerId: u.id, workerName: u.name, role: u.role, facilityId: u.facilityId,
         ts: Date.now(), type: data.type, patientId: data.patientId, symptoms: data.symptoms,
         complaint: data.complaint, observations: data.observations, notes: data.notes, location: data.location,
       };
-      upsert(cache.visits, v);
-      queue("visit", "create", {
+      await queue(u.id, "visit", "create", {
         id: v.id, patient_id: data.patientId, worker_id: u.id, symptoms: data.symptoms,
         complaint: data.complaint, observations: data.observations, notes: data.notes,
         location: data.location, source: "FIELD",
       }, `Visit — ${patientName(data.patientId)}`);
+      if (sessionOwnerId === u.id) upsert(cache.visits, v);
       return v;
     }
     const v = mapVisit(await rq<AnyObj>("POST", `/patients/${data.patientId}/visits`, {
@@ -643,16 +718,16 @@ export const api = {
     const u = requireUser(user);
     if (offlineProbe()) {
       const v: Vitals = {
-        id: uid("vt"), workerId: u.id, workerName: u.name, facilityId: u.facilityId, ts: Date.now(),
+        id: crypto.randomUUID(), workerId: u.id, workerName: u.name, facilityId: u.facilityId, ts: Date.now(),
         patientId: data.patientId, sys: data.sys, dia: data.dia, temp: data.temp, spo2: data.spo2,
         hr: data.hr, rr: data.rr, weight: data.weight, device: data.device,
       };
-      upsert(cache.vitals, v);
-      queue("vital", "create", {
+      await queue(u.id, "vital", "create", {
         id: v.id, patient_id: data.patientId, recorded_by_id: u.id,
         systolic: data.sys, diastolic: data.dia, temperature: data.temp, spo2: data.spo2,
         heart_rate: data.hr, respiratory_rate: data.rr, weight_kg: data.weight, device: data.device,
       }, `Vitals — ${patientName(data.patientId)}`);
+      if (sessionOwnerId === u.id) upsert(cache.vitals, v);
       return v;
     }
     const v = mapVitals(await rq<AnyObj>("POST", `/patients/${data.patientId}/vitals`, {
@@ -668,9 +743,26 @@ export const api = {
   },
 
   /* ---- triage (POST /triage/assess — decision support, not a diagnosis) */
-  async assessTriage(user: User | null, patientId: string, input: TriageInput) {
+  async assessTriage(user: User | null, patientId: string, input: TriageInput, intake?: {
+    submissionId: string;
+    visit?: { complaint: string; symptoms: string[]; observations: string; notes: string; location: string };
+    vitals?: { systolic?: number; diastolic?: number; temperature?: number; spo2?: number; heart_rate?: number;
+      respiratory_rate?: number; weight_kg?: number; device?: string };
+  }) {
     const u = requireUser(user);
     const has = (...keys: string[]) => input.symptoms.some(s => keys.some(k => s.toLowerCase().includes(k)));
+    const payload = {
+      patient_id: patientId, age: input.age, spo2: input.spo2, respiratory_rate: input.rr,
+      temperature: input.temp, heart_rate: input.hr, cough: has("cough"),
+      breathing_difficulty: has("breath"), chest_pain: has("chest"),
+      pregnant: !!input.pregnant, conditions: input.conditions,
+      severity_reported: input.severity, symptoms: input.symptoms,
+      chief_complaint: input.chiefComplaint,
+      systolic: input.sys, diastolic: input.dia, pain_score: input.painScore,
+      pain_present: input.painPresent, mental_status: input.mentalStatus, injury: input.injury,
+      research_model: input.researchModel, esi_intake: input.esiIntake,
+      submission_id: intake?.submissionId, visit: intake?.visit, vitals: intake?.vitals,
+    };
     if (offlineProbe()) {
       // OFFLINE HONESTY: the ML model runs server-side, so no ML result is
       // produced here. We show a clearly-labelled provisional read from the
@@ -678,38 +770,24 @@ export const api = {
       // server re-evaluates with the active decision-support engine on sync.
       const result = assessRisk(input);
       const a: Assessment = {
-        id: uid("as"), patientId, workerId: u.id, workerName: u.name, role: u.role, ts: Date.now(),
+        id: intake?.submissionId ?? crypto.randomUUID(), patientId, workerId: u.id, workerName: u.name, role: u.role, ts: Date.now(),
         inputs: { ...input }, level: result.level, factors: result.factors,
         recommendation: result.recommendation, version: "offline — pending server assessment",
         confirmed: false, mode: "OFFLINE_PROVISIONAL", pendingSync: true,
       };
-      upsert(cache.assessments, a);
-      queue("assessment", "create", {
-        id: a.id, patient_id: patientId,
-        input: {
-          age: input.age, spo2: input.spo2, temp: input.temp, hr: input.hr, rr: input.rr,
-          cough: has("cough"), breathing_difficulty: has("breath"), chest_pain: has("chest"),
-          pregnant: !!input.pregnant, conditions: input.conditions,
-          severity: input.severity, symptoms: input.symptoms,
-        },
+      await queue(u.id, "assessment", "create", {
+        id: a.id, patient_id: patientId, input: payload,
       }, `Triage inputs — ${patientName(patientId)} (server will assess)`);
+      if (sessionOwnerId === u.id) upsert(cache.assessments, a);
       return a;
     }
-    const res = await rq<AnyObj>("POST", "/triage/assess", {
-      body: {
-        patient_id: patientId, age: input.age, spo2: input.spo2, respiratory_rate: input.rr,
-        temperature: input.temp, heart_rate: input.hr, cough: has("cough"),
-        breathing_difficulty: has("breath"), chest_pain: has("chest"),
-        pregnant: !!input.pregnant, conditions: input.conditions,
-        severity_reported: input.severity, symptoms: input.symptoms,
-      },
-    });
+    const res = await rq<AnyObj>("POST", "/triage/assess", { body: payload });
     const a: Assessment = {
       id: res.assessment_id ?? uid("as"), patientId, workerId: u.id, workerName: u.name, role: u.role,
       ts: Date.now(), inputs: { ...input }, level: res.risk_level,
       factors: (res.contributing_factors ?? []).map(mapFactor),
       recommendation: res.recommended_action, version: res.rule_version, confirmed: false,
-      mode: res.mode ?? undefined, confidence: res.confidence ?? undefined,
+      ...mapModelMetadata(res),
     };
     upsert(cache.assessments, a);
     recordSynced("triage", `Triage (${a.level}) — ${patientName(patientId)}`);
@@ -717,12 +795,22 @@ export const api = {
     return a;
   },
 
-  async confirmAssessment(user: User | null, assessmentId: string) {
-    const u = requireUser(user);
+  async confirmAssessment(user: Pick<User, "id"> | null, assessmentId: string): Promise<Assessment> {
+    requireUser(user);
     requireOnline();
-    await rq("POST", `/triage/assessments/${assessmentId}/confirm`);
-    const a = cache.assessments.find(x => x.id === assessmentId);
-    if (a) { a.confirmed = true; a.confirmedBy = u.name; a.confirmedAt = Date.now(); }
+    try {
+      await rq("POST", `/triage/assessments/${encodeURIComponent(assessmentId)}/confirm`);
+    } catch (e) {
+      if (!(e instanceof ApiError) || e.status !== 409) throw e;
+    }
+    return api.getAssessment(user, assessmentId);
+  },
+
+  async getAssessment(user: Pick<User, "id"> | null, assessmentId: string): Promise<Assessment> {
+    requireUser(user);
+    requireOnline();
+    const a = mapAssessment(await rq<AnyObj>("GET", `/triage/assessments/${encodeURIComponent(assessmentId)}`));
+    upsert(cache.assessments, a);
     save();
     return a;
   },
@@ -758,45 +846,36 @@ export const api = {
     }
   },
 
-  async createReferral(user: User | null, data: { patientId: string; fromFacilityId: string; toFacilityId: string; reason: string; priority: Priority; clinicalSummary: string; vitalsSnapshot?: string; expectedDate: string; followUpDate?: string }) {
+  async createReferral(user: User | null, data: { patientId: string; fromFacilityId: string; toFacilityId: string; reason: string; priority: Priority; clinicalSummary: string; vitalsSnapshot?: string; expectedDate: string; followUpDate?: string; submissionId?: string }) {
     const u = requireUser(user);
     requirePerm(u, "referral.create");
     const payload: AnyObj = {
       patient_id: data.patientId, from_facility_id: data.fromFacilityId, to_facility_id: data.toFacilityId,
       reason: data.reason, priority: data.priority, clinical_summary: data.clinicalSummary,
       vitals_snapshot: data.vitalsSnapshot, expected_date: data.expectedDate,
+      follow_up_date: data.followUpDate || undefined, submission_id: data.submissionId,
     };
     if (offlineProbe()) {
       const now = Date.now();
-      const localId = uid("ref");
+      const localId = data.submissionId ?? crypto.randomUUID();
       const r: Referral = {
         id: localId, code: "REF-PENDING-SYNC", patientId: data.patientId,
         fromFacilityId: data.fromFacilityId, toFacilityId: data.toFacilityId,
         createdBy: u.id, createdByName: u.name, creatorRole: u.role, ts: now,
         reason: data.reason, priority: data.priority, clinicalSummary: data.clinicalSummary,
         vitalsSnapshot: data.vitalsSnapshot, expectedDate: data.expectedDate, status: "SENT",
+        followUpDate: data.followUpDate,
         pendingSync: true, // NOT delivered until the sync batch is confirmed by the server
         events: [
           { id: uid("rev"), ts: now, actorId: u.id, actorName: u.name, role: u.role, from: null, to: "CREATED", facilityId: data.fromFacilityId },
           { id: uid("rev"), ts: now + 1, actorId: u.id, actorName: u.name, role: u.role, from: "CREATED", to: "SENT", facilityId: data.fromFacilityId, notes: "Queued offline — dispatches on sync" },
         ],
       };
-      upsert(cache.referrals, r);
-      queue("referral", "create", { ...payload, id: localId, created_by_id: u.id }, `Referral — ${patientName(data.patientId)}`);
-      if (data.followUpDate) {
-        const f: FollowUp = { id: uid("fu"), patientId: data.patientId, referralId: localId, date: data.followUpDate, assigneeRole: "ASHA", notes: `Post-referral follow-up (${facilityName(data.toFacilityId)})`, status: "SCHEDULED" };
-        upsert(cache.followups, f);
-        queue("followup", "create", { id: f.id, patient_id: data.patientId, referral_id: localId, scheduled_date: data.followUpDate, notes: f.notes, assignee_role: "ASHA" }, `Follow-up — ${patientName(data.patientId)}`);
-      }
+      await queue(u.id, "referral", "create", { ...payload, id: localId }, `Referral — ${patientName(data.patientId)}`);
+      if (sessionOwnerId === u.id) upsert(cache.referrals, r);
       return r;
     }
-    const created = await rq<AnyObj>("POST", "/referrals", { body: payload });
-    if (data.followUpDate) {
-      await rq("POST", `/referrals/${created.id}/followup`, {
-        body: { scheduled_date: data.followUpDate, notes: `Post-referral follow-up (${facilityName(data.toFacilityId)})`, assignee_role: "ASHA" },
-      });
-    }
-    const detail = await rq<AnyObj>("GET", `/referrals/${created.id}`);
+    const detail = await rq<AnyObj>("POST", "/referrals", { body: payload });
     const r = mapReferral(detail, detail.events ?? []);
     upsert(cache.referrals, r);
     recordSynced("referral", `Referral — ${patientName(data.patientId)}`);
@@ -819,12 +898,12 @@ export const api = {
   async scheduleFollowUp(user: User | null, data: { patientId: string; referralId?: string; date: string; notes: string; assigneeRole: Role }) {
     const u = requireUser(user);
     if (offlineProbe()) {
-      const f: FollowUp = { id: uid("fu"), ...data, status: "SCHEDULED" };
-      upsert(cache.followups, f);
-      queue("followup", "create", {
+      const f: FollowUp = { id: crypto.randomUUID(), ...data, status: "SCHEDULED" };
+      await queue(u.id, "followup", "create", {
         id: f.id, patient_id: data.patientId, referral_id: data.referralId,
         scheduled_date: data.date, notes: data.notes, assignee_role: data.assigneeRole,
       }, `Follow-up — ${patientName(data.patientId)}`);
+      if (sessionOwnerId === u.id) upsert(cache.followups, f);
       return f;
     }
     const body = { scheduled_date: data.date, notes: data.notes, assignee_role: data.assigneeRole };
@@ -838,19 +917,20 @@ export const api = {
     return f;
   },
 
-  async listFollowUps(user: User | null) {
+  async listFollowUps(user: User | null, patientId?: string) {
     const u = requireUser(user);
     if (offlineProbe()) {
       if (cache.followups.length === 0) {
-        const cached = await cachedFollowupsAll().catch(() => [] as FollowUp[]);
+        const cached = await cachedFollowupsAll(offlineScope(u)).catch(() => [] as FollowUp[]);
         mergeMany(cache.followups, cached as FollowUp[]);
       }
-      return [...cache.followups].sort((a, b) => a.date.localeCompare(b.date));
+      return cache.followups.filter(f => !patientId || f.patientId === patientId).sort((a, b) => a.date.localeCompare(b.date));
     }
-    const rows = await rq<AnyObj[]>("GET", "/followups/all");
+    if (u.role === "PATIENT" && !patientId) return [];
+    const rows = await rq<AnyObj[]>("GET", patientId ? `/patients/${encodeURIComponent(patientId)}/followups` : "/followups/all");
     const list = rows.map(mapFollowUp);
-    mergeMany(cache.followups, list);
-    if (u.role !== "PATIENT") void cachedFollowupsPutMany(list);
+    if (sessionOwnerId === u.id) mergeMany(cache.followups, list);
+    if (!patientId && u.role !== "PATIENT") void cachedFollowupsPutMany(offlineScope(u), list);
     return [...list].sort((a, b) => a.date.localeCompare(b.date));
   },
 
@@ -1036,11 +1116,6 @@ export const api = {
       facilityId: t.facilityId, ts: Date.now(), complaint: `Teleconsultation ${t.roomCode}`,
       findings: data.summary, assessment: data.recommendation, plan: data.followUp ?? "As advised", isTele: true,
     });
-    if (data.followUp) {
-      await rq("POST", `/patients/${t.patientId}/followups`, {
-        body: { scheduled_date: todayISO(7), notes: `Post-teleconsult (${u.name}): ${data.followUp}`, assignee_role: "ASHA" },
-      }).catch(() => undefined);
-    }
     save();
     return t;
   },
@@ -1114,6 +1189,7 @@ export const api = {
     if (records) {
       mergeMany(cache.visits, (records.visits ?? []).map(mapVisit));
       mergeMany(cache.vitals, (records.vitals ?? []).map(mapVitals));
+      mergeMany(cache.assessments, (records.assessments ?? []).map(mapAssessment));
       (records.consultations ?? []).forEach((c: AnyObj) => {
         upsert(cache.consultations, mapConsultation(c));
         const rx = prescriptionFrom(c);
@@ -1168,14 +1244,9 @@ export const api = {
       ...f.medicines.filter(m => m.status !== "AVAILABLE").map(m => ({ facility: f.name, item: m.name, type: "Medicine", status: m.status })),
       ...f.diagnostics.filter(m => m.status !== "AVAILABLE").map(m => ({ facility: f.name, item: m.name, type: "Diagnostic", status: m.status })),
     ]);
-    const visitsByMonth = new Map<string, number>();
-    for (const v of cache.visits) {
-      const key = new Date(v.ts).toISOString().slice(0, 7);
-      visitsByMonth.set(key, (visitsByMonth.get(key) ?? 0) + 1);
-    }
-    const weeks = (an.patients_by_month ?? []).map((m: AnyObj) => ({
-      label: m.month, patients: Number(m.patients ?? 0),
-      visits: visitsByMonth.get(m.month) ?? Number(m.patients ?? 0),
+    const weeks = (an.activity_by_week ?? []).map((week: AnyObj) => ({
+      label: new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }).format(new Date(week.week)),
+      patients: Number(week.patients), visits: Number(week.visits),
     }));
     const statusDist = Object.entries(an.referral_status_distribution ?? {}).map(([status, count]) => ({ status, count: count as number }));
     const workload = (an.facility_workload ?? []).map((w: AnyObj) => ({
@@ -1250,69 +1321,88 @@ export const api = {
     return buildSyncState();
   },
 
-  async syncNow(user: User | null) {
-    requireUser(user);
+  async syncNow(user: User | null, retryFailed = false) {
+    const owner = requireUser(user);
     if (offlineProbe()) throw new ApiError(503, "Cannot sync while offline.");
-    const queued = (await syncOpsAll()).filter(o => o.status !== "SYNCED");
-    if (queued.length === 0) {
-      cache.lastSyncAt = Date.now();
-      void metaSet("lastSyncAt", cache.lastSyncAt);
-      save();
-      return buildSyncState();
-    }
-    const MAX_ATTEMPTS = 5;
-    const sendable = queued.filter(o => (o.attempts ?? 0) < MAX_ATTEMPTS);
-    // Ops past the retry limit stay FAILED (never deleted) until a human reviews them.
-    for (const o of queued) {
-      if ((o.attempts ?? 0) >= MAX_ATTEMPTS) {
-        const err = "Retry limit reached — review required. The operation was NOT discarded.";
-        const local = cache.sync.find(x => x.id === o.id);
-        if (local) { local.status = "FAILED"; local.error = err; }
-        await syncOpsPut({ ...o, status: "FAILED", error: err });
-      }
-    }
-    if (sendable.length > 0) {
-      let res: { applied: number; conflicts: number; duplicates: number; results: AnyObj[] };
-      try {
-        res = await rq<{ applied: number; conflicts: number; duplicates: number; results: AnyObj[] }>(
-          "POST", "/sync/batch", {
-            body: {
-              ops: sendable.map(o => ({
-                id: o.id, entity: o.entity, operation: o.operation ?? "create",
-                payload: o.payload ?? {}, client_ts: new Date(o.ts).toISOString(),
-              })),
-            },
+    const token = getToken();
+    const active = () => token === getToken() && owner.id === sessionOwnerId;
+    if (!token || !active()) throw new ApiError(401, "Sign in to synchronize.");
+
+    const queued = (await syncOpsAll(owner.id)).filter(op =>
+      op.status === "PENDING" || (op.status === "FAILED" && (retryFailed || op.retryable)));
+    const order: Record<string, number> = { patient: 0, visit: 1, vital: 1, assessment: 2, referral: 3, followup: 4 };
+    queued.sort((a, b) => (order[a.entity] ?? 5) - (order[b.entity] ?? 5) || a.ts - b.ts || a.id.localeCompare(b.id));
+    let applied = 0;
+    let failed = 0;
+    const registeredPatients = new Set<string>();
+    let refreshReferrals = false;
+    let refreshFollowups = false;
+    const byId = new Map(queued.map(op => [op.id, op]));
+    const batchSize = 20;
+    for (let start = 0; start < queued.length; start += batchSize) {
+      if (!active()) break;
+      const batch = queued.slice(start, start + batchSize);
+      const res = await rq<{ results: AnyObj[] }>("POST", "/sync/batch", {
+        timeoutMs: 280000,
+        body: { ops: batch.map(op => ({
+          id: op.id, entity: op.entity, operation: op.operation ?? "create",
+          payload: op.payload ?? {}, client_ts: new Date(op.ts).toISOString(),
+        })) },
+      });
+      for (const result of res.results) {
+        const op = byId.get(result.id);
+        if (!op) continue;
+        if (result.status === "APPLIED") {
+          if (active()) {
+            if (op.entity === "assessment" && result.result?.assessment) {
+              const provisionalId = op.payload?.id;
+              cache.assessments = cache.assessments.filter(a => a.id !== provisionalId);
+              upsert(cache.assessments, {
+                ...mapAssessment(result.result.assessment as AnyObj),
+                replacesLocalId: typeof provisionalId === "string" ? provisionalId : undefined,
+              });
+            }
+            if (op.entity === "patient" && op.operation === "create" && typeof result.result?.id === "string") {
+              registeredPatients.add(result.result.id);
+              if (op.payload?.id !== result.result.id) cache.patients = cache.patients.filter(p => p.id !== op.payload?.id);
+            }
+            if (op.entity === "referral") {
+              refreshReferrals = true;
+              refreshFollowups = true;
+              if (op.payload?.id !== result.result?.id) cache.referrals = cache.referrals.filter(r => r.id !== op.payload?.id);
+            }
+            if (op.entity === "followup") refreshFollowups = true;
+          }
+          await syncOpsRemove(op.id);
+          applied += 1;
+        } else if (result.status === "CONFLICT") {
+          await syncOpsPut({ ...op, status: "FAILED", attempts: op.attempts + 1,
+            retryable: result.result?.retryable === true,
+            error: result.result?.message ?? result.result?.error ?? "Sync conflict — review required.",
           });
-      } catch (e) {
-        // Whole-batch transport failure: keep all ops PENDING, do not mark FAILED.
-        // Per-op errors come back inside res.results; only network/5xx lands here.
-        throw e;
-      }
-      const byId = new Map(queued.map(o => [o.id, o]));
-      for (const r of res.results ?? []) {
-        if (!r || typeof r.id !== "string") continue; // ignore malformed server rows
-        const queuedOp = byId.get(r.id);
-        if (!queuedOp) continue; // unknown id: never corrupt IDB with {...undefined}
-        const local = cache.sync.find(o => o.id === r.id);
-        if (r.status === "APPLIED") {
-          // Only a CONFIRMED server success removes the op from the queue.
-          if (local) { local.status = "SYNCED"; local.attempts = (local.attempts ?? 0) + 1; local.error = undefined; }
-          await syncOpsRemove(r.id);
-        } else if (r.status === "CONFLICT") {
-          const err = (r.result?.message as string) ?? (r.result?.error as string)
-            ?? "Sync conflict — review required. Server data was not overwritten.";
-          const nextAttempts = ((local?.attempts ?? queuedOp.attempts ?? 0)) + 1;
-          if (local) { local.status = "FAILED"; local.attempts = nextAttempts; local.error = err; }
-          await syncOpsPut({ ...queuedOp, status: "FAILED", attempts: nextAttempts, error: err });
+          failed += 1;
         }
       }
-      cache.syncBaseline.synced += res.applied;
-      void metaSet("syncBaseline", cache.syncBaseline.synced);
+      if (active()) {
+        cache.syncBaseline.synced += batch.filter(op => res.results.some(result => result.id === op.id && result.status === "APPLIED")).length;
+        cache.lastSyncAt = Date.now();
+        void metaSet(`syncBaseline:${owner.id}`, cache.syncBaseline.synced);
+        void metaSet(`lastSyncAt:${owner.id}`, cache.lastSyncAt);
+        save();
+      }
     }
-    cache.lastSyncAt = Date.now();
-    void metaSet("lastSyncAt", cache.lastSyncAt);
-    save();
-    return buildSyncState();
+    if (active()) {
+      if (registeredPatients.size) {
+        // Update local registration IDs immediately, then refresh the directory.
+        for (const patientId of registeredPatients) {
+          if (active()) await fetchPatientAccess(owner, patientId, "Sync reconciliation").catch(() => undefined);
+        }
+        if (active()) void warmCacheFor(owner);
+      }
+      if (refreshReferrals && active()) void listReferralsFor(owner).catch(() => undefined);
+      if (refreshFollowups && active()) void api.listFollowUps(owner).catch(() => undefined);
+    }
+    return { applied, failed };
   },
 };
 
@@ -1333,7 +1423,7 @@ export function buildAiSummary(db: DB, patientId: string): string[] {
     else lines.push(`Latest BP ${sysReadings[0]} mmHg systolic.`);
   }
   const lastTemp = vts.find(v => v.temp);
-  if (lastTemp) lines.push(lastTemp.temp! >= 100.4 ? `Latest temperature raised (${lastTemp.temp}°F).` : "Latest temperature within normal range.");
+  if (lastTemp) lines.push(lastTemp.temp! >= 38 ? `Latest temperature raised (${lastTemp.temp}°C).` : "Latest temperature within normal range.");
   const refs = db.referrals.filter(r => r.patientId === patientId).sort((a, b) => b.ts - a.ts);
   if (refs[0]) {
     const r = refs[0];

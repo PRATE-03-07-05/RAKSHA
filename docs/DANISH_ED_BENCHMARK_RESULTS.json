@@ -1,0 +1,5499 @@
+{
+  "dataset": "Danish ED Dryad m2bq5",
+  "source_url": "https://doi.org/10.5061/dryad.m2bq5",
+  "protocol": {
+    "created_utc": "2026-11-09T17:15:43.639762+00:00",
+    "source": "https://doi.org/10.5061/dryad.m2bq5",
+    "data_sha256": "b4c6c74445f41bd7fac1734442b15103e7e0b28da791dea75b6683663d538cef",
+    "seed": 42,
+    "feature_names": [
+      "age",
+      "spo2",
+      "respiratory_rate",
+      "heart_rate",
+      "systolic"
+    ],
+    "specs_fixed_before_fitting": [
+      {
+        "id": "logistic",
+        "family": "logistic",
+        "balanced": false
+      },
+      {
+        "id": "balanced_logistic",
+        "family": "logistic",
+        "balanced": true
+      },
+      {
+        "id": "hist_gradient_boosting",
+        "family": "hist_gradient_boosting",
+        "balanced": false
+      },
+      {
+        "id": "balanced_hist_gradient_boosting",
+        "family": "hist_gradient_boosting",
+        "balanced": true
+      },
+      {
+        "id": "extra_trees",
+        "family": "extra_trees",
+        "balanced": true
+      },
+      {
+        "id": "neural_relu_64_32",
+        "family": "neural",
+        "activation": "relu",
+        "layers": [
+          64,
+          32
+        ],
+        "weight_power": 0.0
+      },
+      {
+        "id": "neural_tanh_64_32_weighted",
+        "family": "neural",
+        "activation": "tanh",
+        "layers": [
+          64,
+          32
+        ],
+        "weight_power": 0.5
+      },
+      {
+        "id": "neural_he_128_64_32_weighted",
+        "family": "neural",
+        "activation": "relu",
+        "layers": [
+          128,
+          64,
+          32
+        ],
+        "weight_power": 0.5,
+        "initialization": "he_normal"
+      }
+    ],
+    "selection": "3-fold grouped earlier-cohort OOF; 0.4 macro-F1 + 0.3 accuracy + 0.3 red/orange recall",
+    "test": "All eligible 2013 rows, including unseen blue; no future-label model selection or stopping",
+    "overlap_policy": "Purge earlier rows matching a later input signature; keep every eligible later row",
+    "zero_policy": "Preserve all observed zeros; also report performance excluding all-four-zero rows descriptively",
+    "caveats": [
+      "HAPT changed to DEPT",
+      "No stable patient IDs across periods",
+      "Selected admissions, not all ED arrivals",
+      "Four observed training classes; five observed later classes",
+      "No independently adjudicated KTAS labels"
+    ],
+    "active_model_hashes_before": {
+      "triage_model.joblib": "ea4762c8eceba50cb470a78e5d29ef52a87e96ad3f58ef8dadaed127d5db35a8",
+      "ktas_neural_network.joblib": "e814a2d957fa5653ad73b10545b4fb3cb669d3a3febdcdfd5f8487d62f83c4df"
+    }
+  },
+  "runtime": {
+    "python": "3.14.0",
+    "scikit_learn": "1.8.0",
+    "numpy": "2.3.4",
+    "pandas": "2.3.3"
+  },
+  "import_profile": {
+    "source_url": "https://doi.org/10.5061/dryad.m2bq5",
+    "paper_url": "https://doi.org/10.1186/s13049-017-0458-x",
+    "license": "CC0-1.0",
+    "target": "danish_triage_colour",
+    "features": [
+      "age",
+      "spo2",
+      "respiratory_rate",
+      "heart_rate",
+      "systolic"
+    ],
+    "cohorts": {
+      "primary_2009_2010": {
+        "raw_rows": 6249,
+        "eligible_rows": 6203,
+        "excluded_missing_label": 46,
+        "excluded_labelled_missing_or_out_of_scope_age": 0,
+        "native_class_counts": {
+          "yellow": 2382,
+          "green": 1972,
+          "orange": 1576,
+          "red": 273
+        },
+        "missing_counts": {
+          "age": 0,
+          "spo2": 186,
+          "respiratory_rate": 764,
+          "heart_rate": 119,
+          "systolic": 116
+        },
+        "out_of_range_to_missing_all_source_rows": {
+          "age": 0,
+          "spo2": 0,
+          "respiratory_rate": 0,
+          "heart_rate": 0,
+          "systolic": 0
+        },
+        "unparseable_to_missing_all_source_rows": {
+          "age": 0,
+          "spo2": 0,
+          "respiratory_rate": 0,
+          "heart_rate": 0,
+          "systolic": 0
+        },
+        "all_four_vitals_recorded_zero": 0,
+        "all_four_vitals_missing": 85,
+        "zero_policy": "Preserve zero; source readmes do not document zero as a missing-value sentinel.",
+        "excluded_source_columns": [
+          "sex",
+          "crp",
+          "k",
+          "na",
+          "hb",
+          "crea",
+          "leu",
+          "alb",
+          "ldh",
+          "mort30",
+          "icutime",
+          "icustatus",
+          "inddage",
+          "genindl.1",
+          "gcs"
+        ],
+        "sha256": "2254d025b1cfe354229d6cee1102a40b7940cd3c152ef520c4b69a39ffee6508",
+        "label_scale": "HAPT"
+      },
+      "later_2013": {
+        "raw_rows": 6383,
+        "eligible_rows": 6285,
+        "excluded_missing_label": 93,
+        "excluded_labelled_missing_or_out_of_scope_age": 5,
+        "native_class_counts": {
+          "yellow": 2486,
+          "green": 1995,
+          "orange": 1703,
+          "blue": 63,
+          "red": 38
+        },
+        "missing_counts": {
+          "age": 0,
+          "spo2": 832,
+          "respiratory_rate": 1074,
+          "heart_rate": 755,
+          "systolic": 730
+        },
+        "out_of_range_to_missing_all_source_rows": {
+          "age": 5,
+          "spo2": 0,
+          "respiratory_rate": 0,
+          "heart_rate": 0,
+          "systolic": 0
+        },
+        "unparseable_to_missing_all_source_rows": {
+          "age": 0,
+          "spo2": 0,
+          "respiratory_rate": 0,
+          "heart_rate": 0,
+          "systolic": 0
+        },
+        "all_four_vitals_recorded_zero": 76,
+        "all_four_vitals_missing": 680,
+        "zero_policy": "Preserve zero; source readmes do not document zero as a missing-value sentinel.",
+        "excluded_source_columns": [
+          "crp",
+          "k",
+          "natr",
+          "hb",
+          "crea",
+          "leu",
+          "alb",
+          "ldh",
+          "sex",
+          "mort30",
+          "ev_intensiv",
+          "LOS"
+        ],
+        "sha256": "1046369dfe896a831207397c77ad16e61e83b40d7c54e684207828b43117c758",
+        "label_scale": "DEPT"
+      }
+    },
+    "raw_rows": 12632,
+    "eligible_rows": 12488,
+    "derived_sha256": "b4c6c74445f41bd7fac1734442b15103e7e0b28da791dea75b6683663d538cef",
+    "population": "Selected Danish adult emergency admissions; not all ED arrivals, not pediatric validation.",
+    "age_policy": "Recorded age rounded down; retain 16-120. Exact age >16 cannot be reconstructed.",
+    "patient_ids_available": false,
+    "missing_raksha_inputs": [
+      "temperature",
+      "diastolic",
+      "pain_score",
+      "mental_status",
+      "injury",
+      "chief_complaint"
+    ],
+    "gcs_policy": "GCS exists only in primary release. Excluded from shared-feature temporal experiment; never translated to AVPU.",
+    "sex_policy": "Available but outside the current KTAS feature schema; excluded from this shared-feature experiment.",
+    "lab_outcome_policy": "All blood tests, mortality, ICU use, readmission and length of stay excluded from predictors.",
+    "known_shift": "HAPT earlier vs DEPT later; blue absent in training; no ESI/KTAS crosswalk."
+  },
+  "partitions": {
+    "earlier_rows_before_purge": 6203,
+    "earlier_rows_purged": 86,
+    "earlier_training_rows": 6117,
+    "later_test_rows": 6285,
+    "exact_input_signature_overlap_after_purge": 0,
+    "patient_independence_established": false,
+    "earlier_class_counts": {
+      "yellow": 2369,
+      "green": 1943,
+      "orange": 1559,
+      "red": 246
+    },
+    "later_class_counts": {
+      "yellow": 2486,
+      "green": 1995,
+      "orange": 1703,
+      "blue": 63,
+      "red": 38
+    },
+    "all_later_eligible_rows_retained": true
+  },
+  "selection_before_test": {
+    "selected_id": "extra_trees",
+    "rankings": [
+      {
+        "spec": {
+          "id": "extra_trees",
+          "family": "extra_trees",
+          "balanced": true
+        },
+        "selection_score": 0.4214070991625347,
+        "earlier_oof_metrics": {
+          "rows": 6117,
+          "correct": 2607,
+          "accuracy": 0.4261893084845513,
+          "macro_f1": 0.39274003247090117,
+          "balanced_accuracy_fixed_labels": 0.43438816119960166,
+          "red_or_orange_recall": 0.4548476454293629,
+          "red_or_orange_precision": 0.48096074985354426,
+          "less_urgent_prediction_rate": 0.3128984796468857,
+          "mean_absolute_colour_distance": 0.7683504986104299,
+          "label_order": [
+            "red",
+            "orange",
+            "yellow",
+            "green"
+          ],
+          "per_class": {
+            "red": {
+              "precision": 0.22181146025878004,
+              "recall": 0.4878048780487805,
+              "f1-score": 0.30495552731893266,
+              "support": 246.0
+            },
+            "orange": {
+              "precision": 0.3927958833619211,
+              "recall": 0.2937780628608082,
+              "f1-score": 0.3361467889908257,
+              "support": 1559.0
+            },
+            "yellow": {
+              "precision": 0.496875,
+              "recall": 0.402701561840439,
+              "f1-score": 0.44485894147820004,
+              "support": 2369.0
+            },
+            "green": {
+              "precision": 0.43172690763052207,
+              "recall": 0.5532681420483788,
+              "f1-score": 0.4849988720956463,
+              "support": 1943.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              120,
+              41,
+              34,
+              51
+            ],
+            [
+              202,
+              458,
+              424,
+              475
+            ],
+            [
+              113,
+              413,
+              954,
+              889
+            ],
+            [
+              106,
+              254,
+              508,
+              1075
+            ]
+          ]
+        },
+        "fold_metrics": [
+          {
+            "rows": 2039,
+            "correct": 846,
+            "accuracy": 0.4149092692496322,
+            "macro_f1": 0.3743161336966053,
+            "balanced_accuracy_fixed_labels": 0.4039582779037631,
+            "red_or_orange_recall": 0.4318936877076412,
+            "red_or_orange_precision": 0.4753199268738574,
+            "less_urgent_prediction_rate": 0.3251593918587543,
+            "mean_absolute_colour_distance": 0.775380088278568,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.19875776397515527,
+                "recall": 0.3902439024390244,
+                "f1-score": 0.26337448559670784,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.37823834196891193,
+                "recall": 0.28076923076923077,
+                "f1-score": 0.32229580573951433,
+                "support": 520.0
+              },
+              "yellow": {
+                "precision": 0.4763358778625954,
+                "recall": 0.39543726235741444,
+                "f1-score": 0.43213296398891965,
+                "support": 789.0
+              },
+              "green": {
+                "precision": 0.4253285543608124,
+                "recall": 0.5493827160493827,
+                "f1-score": 0.4794612794612795,
+                "support": 648.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                32,
+                13,
+                13,
+                24
+              ],
+              [
+                69,
+                146,
+                156,
+                149
+              ],
+              [
+                27,
+                142,
+                312,
+                308
+              ],
+              [
+                33,
+                85,
+                174,
+                356
+              ]
+            ]
+          },
+          {
+            "rows": 2039,
+            "correct": 856,
+            "accuracy": 0.4198136341343796,
+            "macro_f1": 0.38692255012024407,
+            "balanced_accuracy_fixed_labels": 0.434907367946362,
+            "red_or_orange_recall": 0.44518272425249167,
+            "red_or_orange_precision": 0.46853146853146854,
+            "less_urgent_prediction_rate": 0.3202550269740069,
+            "mean_absolute_colour_distance": 0.7920549288867091,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.21428571428571427,
+                "recall": 0.5121951219512195,
+                "f1-score": 0.302158273381295,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.39095744680851063,
+                "recall": 0.2826923076923077,
+                "f1-score": 0.328125,
+                "support": 520.0
+              },
+              "yellow": {
+                "precision": 0.5024469820554649,
+                "recall": 0.389873417721519,
+                "f1-score": 0.4390591589451176,
+                "support": 790.0
+              },
+              "green": {
+                "precision": 0.4203747072599532,
+                "recall": 0.5548686244204019,
+                "f1-score": 0.47834776815456365,
+                "support": 647.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                42,
+                15,
+                10,
+                15
+              ],
+              [
+                64,
+                147,
+                133,
+                176
+              ],
+              [
+                47,
+                131,
+                308,
+                304
+              ],
+              [
+                43,
+                83,
+                162,
+                359
+              ]
+            ]
+          },
+          {
+            "rows": 2039,
+            "correct": 905,
+            "accuracy": 0.443845022069642,
+            "macro_f1": 0.41605528766581495,
+            "balanced_accuracy_fixed_labels": 0.46430876264568605,
+            "red_or_orange_recall": 0.4875207986688852,
+            "red_or_orange_precision": 0.49829931972789115,
+            "less_urgent_prediction_rate": 0.29328102010789603,
+            "mean_absolute_colour_distance": 0.7376164786660128,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.25,
+                "recall": 0.5609756097560976,
+                "f1-score": 0.3458646616541353,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.4084158415841584,
+                "recall": 0.3179190751445087,
+                "f1-score": 0.35752979414951247,
+                "support": 519.0
+              },
+              "yellow": {
+                "precision": 0.5122699386503068,
+                "recall": 0.42278481012658226,
+                "f1-score": 0.463245492371706,
+                "support": 790.0
+              },
+              "green": {
+                "precision": 0.45056320400500627,
+                "recall": 0.5555555555555556,
+                "f1-score": 0.497581202487906,
+                "support": 648.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                46,
+                13,
+                11,
+                12
+              ],
+              [
+                69,
+                165,
+                135,
+                150
+              ],
+              [
+                39,
+                140,
+                334,
+                277
+              ],
+              [
+                30,
+                86,
+                172,
+                360
+              ]
+            ]
+          }
+        ],
+        "fit_warnings": [
+          {},
+          {},
+          {}
+        ]
+      },
+      {
+        "spec": {
+          "id": "balanced_hist_gradient_boosting",
+          "family": "hist_gradient_boosting",
+          "balanced": true
+        },
+        "selection_score": 0.41297579509995386,
+        "earlier_oof_metrics": {
+          "rows": 6117,
+          "correct": 2628,
+          "accuracy": 0.4296223639038744,
+          "macro_f1": 0.38778504169178496,
+          "balanced_accuracy_fixed_labels": 0.4149048115584232,
+          "red_or_orange_recall": 0.4299168975069252,
+          "red_or_orange_precision": 0.49489795918367346,
+          "less_urgent_prediction_rate": 0.33643943109367336,
+          "mean_absolute_colour_distance": 0.7570704593755109,
+          "label_order": [
+            "red",
+            "orange",
+            "yellow",
+            "green"
+          ],
+          "per_class": {
+            "red": {
+              "precision": 0.22093023255813954,
+              "recall": 0.3861788617886179,
+              "f1-score": 0.28106508875739644,
+              "support": 246.0
+            },
+            "orange": {
+              "precision": 0.39103690685413006,
+              "recall": 0.2854393842206543,
+              "f1-score": 0.3299962921764924,
+              "support": 1559.0
+            },
+            "yellow": {
+              "precision": 0.5021459227467812,
+              "recall": 0.39510341916420433,
+              "f1-score": 0.442239546420978,
+              "support": 2369.0
+            },
+            "green": {
+              "precision": 0.42905027932960893,
+              "recall": 0.5928975810602162,
+              "f1-score": 0.4978392394122731,
+              "support": 1943.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              95,
+              60,
+              33,
+              58
+            ],
+            [
+              176,
+              445,
+              432,
+              506
+            ],
+            [
+              91,
+              373,
+              936,
+              969
+            ],
+            [
+              68,
+              260,
+              463,
+              1152
+            ]
+          ]
+        },
+        "fold_metrics": [
+          {
+            "rows": 2039,
+            "correct": 842,
+            "accuracy": 0.4129475232957332,
+            "macro_f1": 0.36068536004396,
+            "balanced_accuracy_fixed_labels": 0.37782642314293213,
+            "red_or_orange_recall": 0.39867109634551495,
+            "red_or_orange_precision": 0.48096192384769537,
+            "less_urgent_prediction_rate": 0.3491907797940167,
+            "mean_absolute_colour_distance": 0.7778322707209416,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.18110236220472442,
+                "recall": 0.2804878048780488,
+                "f1-score": 0.22009569377990432,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.3709677419354839,
+                "recall": 0.2653846153846154,
+                "f1-score": 0.3094170403587444,
+                "support": 520.0
+              },
+              "yellow": {
+                "precision": 0.4813664596273292,
+                "recall": 0.3929024081115336,
+                "f1-score": 0.43265875785066293,
+                "support": 789.0
+              },
+              "green": {
+                "precision": 0.4140625,
+                "recall": 0.5725308641975309,
+                "f1-score": 0.4805699481865285,
+                "support": 648.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                23,
+                20,
+                13,
+                26
+              ],
+              [
+                59,
+                138,
+                154,
+                169
+              ],
+              [
+                22,
+                127,
+                310,
+                330
+              ],
+              [
+                23,
+                87,
+                167,
+                371
+              ]
+            ]
+          },
+          {
+            "rows": 2039,
+            "correct": 882,
+            "accuracy": 0.4325649828347229,
+            "macro_f1": 0.398047123793813,
+            "balanced_accuracy_fixed_labels": 0.42968221525796374,
+            "red_or_orange_recall": 0.4219269102990033,
+            "red_or_orange_precision": 0.48940269749518306,
+            "less_urgent_prediction_rate": 0.34526728788621874,
+            "mean_absolute_colour_distance": 0.7611574301128003,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.2517482517482518,
+                "recall": 0.43902439024390244,
+                "f1-score": 0.32,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.39893617021276595,
+                "recall": 0.28846153846153844,
+                "f1-score": 0.33482142857142855,
+                "support": 520.0
+              },
+              "yellow": {
+                "precision": 0.5092748735244519,
+                "recall": 0.3822784810126582,
+                "f1-score": 0.43673174258857556,
+                "support": 790.0
+              },
+              "green": {
+                "precision": 0.4250269687162891,
+                "recall": 0.6089644513137558,
+                "f1-score": 0.5006353240152478,
+                "support": 647.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                36,
+                19,
+                12,
+                15
+              ],
+              [
+                49,
+                150,
+                140,
+                181
+              ],
+              [
+                30,
+                121,
+                302,
+                337
+              ],
+              [
+                28,
+                86,
+                139,
+                394
+              ]
+            ]
+          },
+          {
+            "rows": 2039,
+            "correct": 904,
+            "accuracy": 0.44335458558116725,
+            "macro_f1": 0.4032105374486265,
+            "balanced_accuracy_fixed_labels": 0.4372195029250724,
+            "red_or_orange_recall": 0.46921797004991683,
+            "red_or_orange_precision": 0.5127272727272727,
+            "less_urgent_prediction_rate": 0.3148602256007847,
+            "mean_absolute_colour_distance": 0.7322216772927905,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.225,
+                "recall": 0.43902439024390244,
+                "f1-score": 0.2975206611570248,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.4025641025641026,
+                "recall": 0.302504816955684,
+                "f1-score": 0.34543454345434543,
+                "support": 519.0
+              },
+              "yellow": {
+                "precision": 0.5167464114832536,
+                "recall": 0.41012658227848103,
+                "f1-score": 0.4573041637261821,
+                "support": 790.0
+              },
+              "green": {
+                "precision": 0.44895591647331784,
+                "recall": 0.5972222222222222,
+                "f1-score": 0.5125827814569537,
+                "support": 648.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                36,
+                21,
+                8,
+                17
+              ],
+              [
+                68,
+                157,
+                138,
+                156
+              ],
+              [
+                39,
+                125,
+                324,
+                302
+              ],
+              [
+                17,
+                87,
+                157,
+                387
+              ]
+            ]
+          }
+        ],
+        "fit_warnings": [
+          {},
+          {},
+          {}
+        ]
+      },
+      {
+        "spec": {
+          "id": "neural_tanh_64_32_weighted",
+          "family": "neural",
+          "activation": "tanh",
+          "layers": [
+            64,
+            32
+          ],
+          "weight_power": 0.5
+        },
+        "selection_score": 0.40470820351624504,
+        "earlier_oof_metrics": {
+          "rows": 6117,
+          "correct": 2755,
+          "accuracy": 0.45038417524930524,
+          "macro_f1": 0.4001596626721933,
+          "balanced_accuracy_fixed_labels": 0.39566835223877606,
+          "red_or_orange_recall": 0.36509695290858724,
+          "red_or_orange_precision": 0.5473421926910299,
+          "less_urgent_prediction_rate": 0.3534412293607978,
+          "mean_absolute_colour_distance": 0.7031224456432892,
+          "label_order": [
+            "red",
+            "orange",
+            "yellow",
+            "green"
+          ],
+          "per_class": {
+            "red": {
+              "precision": 0.3493975903614458,
+              "recall": 0.23577235772357724,
+              "f1-score": 0.2815533980582524,
+              "support": 246.0
+            },
+            "orange": {
+              "precision": 0.430635838150289,
+              "recall": 0.286722257857601,
+              "f1-score": 0.3442433577204467,
+              "support": 1559.0
+            },
+            "yellow": {
+              "precision": 0.4902597402597403,
+              "recall": 0.4461798227100042,
+              "f1-score": 0.46718232044198893,
+              "support": 2369.0
+            },
+            "green": {
+              "precision": 0.43271672107363074,
+              "recall": 0.6139989706639217,
+              "f1-score": 0.5076595744680851,
+              "support": 1943.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              58,
+              76,
+              39,
+              73
+            ],
+            [
+              78,
+              447,
+              483,
+              551
+            ],
+            [
+              20,
+              352,
+              1057,
+              940
+            ],
+            [
+              10,
+              163,
+              577,
+              1193
+            ]
+          ]
+        },
+        "fold_metrics": [
+          {
+            "rows": 2039,
+            "correct": 890,
+            "accuracy": 0.43648847474252084,
+            "macro_f1": 0.3756310327362058,
+            "balanced_accuracy_fixed_labels": 0.37538717747476136,
+            "red_or_orange_recall": 0.35714285714285715,
+            "red_or_orange_precision": 0.5512820512820513,
+            "less_urgent_prediction_rate": 0.3732221677292791,
+            "mean_absolute_colour_distance": 0.721922511034821,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.2777777777777778,
+                "recall": 0.18292682926829268,
+                "f1-score": 0.22058823529411764,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.43452380952380953,
+                "recall": 0.28076923076923077,
+                "f1-score": 0.3411214953271028,
+                "support": 520.0
+              },
+              "yellow": {
+                "precision": 0.4737631184407796,
+                "recall": 0.4005069708491762,
+                "f1-score": 0.4340659340659341,
+                "support": 789.0
+              },
+              "green": {
+                "precision": 0.42057026476578413,
+                "recall": 0.6373456790123457,
+                "f1-score": 0.5067484662576687,
+                "support": 648.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                15,
+                21,
+                16,
+                30
+              ],
+              [
+                33,
+                146,
+                155,
+                186
+              ],
+              [
+                4,
+                116,
+                316,
+                353
+              ],
+              [
+                2,
+                53,
+                180,
+                413
+              ]
+            ]
+          },
+          {
+            "rows": 2039,
+            "correct": 920,
+            "accuracy": 0.45120156939676315,
+            "macro_f1": 0.3914524119419168,
+            "balanced_accuracy_fixed_labels": 0.39557006807085904,
+            "red_or_orange_recall": 0.30564784053156147,
+            "red_or_orange_precision": 0.6195286195286195,
+            "less_urgent_prediction_rate": 0.3805787150564002,
+            "mean_absolute_colour_distance": 0.7062285434036293,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.3181818181818182,
+                "recall": 0.25609756097560976,
+                "f1-score": 0.28378378378378377,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.4675324675324675,
+                "recall": 0.2076923076923077,
+                "f1-score": 0.28761651131824234,
+                "support": 520.0
+              },
+              "yellow": {
+                "precision": 0.49732620320855614,
+                "recall": 0.4708860759493671,
+                "f1-score": 0.4837451235370611,
+                "support": 790.0
+              },
+              "green": {
+                "precision": 0.4215291750503018,
+                "recall": 0.6476043276661515,
+                "f1-score": 0.5106642291285801,
+                "support": 647.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                21,
+                25,
+                12,
+                24
+              ],
+              [
+                30,
+                108,
+                164,
+                218
+              ],
+              [
+                11,
+                74,
+                372,
+                333
+              ],
+              [
+                4,
+                24,
+                200,
+                419
+              ]
+            ]
+          },
+          {
+            "rows": 2039,
+            "correct": 945,
+            "accuracy": 0.4634624816086317,
+            "macro_f1": 0.4302338247768671,
+            "balanced_accuracy_fixed_labels": 0.416087258689815,
+            "red_or_orange_recall": 0.43261231281198004,
+            "red_or_orange_precision": 0.5029013539651838,
+            "less_urgent_prediction_rate": 0.30652280529671405,
+            "mean_absolute_colour_distance": 0.6812162824914174,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.4782608695652174,
+                "recall": 0.2682926829268293,
+                "f1-score": 0.34375,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.40976645435244163,
+                "recall": 0.371868978805395,
+                "f1-score": 0.3898989898989899,
+                "support": 519.0
+              },
+              "yellow": {
+                "precision": 0.4979757085020243,
+                "recall": 0.4670886075949367,
+                "f1-score": 0.48203788373612017,
+                "support": 790.0
+              },
+              "green": {
+                "precision": 0.4622279129321383,
+                "recall": 0.5570987654320988,
+                "f1-score": 0.5052484254723583,
+                "support": 648.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                22,
+                30,
+                11,
+                19
+              ],
+              [
+                15,
+                193,
+                164,
+                147
+              ],
+              [
+                5,
+                162,
+                369,
+                254
+              ],
+              [
+                4,
+                86,
+                197,
+                361
+              ]
+            ]
+          }
+        ],
+        "fit_warnings": [
+          {},
+          {},
+          {}
+        ]
+      },
+      {
+        "spec": {
+          "id": "neural_he_128_64_32_weighted",
+          "family": "neural",
+          "activation": "relu",
+          "layers": [
+            128,
+            64,
+            32
+          ],
+          "weight_power": 0.5,
+          "initialization": "he_normal"
+        },
+        "selection_score": 0.39950085497629845,
+        "earlier_oof_metrics": {
+          "rows": 6117,
+          "correct": 2667,
+          "accuracy": 0.4359980382540461,
+          "macro_f1": 0.3846344951768043,
+          "balanced_accuracy_fixed_labels": 0.3882046923547394,
+          "red_or_orange_recall": 0.3828254847645429,
+          "red_or_orange_precision": 0.5282874617737003,
+          "less_urgent_prediction_rate": 0.3166584927251921,
+          "mean_absolute_colour_distance": 0.702795487984306,
+          "label_order": [
+            "red",
+            "orange",
+            "yellow",
+            "green"
+          ],
+          "per_class": {
+            "red": {
+              "precision": 0.2518518518518518,
+              "recall": 0.2764227642276423,
+              "f1-score": 0.26356589147286824,
+              "support": 246.0
+            },
+            "orange": {
+              "precision": 0.39980732177263967,
+              "recall": 0.2661962796664529,
+              "f1-score": 0.3195995379283789,
+              "support": 1559.0
+            },
+            "yellow": {
+              "precision": 0.4631024096385542,
+              "recall": 0.519206416209371,
+              "f1-score": 0.48955223880597015,
+              "support": 2369.0
+            },
+            "green": {
+              "precision": 0.4431026474686484,
+              "recall": 0.4909933093154915,
+              "f1-score": 0.4658203125,
+              "support": 1943.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              68,
+              76,
+              56,
+              46
+            ],
+            [
+              132,
+              415,
+              606,
+              406
+            ],
+            [
+              42,
+              350,
+              1230,
+              747
+            ],
+            [
+              28,
+              197,
+              764,
+              954
+            ]
+          ]
+        },
+        "fold_metrics": [
+          {
+            "rows": 2039,
+            "correct": 868,
+            "accuracy": 0.42569887199607653,
+            "macro_f1": 0.3702823228394382,
+            "balanced_accuracy_fixed_labels": 0.3785312670994995,
+            "red_or_orange_recall": 0.39368770764119604,
+            "red_or_orange_precision": 0.5,
+            "less_urgent_prediction_rate": 0.3079941147621383,
+            "mean_absolute_colour_distance": 0.7135850907307504,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.20754716981132076,
+                "recall": 0.2682926829268293,
+                "f1-score": 0.23404255319148937,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.35597826086956524,
+                "recall": 0.2519230769230769,
+                "f1-score": 0.29504504504504503,
+                "support": 520.0
+              },
+              "yellow": {
+                "precision": 0.4573732718894009,
+                "recall": 0.5031685678073511,
+                "f1-score": 0.4791792395896198,
+                "support": 789.0
+              },
+              "green": {
+                "precision": 0.4562410329985653,
+                "recall": 0.49074074074074076,
+                "f1-score": 0.4728624535315985,
+                "support": 648.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                22,
+                20,
+                24,
+                16
+              ],
+              [
+                64,
+                131,
+                205,
+                120
+              ],
+              [
+                12,
+                137,
+                397,
+                243
+              ],
+              [
+                8,
+                80,
+                242,
+                318
+              ]
+            ]
+          },
+          {
+            "rows": 2039,
+            "correct": 887,
+            "accuracy": 0.4350171652770966,
+            "macro_f1": 0.37367022899962893,
+            "balanced_accuracy_fixed_labels": 0.3742400600255572,
+            "red_or_orange_recall": 0.3289036544850498,
+            "red_or_orange_precision": 0.5625,
+            "less_urgent_prediction_rate": 0.358018636586562,
+            "mean_absolute_colour_distance": 0.7116233447768514,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.2535211267605634,
+                "recall": 0.21951219512195122,
+                "f1-score": 0.23529411764705882,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.4306049822064057,
+                "recall": 0.2326923076923077,
+                "f1-score": 0.3021223470661673,
+                "support": 520.0
+              },
+              "yellow": {
+                "precision": 0.46386946386946387,
+                "recall": 0.5037974683544304,
+                "f1-score": 0.4830097087378641,
+                "support": 790.0
+              },
+              "green": {
+                "precision": 0.4221954161640531,
+                "recall": 0.5409582689335394,
+                "f1-score": 0.4742547425474255,
+                "support": 647.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                18,
+                31,
+                18,
+                15
+              ],
+              [
+                28,
+                121,
+                202,
+                169
+              ],
+              [
+                11,
+                86,
+                398,
+                295
+              ],
+              [
+                14,
+                43,
+                240,
+                350
+              ]
+            ]
+          },
+          {
+            "rows": 2039,
+            "correct": 912,
+            "accuracy": 0.4472780774889652,
+            "macro_f1": 0.40836806036829243,
+            "balanced_accuracy_fixed_labels": 0.411879965328803,
+            "red_or_orange_recall": 0.4259567387687188,
+            "red_or_orange_precision": 0.5311203319502075,
+            "less_urgent_prediction_rate": 0.2839627268268759,
+            "mean_absolute_colour_distance": 0.6831780284453163,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.3010752688172043,
+                "recall": 0.34146341463414637,
+                "f1-score": 0.32,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.4190231362467866,
+                "recall": 0.3140655105973025,
+                "f1-score": 0.3590308370044053,
+                "support": 519.0
+              },
+              "yellow": {
+                "precision": 0.46774193548387094,
+                "recall": 0.5506329113924051,
+                "f1-score": 0.5058139534883721,
+                "support": 790.0
+              },
+              "green": {
+                "precision": 0.45614035087719296,
+                "recall": 0.44135802469135804,
+                "f1-score": 0.44862745098039214,
+                "support": 648.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                28,
+                25,
+                14,
+                15
+              ],
+              [
+                40,
+                163,
+                199,
+                117
+              ],
+              [
+                19,
+                127,
+                435,
+                209
+              ],
+              [
+                6,
+                74,
+                282,
+                286
+              ]
+            ]
+          }
+        ],
+        "fit_warnings": [
+          {},
+          {},
+          {}
+        ]
+      },
+      {
+        "spec": {
+          "id": "hist_gradient_boosting",
+          "family": "hist_gradient_boosting",
+          "balanced": false
+        },
+        "selection_score": 0.3881432292918862,
+        "earlier_oof_metrics": {
+          "rows": 6117,
+          "correct": 2814,
+          "accuracy": 0.4600294261893085,
+          "macro_f1": 0.3830922362747147,
+          "balanced_accuracy_fixed_labels": 0.37347716490157984,
+          "red_or_orange_recall": 0.32299168975069253,
+          "red_or_orange_precision": 0.6434878587196468,
+          "less_urgent_prediction_rate": 0.35147948340689883,
+          "mean_absolute_colour_distance": 0.6637240477358182,
+          "label_order": [
+            "red",
+            "orange",
+            "yellow",
+            "green"
+          ],
+          "per_class": {
+            "red": {
+              "precision": 0.358695652173913,
+              "recall": 0.13414634146341464,
+              "f1-score": 0.1952662721893491,
+              "support": 246.0
+            },
+            "orange": {
+              "precision": 0.4987714987714988,
+              "recall": 0.2604233483001924,
+              "f1-score": 0.3421828908554572,
+              "support": 1559.0
+            },
+            "yellow": {
+              "precision": 0.4714437743880809,
+              "recall": 0.5609962009286619,
+              "f1-score": 0.5123361603700848,
+              "support": 2369.0
+            },
+            "green": {
+              "precision": 0.43729096989966554,
+              "recall": 0.5383427689140504,
+              "f1-score": 0.4825836216839677,
+              "support": 1943.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              33,
+              97,
+              55,
+              61
+            ],
+            [
+              47,
+              406,
+              652,
+              454
+            ],
+            [
+              9,
+              200,
+              1329,
+              831
+            ],
+            [
+              3,
+              111,
+              783,
+              1046
+            ]
+          ]
+        },
+        "fold_metrics": [
+          {
+            "rows": 2039,
+            "correct": 895,
+            "accuracy": 0.43894065718489456,
+            "macro_f1": 0.3685965037438205,
+            "balanced_accuracy_fixed_labels": 0.3613074435296528,
+            "red_or_orange_recall": 0.2956810631229236,
+            "red_or_orange_precision": 0.615916955017301,
+            "less_urgent_prediction_rate": 0.36145169200588523,
+            "mean_absolute_colour_distance": 0.6924963217263365,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.325,
+                "recall": 0.15853658536585366,
+                "f1-score": 0.21311475409836064,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.46987951807228917,
+                "recall": 0.225,
+                "f1-score": 0.30429128738621586,
+                "support": 520.0
+              },
+              "yellow": {
+                "precision": 0.4541622760800843,
+                "recall": 0.5462610899873257,
+                "f1-score": 0.49597238204833144,
+                "support": 789.0
+              },
+              "green": {
+                "precision": 0.41697877652933835,
+                "recall": 0.5154320987654321,
+                "f1-score": 0.4610075914423741,
+                "support": 648.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                13,
+                24,
+                18,
+                27
+              ],
+              [
+                24,
+                117,
+                228,
+                151
+              ],
+              [
+                2,
+                67,
+                431,
+                289
+              ],
+              [
+                1,
+                41,
+                272,
+                334
+              ]
+            ]
+          },
+          {
+            "rows": 2039,
+            "correct": 956,
+            "accuracy": 0.46885728298185386,
+            "macro_f1": 0.39006081373022117,
+            "balanced_accuracy_fixed_labels": 0.3794438321720234,
+            "red_or_orange_recall": 0.33056478405315615,
+            "red_or_orange_precision": 0.629746835443038,
+            "less_urgent_prediction_rate": 0.34968121628249144,
+            "mean_absolute_colour_distance": 0.6542422756253066,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.4166666666666667,
+                "recall": 0.12195121951219512,
+                "f1-score": 0.18867924528301888,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.5,
+                "recall": 0.28076923076923077,
+                "f1-score": 0.35960591133004927,
+                "support": 520.0
+              },
+              "yellow": {
+                "precision": 0.47692307692307695,
+                "recall": 0.549367088607595,
+                "f1-score": 0.5105882352941177,
+                "support": 790.0
+              },
+              "green": {
+                "precision": 0.45018450184501846,
+                "recall": 0.5656877897990726,
+                "f1-score": 0.5013698630136987,
+                "support": 647.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                10,
+                34,
+                23,
+                15
+              ],
+              [
+                9,
+                146,
+                209,
+                156
+              ],
+              [
+                4,
+                76,
+                434,
+                276
+              ],
+              [
+                1,
+                36,
+                244,
+                366
+              ]
+            ]
+          },
+          {
+            "rows": 2039,
+            "correct": 963,
+            "accuracy": 0.47229033840117707,
+            "macro_f1": 0.38962212487528053,
+            "balanced_accuracy_fixed_labels": 0.37969336851832136,
+            "red_or_orange_recall": 0.3427620632279534,
+            "red_or_orange_precision": 0.6843853820598007,
+            "less_urgent_prediction_rate": 0.34330554193231977,
+            "mean_absolute_colour_distance": 0.6444335458558117,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.35714285714285715,
+                "recall": 0.12195121951219512,
+                "f1-score": 0.18181818181818182,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.5238095238095238,
+                "recall": 0.27552986512524086,
+                "f1-score": 0.3611111111111111,
+                "support": 519.0
+              },
+              "yellow": {
+                "precision": 0.48333333333333334,
+                "recall": 0.5873417721518988,
+                "f1-score": 0.5302857142857142,
+                "support": 790.0
+              },
+              "green": {
+                "precision": 0.44473007712082263,
+                "recall": 0.5339506172839507,
+                "f1-score": 0.485273492286115,
+                "support": 648.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                10,
+                39,
+                14,
+                19
+              ],
+              [
+                14,
+                143,
+                215,
+                147
+              ],
+              [
+                3,
+                57,
+                464,
+                266
+              ],
+              [
+                1,
+                34,
+                267,
+                346
+              ]
+            ]
+          }
+        ],
+        "fit_warnings": [
+          {},
+          {},
+          {}
+        ]
+      },
+      {
+        "spec": {
+          "id": "balanced_logistic",
+          "family": "logistic",
+          "balanced": true
+        },
+        "selection_score": 0.38245001073623364,
+        "earlier_oof_metrics": {
+          "rows": 6117,
+          "correct": 2039,
+          "accuracy": 0.3333333333333333,
+          "macro_f1": 0.3018313980317199,
+          "balanced_accuracy_fixed_labels": 0.3741521807496726,
+          "red_or_orange_recall": 0.5390581717451524,
+          "red_or_orange_precision": 0.36925996204933587,
+          "less_urgent_prediction_rate": 0.26761484387771783,
+          "mean_absolute_colour_distance": 0.9643616151708354,
+          "label_order": [
+            "red",
+            "orange",
+            "yellow",
+            "green"
+          ],
+          "per_class": {
+            "red": {
+              "precision": 0.11386593204775022,
+              "recall": 0.5040650406504065,
+              "f1-score": 0.18576779026217227,
+              "support": 246.0
+            },
+            "orange": {
+              "precision": 0.27490297542043984,
+              "recall": 0.27261064785118666,
+              "f1-score": 0.27375201288244766,
+              "support": 1559.0
+            },
+            "yellow": {
+              "precision": 0.44434706397896584,
+              "recall": 0.21401435204727734,
+              "f1-score": 0.28888888888888886,
+              "support": 2369.0
+            },
+            "green": {
+              "precision": 0.41990602306706537,
+              "recall": 0.5059186824498199,
+              "f1-score": 0.45891690009337066,
+              "support": 1943.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              124,
+              36,
+              20,
+              66
+            ],
+            [
+              388,
+              425,
+              223,
+              523
+            ],
+            [
+              422,
+              671,
+              507,
+              769
+            ],
+            [
+              155,
+              414,
+              391,
+              983
+            ]
+          ]
+        },
+        "fold_metrics": [
+          {
+            "rows": 2039,
+            "correct": 671,
+            "accuracy": 0.32908288376655226,
+            "macro_f1": 0.2943618906354724,
+            "balanced_accuracy_fixed_labels": 0.3498197581196669,
+            "red_or_orange_recall": 0.5647840531561462,
+            "red_or_orange_precision": 0.37735849056603776,
+            "less_urgent_prediction_rate": 0.260912211868563,
+            "mean_absolute_colour_distance": 0.969592937714566,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.08967391304347826,
+                "recall": 0.4024390243902439,
+                "f1-score": 0.14666666666666667,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.29080675422138835,
+                "recall": 0.2980769230769231,
+                "f1-score": 0.2943969610636277,
+                "support": 520.0
+              },
+              "yellow": {
+                "precision": 0.43556701030927836,
+                "recall": 0.21419518377693283,
+                "f1-score": 0.28717077315208156,
+                "support": 789.0
+              },
+              "green": {
+                "precision": 0.4186666666666667,
+                "recall": 0.4845679012345679,
+                "f1-score": 0.4492131616595136,
+                "support": 648.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                33,
+                13,
+                9,
+                27
+              ],
+              [
+                139,
+                155,
+                74,
+                152
+              ],
+              [
+                142,
+                221,
+                169,
+                257
+              ],
+              [
+                54,
+                144,
+                136,
+                314
+              ]
+            ]
+          },
+          {
+            "rows": 2039,
+            "correct": 695,
+            "accuracy": 0.34085335948994605,
+            "macro_f1": 0.30694792859364867,
+            "balanced_accuracy_fixed_labels": 0.3772099486628402,
+            "red_or_orange_recall": 0.5232558139534884,
+            "red_or_orange_precision": 0.37679425837320574,
+            "less_urgent_prediction_rate": 0.28543403629230013,
+            "mean_absolute_colour_distance": 0.9519372241294752,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.12048192771084337,
+                "recall": 0.4878048780487805,
+                "f1-score": 0.1932367149758454,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.2896825396825397,
+                "recall": 0.28076923076923077,
+                "f1-score": 0.28515625,
+                "support": 520.0
+              },
+              "yellow": {
+                "precision": 0.4547945205479452,
+                "recall": 0.21012658227848102,
+                "f1-score": 0.28744588744588745,
+                "support": 790.0
+              },
+              "green": {
+                "precision": 0.40930787589498807,
+                "recall": 0.5301391035548686,
+                "f1-score": 0.46195286195286195,
+                "support": 647.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                40,
+                15,
+                7,
+                20
+              ],
+              [
+                114,
+                146,
+                65,
+                195
+              ],
+              [
+                135,
+                209,
+                166,
+                280
+              ],
+              [
+                43,
+                134,
+                127,
+                343
+              ]
+            ]
+          },
+          {
+            "rows": 2039,
+            "correct": 673,
+            "accuracy": 0.3300637567435017,
+            "macro_f1": 0.30380197233703315,
+            "balanced_accuracy_fixed_labels": 0.39542004004485143,
+            "red_or_orange_recall": 0.5291181364392679,
+            "red_or_orange_precision": 0.35412026726057905,
+            "less_urgent_prediction_rate": 0.2564982834722903,
+            "mean_absolute_colour_distance": 0.971554683668465,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.13110539845758354,
+                "recall": 0.6219512195121951,
+                "f1-score": 0.21656050955414013,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.24361493123772102,
+                "recall": 0.23892100192678228,
+                "f1-score": 0.24124513618677043,
+                "support": 519.0
+              },
+              "yellow": {
+                "precision": 0.44329896907216493,
+                "recall": 0.21772151898734177,
+                "f1-score": 0.2920203735144312,
+                "support": 790.0
+              },
+              "green": {
+                "precision": 0.43293492695883135,
+                "recall": 0.5030864197530864,
+                "f1-score": 0.46538187009279086,
+                "support": 648.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                51,
+                8,
+                4,
+                19
+              ],
+              [
+                135,
+                124,
+                84,
+                176
+              ],
+              [
+                145,
+                241,
+                172,
+                232
+              ],
+              [
+                58,
+                136,
+                128,
+                326
+              ]
+            ]
+          }
+        ],
+        "fit_warnings": [
+          {},
+          {},
+          {}
+        ]
+      },
+      {
+        "spec": {
+          "id": "neural_relu_64_32",
+          "family": "neural",
+          "activation": "relu",
+          "layers": [
+            64,
+            32
+          ],
+          "weight_power": 0.0
+        },
+        "selection_score": 0.3794058465205204,
+        "earlier_oof_metrics": {
+          "rows": 6117,
+          "correct": 2812,
+          "accuracy": 0.4597024685303253,
+          "macro_f1": 0.3764524463440003,
+          "balanced_accuracy_fixed_labels": 0.36543161309222005,
+          "red_or_orange_recall": 0.3030470914127424,
+          "red_or_orange_precision": 0.6258581235697941,
+          "less_urgent_prediction_rate": 0.34330554193231977,
+          "mean_absolute_colour_distance": 0.6581657675331045,
+          "label_order": [
+            "red",
+            "orange",
+            "yellow",
+            "green"
+          ],
+          "per_class": {
+            "red": {
+              "precision": 0.5192307692307693,
+              "recall": 0.10975609756097561,
+              "f1-score": 0.18120805369127516,
+              "support": 246.0
+            },
+            "orange": {
+              "precision": 0.4793187347931874,
+              "recall": 0.25272610647851185,
+              "f1-score": 0.33095338093238136,
+              "support": 1559.0
+            },
+            "yellow": {
+              "precision": 0.4660098522167488,
+              "recall": 0.5989869143098354,
+              "f1-score": 0.5241965275212412,
+              "support": 2369.0
+            },
+            "green": {
+              "precision": 0.4422202001819836,
+              "recall": 0.5002573340195574,
+              "f1-score": 0.46945182323110357,
+              "support": 1943.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              27,
+              109,
+              66,
+              44
+            ],
+            [
+              17,
+              394,
+              699,
+              449
+            ],
+            [
+              4,
+              213,
+              1419,
+              733
+            ],
+            [
+              4,
+              106,
+              861,
+              972
+            ]
+          ]
+        },
+        "fold_metrics": [
+          {
+            "rows": 2039,
+            "correct": 926,
+            "accuracy": 0.45414418832761155,
+            "macro_f1": 0.3639772256566763,
+            "balanced_accuracy_fixed_labels": 0.3559354622339568,
+            "red_or_orange_recall": 0.2591362126245847,
+            "red_or_orange_precision": 0.6341463414634146,
+            "less_urgent_prediction_rate": 0.33742030407062285,
+            "mean_absolute_colour_distance": 0.6547327121137813,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.47368421052631576,
+                "recall": 0.10975609756097561,
+                "f1-score": 0.1782178217821782,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.4933920704845815,
+                "recall": 0.2153846153846154,
+                "f1-score": 0.2998661311914324,
+                "support": 520.0
+              },
+              "yellow": {
+                "precision": 0.45030250648228176,
+                "recall": 0.6603295310519645,
+                "f1-score": 0.5354573484069887,
+                "support": 789.0
+              },
+              "green": {
+                "precision": 0.44654088050314467,
+                "recall": 0.4382716049382716,
+                "f1-score": 0.4423676012461059,
+                "support": 648.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                9,
+                27,
+                29,
+                17
+              ],
+              [
+                8,
+                112,
+                280,
+                120
+              ],
+              [
+                1,
+                52,
+                521,
+                215
+              ],
+              [
+                1,
+                36,
+                327,
+                284
+              ]
+            ]
+          },
+          {
+            "rows": 2039,
+            "correct": 909,
+            "accuracy": 0.44580676802354097,
+            "macro_f1": 0.3526566678488249,
+            "balanced_accuracy_fixed_labels": 0.34718739792188363,
+            "red_or_orange_recall": 0.35714285714285715,
+            "red_or_orange_precision": 0.581081081081081,
+            "less_urgent_prediction_rate": 0.3285924472780775,
+            "mean_absolute_colour_distance": 0.6733692986758215,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.3333333333333333,
+                "recall": 0.06097560975609756,
+                "f1-score": 0.10309278350515463,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.43380281690140843,
+                "recall": 0.29615384615384616,
+                "f1-score": 0.352,
+                "support": 520.0
+              },
+              "yellow": {
+                "precision": 0.4634146341463415,
+                "recall": 0.5772151898734177,
+                "f1-score": 0.5140924464487034,
+                "support": 790.0
+              },
+              "green": {
+                "precision": 0.4291970802919708,
+                "recall": 0.45440494590417313,
+                "f1-score": 0.44144144144144143,
+                "support": 647.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                5,
+                50,
+                18,
+                9
+              ],
+              [
+                6,
+                154,
+                211,
+                149
+              ],
+              [
+                2,
+                99,
+                456,
+                233
+              ],
+              [
+                2,
+                52,
+                299,
+                294
+              ]
+            ]
+          },
+          {
+            "rows": 2039,
+            "correct": 977,
+            "accuracy": 0.4791564492398234,
+            "macro_f1": 0.4089622521369427,
+            "balanced_accuracy_fixed_labels": 0.39317076965778724,
+            "red_or_orange_recall": 0.2928452579034942,
+            "red_or_orange_precision": 0.6821705426356589,
+            "less_urgent_prediction_rate": 0.36390387444825895,
+            "mean_absolute_colour_distance": 0.6463952918097107,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.7222222222222222,
+                "recall": 0.15853658536585366,
+                "f1-score": 0.26,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.5333333333333333,
+                "recall": 0.2466281310211946,
+                "f1-score": 0.3372859025032938,
+                "support": 519.0
+              },
+              "yellow": {
+                "precision": 0.4889380530973451,
+                "recall": 0.5594936708860759,
+                "f1-score": 0.5218417945690673,
+                "support": 790.0
+              },
+              "green": {
+                "precision": 0.4492588369441277,
+                "recall": 0.6080246913580247,
+                "f1-score": 0.5167213114754098,
+                "support": 648.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                13,
+                32,
+                19,
+                18
+              ],
+              [
+                3,
+                128,
+                208,
+                180
+              ],
+              [
+                1,
+                62,
+                442,
+                285
+              ],
+              [
+                1,
+                18,
+                235,
+                394
+              ]
+            ]
+          }
+        ],
+        "fit_warnings": [
+          {},
+          {},
+          {}
+        ]
+      },
+      {
+        "spec": {
+          "id": "logistic",
+          "family": "logistic",
+          "balanced": false
+        },
+        "selection_score": 0.29793024020191894,
+        "earlier_oof_metrics": {
+          "rows": 6117,
+          "correct": 2622,
+          "accuracy": 0.42864149092692494,
+          "macro_f1": 0.30783201693564255,
+          "balanced_accuracy_fixed_labels": 0.3172481568766827,
+          "red_or_orange_recall": 0.15401662049861495,
+          "red_or_orange_precision": 0.6219239373601789,
+          "less_urgent_prediction_rate": 0.35507601765571356,
+          "mean_absolute_colour_distance": 0.6846493379107406,
+          "label_order": [
+            "red",
+            "orange",
+            "yellow",
+            "green"
+          ],
+          "per_class": {
+            "red": {
+              "precision": 0.4482758620689655,
+              "recall": 0.052845528455284556,
+              "f1-score": 0.09454545454545454,
+              "support": 246.0
+            },
+            "orange": {
+              "precision": 0.47129186602870815,
+              "recall": 0.12636305323925592,
+              "f1-score": 0.19929185634800203,
+              "support": 1559.0
+            },
+            "yellow": {
+              "precision": 0.42857142857142855,
+              "recall": 0.6914309835373575,
+              "f1-score": 0.5291552253270877,
+              "support": 2369.0
+            },
+            "green": {
+              "precision": 0.41883116883116883,
+              "recall": 0.39835306227483275,
+              "f1-score": 0.40833553152202584,
+              "support": 1943.0
+            }
+          },
+          "confusion_matrix": [
+            [
+              13,
+              57,
+              108,
+              68
+            ],
+            [
+              11,
+              197,
+              933,
+              418
+            ],
+            [
+              2,
+              141,
+              1638,
+              588
+            ],
+            [
+              3,
+              23,
+              1143,
+              774
+            ]
+          ]
+        },
+        "fold_metrics": [
+          {
+            "rows": 2039,
+            "correct": 870,
+            "accuracy": 0.426679744973026,
+            "macro_f1": 0.2988590960860194,
+            "balanced_accuracy_fixed_labels": 0.31426532502667004,
+            "red_or_orange_recall": 0.1212624584717608,
+            "red_or_orange_precision": 0.6576576576576577,
+            "less_urgent_prediction_rate": 0.3589995095635115,
+            "mean_absolute_colour_distance": 0.67631191760667,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.35714285714285715,
+                "recall": 0.06097560975609756,
+                "f1-score": 0.10416666666666667,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.4845360824742268,
+                "recall": 0.09038461538461538,
+                "f1-score": 0.15235008103727715,
+                "support": 520.0
+              },
+              "yellow": {
+                "precision": 0.42074074074074075,
+                "recall": 0.7198986058301647,
+                "f1-score": 0.531089294062646,
+                "support": 789.0
+              },
+              "green": {
+                "precision": 0.43252595155709345,
+                "recall": 0.38580246913580246,
+                "f1-score": 0.4078303425774878,
+                "support": 648.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                5,
+                13,
+                39,
+                25
+              ],
+              [
+                8,
+                47,
+                352,
+                113
+              ],
+              [
+                0,
+                31,
+                568,
+                190
+              ],
+              [
+                1,
+                6,
+                391,
+                250
+              ]
+            ]
+          },
+          {
+            "rows": 2039,
+            "correct": 875,
+            "accuracy": 0.4291319274153997,
+            "macro_f1": 0.30725106722592127,
+            "balanced_accuracy_fixed_labels": 0.31750850000196384,
+            "red_or_orange_recall": 0.1461794019933555,
+            "red_or_orange_precision": 0.5866666666666667,
+            "less_urgent_prediction_rate": 0.36194212849435997,
+            "mean_absolute_colour_distance": 0.6939676311917606,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.4444444444444444,
+                "recall": 0.04878048780487805,
+                "f1-score": 0.08791208791208792,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.45390070921985815,
+                "recall": 0.12307692307692308,
+                "f1-score": 0.19364599092284418,
+                "support": 520.0
+              },
+              "yellow": {
+                "precision": 0.43262987012987014,
+                "recall": 0.6746835443037975,
+                "f1-score": 0.5272007912957468,
+                "support": 790.0
+              },
+              "green": {
+                "precision": 0.4170471841704718,
+                "recall": 0.4234930448222566,
+                "f1-score": 0.42024539877300615,
+                "support": 647.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                4,
+                17,
+                37,
+                24
+              ],
+              [
+                3,
+                64,
+                301,
+                152
+              ],
+              [
+                1,
+                49,
+                533,
+                207
+              ],
+              [
+                1,
+                11,
+                361,
+                274
+              ]
+            ]
+          },
+          {
+            "rows": 2039,
+            "correct": 877,
+            "accuracy": 0.43011280039234917,
+            "macro_f1": 0.31563741110114557,
+            "balanced_accuracy_fixed_labels": 0.3200082669783959,
+            "red_or_orange_recall": 0.194675540765391,
+            "red_or_orange_precision": 0.6290322580645161,
+            "less_urgent_prediction_rate": 0.34428641490926926,
+            "mean_absolute_colour_distance": 0.6836684649337911,
+            "label_order": [
+              "red",
+              "orange",
+              "yellow",
+              "green"
+            ],
+            "per_class": {
+              "red": {
+                "precision": 0.6666666666666666,
+                "recall": 0.04878048780487805,
+                "f1-score": 0.09090909090909091,
+                "support": 82.0
+              },
+              "orange": {
+                "precision": 0.4777777777777778,
+                "recall": 0.16570327552986513,
+                "f1-score": 0.24606580829756797,
+                "support": 519.0
+              },
+              "yellow": {
+                "precision": 0.43306451612903224,
+                "recall": 0.6797468354430379,
+                "f1-score": 0.529064039408867,
+                "support": 790.0
+              },
+              "green": {
+                "precision": 0.4078303425774878,
+                "recall": 0.38580246913580246,
+                "f1-score": 0.3965107057890563,
+                "support": 648.0
+              }
+            },
+            "confusion_matrix": [
+              [
+                4,
+                27,
+                32,
+                19
+              ],
+              [
+                0,
+                86,
+                280,
+                153
+              ],
+              [
+                1,
+                61,
+                537,
+                191
+              ],
+              [
+                1,
+                6,
+                391,
+                250
+              ]
+            ]
+          }
+        ],
+        "fit_warnings": [
+          {},
+          {},
+          {}
+        ]
+      }
+    ],
+    "fold_audit": [
+      {
+        "fold": 1,
+        "train_rows": 4078,
+        "validation_rows": 2039,
+        "input_group_overlap": 0
+      },
+      {
+        "fold": 2,
+        "train_rows": 4078,
+        "validation_rows": 2039,
+        "input_group_overlap": 0
+      },
+      {
+        "fold": 3,
+        "train_rows": 4078,
+        "validation_rows": 2039,
+        "input_group_overlap": 0
+      }
+    ],
+    "selected_utc": "2026-11-09T17:16:11.149615+00:00",
+    "test_metrics_seen": false
+  },
+  "selection_file_sha256": "6bcd4df2662793f0afad5cf94bb3365dd6fe61074400cad2abd7e9cb2fad139f",
+  "majority_baseline": {
+    "rows": 6285,
+    "correct": 2486,
+    "accuracy": 0.39554494828957837,
+    "macro_f1": 0.11337361760346595,
+    "balanced_accuracy_fixed_labels": 0.2,
+    "red_or_orange_recall": 0.0,
+    "red_or_orange_precision": 0.0,
+    "less_urgent_prediction_rate": 0.2770087509944312,
+    "mean_absolute_colour_distance": 0.6205250596658711,
+    "label_order": [
+      "red",
+      "orange",
+      "yellow",
+      "green",
+      "blue"
+    ],
+    "per_class": {
+      "red": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 38.0
+      },
+      "orange": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 1703.0
+      },
+      "yellow": {
+        "precision": 0.39554494828957837,
+        "recall": 1.0,
+        "f1-score": 0.5668680880173298,
+        "support": 2486.0
+      },
+      "green": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 1995.0
+      },
+      "blue": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 63.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        38,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1703,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        2486,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1995,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        63,
+        0,
+        0
+      ]
+    ],
+    "predicted_class": "yellow"
+  },
+  "results": [
+    {
+      "spec": {
+        "id": "extra_trees",
+        "family": "extra_trees",
+        "balanced": true
+      },
+      "selected_on_earlier_cohort": true,
+      "later_all_labels_metrics": {
+        "rows": 6285,
+        "correct": 1897,
+        "accuracy": 0.30182975338106605,
+        "macro_f1": 0.19851659583577402,
+        "balanced_accuracy_fixed_labels": 0.26907204996063233,
+        "red_or_orange_recall": 0.40149339460080413,
+        "red_or_orange_precision": 0.3224169741697417,
+        "less_urgent_prediction_rate": 0.3126491646778043,
+        "mean_absolute_colour_distance": 1.0240254574383452,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.014554794520547944,
+            "recall": 0.4473684210526316,
+            "f1-score": 0.028192371475953566,
+            "support": 38.0
+          },
+          "orange": {
+            "precision": 0.327,
+            "recall": 0.19201409277745154,
+            "f1-score": 0.24195338512763595,
+            "support": 1703.0
+          },
+          "yellow": {
+            "precision": 0.4050913115661317,
+            "recall": 0.2944489139179405,
+            "f1-score": 0.34102026554856746,
+            "support": 2486.0
+          },
+          "green": {
+            "precision": 0.3554112554112554,
+            "recall": 0.41152882205513786,
+            "f1-score": 0.38141695702671313,
+            "support": 1995.0
+          },
+          "blue": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 63.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            17,
+            8,
+            8,
+            5,
+            0
+          ],
+          [
+            347,
+            327,
+            478,
+            551,
+            0
+          ],
+          [
+            469,
+            370,
+            732,
+            915,
+            0
+          ],
+          [
+            310,
+            289,
+            575,
+            821,
+            0
+          ],
+          [
+            25,
+            6,
+            14,
+            18,
+            0
+          ]
+        ],
+        "log_loss": 1.9606832739430426,
+        "red_or_orange_roc_auc": 0.5593882977647621,
+        "red_or_orange_average_precision": 0.3351668584957729
+      },
+      "later_four_colour_subset_metrics": {
+        "rows": 6222,
+        "correct": 1897,
+        "accuracy": 0.3048858887817422,
+        "macro_f1": 0.24910881500415485,
+        "balanced_accuracy_fixed_labels": 0.3363400624507904,
+        "red_or_orange_recall": 0.40149339460080413,
+        "red_or_orange_precision": 0.3270940570893776,
+        "less_urgent_prediction_rate": 0.3158148505303761,
+        "mean_absolute_colour_distance": 1.00803600128576,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.014873140857392825,
+            "recall": 0.4473684210526316,
+            "f1-score": 0.028789161727349702,
+            "support": 38.0
+          },
+          "orange": {
+            "precision": 0.3289738430583501,
+            "recall": 0.19201409277745154,
+            "f1-score": 0.2424916573971079,
+            "support": 1703.0
+          },
+          "yellow": {
+            "precision": 0.4082543223647518,
+            "recall": 0.2944489139179405,
+            "f1-score": 0.3421360130871699,
+            "support": 2486.0
+          },
+          "green": {
+            "precision": 0.35820244328097733,
+            "recall": 0.41152882205513786,
+            "f1-score": 0.38301842780499185,
+            "support": 1995.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            17,
+            8,
+            8,
+            5
+          ],
+          [
+            347,
+            327,
+            478,
+            551
+          ],
+          [
+            469,
+            370,
+            732,
+            915
+          ],
+          [
+            310,
+            289,
+            575,
+            821
+          ]
+        ],
+        "log_loss": 1.6155808764412798,
+        "red_or_orange_roc_auc": 0.5613136376052517,
+        "red_or_orange_average_precision": 0.3401322990578245
+      },
+      "later_excluding_all_four_zero_metrics": {
+        "rows": 6209,
+        "correct": 1896,
+        "accuracy": 0.30536318247704947,
+        "macro_f1": 0.19977434169038957,
+        "balanced_accuracy_fixed_labels": 0.2681992959694635,
+        "red_or_orange_recall": 0.3976878612716763,
+        "red_or_orange_precision": 0.32887189292543023,
+        "less_urgent_prediction_rate": 0.3164760831051699,
+        "mean_absolute_colour_distance": 1.0099855049122242,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.014652014652014652,
+            "recall": 0.43243243243243246,
+            "f1-score": 0.0283436669619132,
+            "support": 37.0
+          },
+          "orange": {
+            "precision": 0.327,
+            "recall": 0.19314825753101003,
+            "f1-score": 0.24285183809877461,
+            "support": 1693.0
+          },
+          "yellow": {
+            "precision": 0.4050913115661317,
+            "recall": 0.2995090016366612,
+            "f1-score": 0.34438955539872973,
+            "support": 2444.0
+          },
+          "green": {
+            "precision": 0.3554112554112554,
+            "recall": 0.4159067882472138,
+            "f1-score": 0.38328664799253037,
+            "support": 1974.0
+          },
+          "blue": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 61.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            16,
+            8,
+            8,
+            5,
+            0
+          ],
+          [
+            337,
+            327,
+            478,
+            551,
+            0
+          ],
+          [
+            427,
+            370,
+            732,
+            915,
+            0
+          ],
+          [
+            289,
+            289,
+            575,
+            821,
+            0
+          ],
+          [
+            23,
+            6,
+            14,
+            18,
+            0
+          ]
+        ],
+        "log_loss": 1.9400532636924495,
+        "red_or_orange_roc_auc": 0.5639656224874721,
+        "red_or_orange_average_precision": 0.3424600921970502
+      },
+      "accuracy_interval": {
+        "accuracy_95_interval": [
+          0.28866269292842356,
+          0.31511179052885474
+        ],
+        "groups": 5641,
+        "method": "1000 exact-intake-signature cluster bootstrap draws; approximate, not patient/site validation"
+      },
+      "neural_training": null,
+      "refit_warnings": {},
+      "artifact_sha256": "eb88366003c42b18910c78a918e43587961ac091fbb3bff569286bda65d3ad44",
+      "reload_probabilities_bitwise_equal": true
+    },
+    {
+      "spec": {
+        "id": "balanced_hist_gradient_boosting",
+        "family": "hist_gradient_boosting",
+        "balanced": true
+      },
+      "selected_on_earlier_cohort": false,
+      "later_all_labels_metrics": {
+        "rows": 6285,
+        "correct": 1978,
+        "accuracy": 0.3147175815433572,
+        "macro_f1": 0.2048829884550963,
+        "balanced_accuracy_fixed_labels": 0.28859933819461936,
+        "red_or_orange_recall": 0.38139000574382537,
+        "red_or_orange_precision": 0.32725480532281914,
+        "less_urgent_prediction_rate": 0.3341288782816229,
+        "mean_absolute_colour_distance": 1.0109785202863961,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.017447199265381085,
+            "recall": 0.5,
+            "f1-score": 0.03371783496007098,
+            "support": 38.0
+          },
+          "orange": {
+            "precision": 0.35106382978723405,
+            "recall": 0.19377568995889607,
+            "f1-score": 0.24971623155505107,
+            "support": 1703.0
+          },
+          "yellow": {
+            "precision": 0.4228855721393035,
+            "recall": 0.2735317779565567,
+            "f1-score": 0.3321934538348803,
+            "support": 2486.0
+          },
+          "green": {
+            "precision": 0.35838368580060426,
+            "recall": 0.4756892230576441,
+            "f1-score": 0.40878742192547923,
+            "support": 1995.0
+          },
+          "blue": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 63.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            19,
+            9,
+            6,
+            4,
+            0
+          ],
+          [
+            306,
+            330,
+            410,
+            657,
+            0
+          ],
+          [
+            449,
+            343,
+            680,
+            1014,
+            0
+          ],
+          [
+            294,
+            254,
+            498,
+            949,
+            0
+          ],
+          [
+            21,
+            4,
+            14,
+            24,
+            0
+          ]
+        ],
+        "log_loss": 1.8735136818644205,
+        "red_or_orange_roc_auc": 0.5631954149509347,
+        "red_or_orange_average_precision": 0.3378979440763522
+      },
+      "later_four_colour_subset_metrics": {
+        "rows": 6222,
+        "correct": 1978,
+        "accuracy": 0.31790421086467374,
+        "macro_f1": 0.2571743914745876,
+        "balanced_accuracy_fixed_labels": 0.3607491727432742,
+        "red_or_orange_recall": 0.38139000574382537,
+        "red_or_orange_precision": 0.3313373253493014,
+        "less_urgent_prediction_rate": 0.33751205400192863,
+        "mean_absolute_colour_distance": 0.9974284795885567,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.017790262172284643,
+            "recall": 0.5,
+            "f1-score": 0.034358047016274866,
+            "support": 38.0
+          },
+          "orange": {
+            "precision": 0.3525641025641026,
+            "recall": 0.19377568995889607,
+            "f1-score": 0.25009473285335354,
+            "support": 1703.0
+          },
+          "yellow": {
+            "precision": 0.42659974905897113,
+            "recall": 0.2735317779565567,
+            "f1-score": 0.3333333333333333,
+            "support": 2486.0
+          },
+          "green": {
+            "precision": 0.36166158536585363,
+            "recall": 0.4756892230576441,
+            "f1-score": 0.4109114526953886,
+            "support": 1995.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            19,
+            9,
+            6,
+            4
+          ],
+          [
+            306,
+            330,
+            410,
+            657
+          ],
+          [
+            449,
+            343,
+            680,
+            1014
+          ],
+          [
+            294,
+            254,
+            498,
+            949
+          ]
+        ],
+        "log_loss": 1.527528660720589,
+        "red_or_orange_roc_auc": 0.5642032393842096,
+        "red_or_orange_average_precision": 0.3425464076865017
+      },
+      "later_excluding_all_four_zero_metrics": {
+        "rows": 6209,
+        "correct": 1977,
+        "accuracy": 0.3184087614752778,
+        "macro_f1": 0.20624636410426858,
+        "balanced_accuracy_fixed_labels": 0.28807777979586807,
+        "red_or_orange_recall": 0.37745664739884394,
+        "red_or_orange_precision": 0.3343573988735279,
+        "less_urgent_prediction_rate": 0.3382187147688839,
+        "mean_absolute_colour_distance": 0.9967788693831535,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.017769002961500493,
+            "recall": 0.4864864864864865,
+            "f1-score": 0.03428571428571429,
+            "support": 37.0
+          },
+          "orange": {
+            "precision": 0.35106382978723405,
+            "recall": 0.19492025989367986,
+            "f1-score": 0.25066464109380937,
+            "support": 1693.0
+          },
+          "yellow": {
+            "precision": 0.4228855721393035,
+            "recall": 0.27823240589198034,
+            "f1-score": 0.33563672260612043,
+            "support": 2444.0
+          },
+          "green": {
+            "precision": 0.35838368580060426,
+            "recall": 0.4807497467071935,
+            "f1-score": 0.4106447425356988,
+            "support": 1974.0
+          },
+          "blue": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 61.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            18,
+            9,
+            6,
+            4,
+            0
+          ],
+          [
+            296,
+            330,
+            410,
+            657,
+            0
+          ],
+          [
+            407,
+            343,
+            680,
+            1014,
+            0
+          ],
+          [
+            273,
+            254,
+            498,
+            949,
+            0
+          ],
+          [
+            19,
+            4,
+            14,
+            24,
+            0
+          ]
+        ],
+        "log_loss": 1.8343925699291381,
+        "red_or_orange_roc_auc": 0.5682618436454256,
+        "red_or_orange_average_precision": 0.35691580615293494
+      },
+      "accuracy_interval": {
+        "accuracy_95_interval": [
+          0.30124710938158195,
+          0.3277008158509002
+        ],
+        "groups": 5641,
+        "method": "1000 exact-intake-signature cluster bootstrap draws; approximate, not patient/site validation"
+      },
+      "neural_training": null,
+      "refit_warnings": {},
+      "artifact_sha256": "f60f72aedd110d67d2e62ca32767ee9de4d8ca55a462346b8f6dfc5a8267e4c7",
+      "reload_probabilities_bitwise_equal": true
+    },
+    {
+      "spec": {
+        "id": "neural_tanh_64_32_weighted",
+        "family": "neural",
+        "activation": "tanh",
+        "layers": [
+          64,
+          32
+        ],
+        "weight_power": 0.5
+      },
+      "selected_on_earlier_cohort": false,
+      "later_all_labels_metrics": {
+        "rows": 6285,
+        "correct": 2086,
+        "accuracy": 0.3319013524264121,
+        "macro_f1": 0.20981717387078652,
+        "balanced_accuracy_fixed_labels": 0.27197246113518425,
+        "red_or_orange_recall": 0.32682366456059736,
+        "red_or_orange_precision": 0.3372851215174867,
+        "less_urgent_prediction_rate": 0.3166268894192522,
+        "mean_absolute_colour_distance": 0.9142402545743834,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.01905972045743329,
+            "recall": 0.39473684210526316,
+            "f1-score": 0.03636363636363636,
+            "support": 38.0
+          },
+          "orange": {
+            "precision": 0.35444444444444445,
+            "recall": 0.18731650029359953,
+            "f1-score": 0.2451018056089128,
+            "support": 1703.0
+          },
+          "yellow": {
+            "precision": 0.40015785319652725,
+            "recall": 0.40788415124698313,
+            "f1-score": 0.40398406374501994,
+            "support": 2486.0
+          },
+          "green": {
+            "precision": 0.35755813953488375,
+            "recall": 0.3699248120300752,
+            "f1-score": 0.36363636363636365,
+            "support": 1995.0
+          },
+          "blue": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 63.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            15,
+            8,
+            10,
+            5,
+            0
+          ],
+          [
+            227,
+            319,
+            670,
+            487,
+            0
+          ],
+          [
+            320,
+            342,
+            1014,
+            810,
+            0
+          ],
+          [
+            210,
+            225,
+            822,
+            738,
+            0
+          ],
+          [
+            15,
+            6,
+            18,
+            24,
+            0
+          ]
+        ],
+        "log_loss": 1.7163657308855826,
+        "red_or_orange_roc_auc": 0.573731175825776,
+        "red_or_orange_average_precision": 0.3343368776129961
+      },
+      "later_four_colour_subset_metrics": {
+        "rows": 6222,
+        "correct": 2086,
+        "accuracy": 0.3352619736419158,
+        "macro_f1": 0.2634855492412102,
+        "balanced_accuracy_fixed_labels": 0.3399655764189803,
+        "red_or_orange_recall": 0.32682366456059736,
+        "red_or_orange_precision": 0.3415366146458583,
+        "less_urgent_prediction_rate": 0.31983285117325616,
+        "mean_absolute_colour_distance": 0.9013179042108647,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.019430051813471502,
+            "recall": 0.39473684210526316,
+            "f1-score": 0.037037037037037035,
+            "support": 38.0
+          },
+          "orange": {
+            "precision": 0.3568232662192394,
+            "recall": 0.18731650029359953,
+            "f1-score": 0.2456680785521756,
+            "support": 1703.0
+          },
+          "yellow": {
+            "precision": 0.4030206677265501,
+            "recall": 0.40788415124698313,
+            "f1-score": 0.405437824870052,
+            "support": 2486.0
+          },
+          "green": {
+            "precision": 0.36176470588235293,
+            "recall": 0.3699248120300752,
+            "f1-score": 0.3657992565055762,
+            "support": 1995.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            15,
+            8,
+            10,
+            5
+          ],
+          [
+            227,
+            319,
+            670,
+            487
+          ],
+          [
+            320,
+            342,
+            1014,
+            810
+          ],
+          [
+            210,
+            225,
+            822,
+            738
+          ]
+        ],
+        "log_loss": 1.3687895299102386,
+        "red_or_orange_roc_auc": 0.5753531952704514,
+        "red_or_orange_average_precision": 0.33911596133809174
+      },
+      "later_excluding_all_four_zero_metrics": {
+        "rows": 6209,
+        "correct": 2085,
+        "accuracy": 0.335802866806249,
+        "macro_f1": 0.21128004416094667,
+        "balanced_accuracy_fixed_labels": 0.2711110191335399,
+        "red_or_orange_recall": 0.3225433526011561,
+        "red_or_orange_precision": 0.3463687150837989,
+        "less_urgent_prediction_rate": 0.3205024963762281,
+        "mean_absolute_colour_distance": 0.8988564986310195,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.01969057665260197,
+            "recall": 0.3783783783783784,
+            "f1-score": 0.0374331550802139,
+            "support": 37.0
+          },
+          "orange": {
+            "precision": 0.35444444444444445,
+            "recall": 0.18842291789722387,
+            "f1-score": 0.24604704974932512,
+            "support": 1693.0
+          },
+          "yellow": {
+            "precision": 0.40015785319652725,
+            "recall": 0.4148936170212766,
+            "f1-score": 0.40739252711932505,
+            "support": 2444.0
+          },
+          "green": {
+            "precision": 0.35755813953488375,
+            "recall": 0.3738601823708207,
+            "f1-score": 0.3655274888558692,
+            "support": 1974.0
+          },
+          "blue": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 61.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            14,
+            8,
+            10,
+            5,
+            0
+          ],
+          [
+            217,
+            319,
+            670,
+            487,
+            0
+          ],
+          [
+            278,
+            342,
+            1014,
+            810,
+            0
+          ],
+          [
+            189,
+            225,
+            822,
+            738,
+            0
+          ],
+          [
+            13,
+            6,
+            18,
+            24,
+            0
+          ]
+        ],
+        "log_loss": 1.6793160409650374,
+        "red_or_orange_roc_auc": 0.5792128842756241,
+        "red_or_orange_average_precision": 0.3563379661291955
+      },
+      "accuracy_interval": {
+        "accuracy_95_interval": [
+          0.3180144917996886,
+          0.3448803911879847
+        ],
+        "groups": 5641,
+        "method": "1000 exact-intake-signature cluster bootstrap draws; approximate, not patient/site validation"
+      },
+      "neural_training": {
+        "architecture": [
+          9,
+          64,
+          32,
+          4
+        ],
+        "raw_feature_names": [
+          "age",
+          "spo2",
+          "respiratory_rate",
+          "heart_rate",
+          "systolic"
+        ],
+        "text_components": null,
+        "text_max_features": null,
+        "group_early_stopping": true,
+        "inner_validation_group_overlap": 0,
+        "missing_indicators": true,
+        "external_frozen_encoder": false,
+        "clinical_signal_features": false,
+        "weight_initialization": "glorot",
+        "class_loss_weight_power": 0.5,
+        "class_loss_weight_cap": 4.0,
+        "urgent_class_multiplier": 1.0,
+        "inner_training_class_weights": {
+          "green": 0.9382864103844012,
+          "orange": 1.0473721550994062,
+          "red": 2.63715599261616,
+          "yellow": 0.8495309972650756
+        },
+        "full_training_class_weights": {
+          "green": 0.9381536689034023,
+          "orange": 1.0473391164344794,
+          "red": 2.6365913812584236,
+          "yellow": 0.8496261118656667
+        },
+        "parameter_count": 2852,
+        "hidden_activation": "tanh",
+        "output_activation": "softmax",
+        "optimizer": "adam",
+        "learning_rate": 0.001,
+        "momentum": null,
+        "nesterovs_momentum": null,
+        "l2_alpha": 0.1,
+        "batch_size": 128,
+        "max_epochs": 160,
+        "patience": 18,
+        "minimum_loss_improvement": 0.0001,
+        "validation_fraction": 0.15,
+        "epochs_searched": 56,
+        "selected_epoch": 38,
+        "best_validation_log_loss": 1.1263244803833947,
+        "stopped_early": true,
+        "inner_training_rows": 5199,
+        "inner_validation_rows": 918,
+        "refit_training_rows": 6117,
+        "class_counts_before_resampling": {
+          "green": 1943,
+          "orange": 1559,
+          "red": 246,
+          "yellow": 2369
+        },
+        "balance_strength": 0.0,
+        "balancing": "Training-only capped class loss weights, mean row weight one; no resampling",
+        "early_stopping_train_loss": [
+          1.3197616150609768,
+          1.2552510774260583,
+          1.2460914253545612,
+          1.2406544376416992,
+          1.236512248618075,
+          1.2326545691645143,
+          1.2279557888518176,
+          1.2241598825497597,
+          1.2191212692246507,
+          1.2153252149229652,
+          1.2136888868720042,
+          1.2090142795460184,
+          1.2071112682164657,
+          1.202800824737771,
+          1.2008180331503773,
+          1.1997172828739342,
+          1.1966110319146188,
+          1.1945915570143584,
+          1.1915119447569154,
+          1.1916607220326378,
+          1.1881760130826018,
+          1.1877687199266524,
+          1.1860530448932487,
+          1.1833529457645924,
+          1.1852717628551215,
+          1.1835746142904078,
+          1.1807589107018133,
+          1.1784163046439848,
+          1.179053167443495,
+          1.1779255454943023,
+          1.175741352569619,
+          1.1752403387537493,
+          1.1743009969475304,
+          1.1729303550846042,
+          1.1716497831896837,
+          1.170973700863288,
+          1.1696594023453342,
+          1.1698217060014835,
+          1.169216796384451,
+          1.1669592452149422,
+          1.1687601795813163,
+          1.1659536289225445,
+          1.165311292939248,
+          1.1647524022801563,
+          1.1650560097264422,
+          1.1638232212718886,
+          1.1624956744260848,
+          1.1629271228539095,
+          1.162222868513456,
+          1.1619281784487452,
+          1.1615077365283266,
+          1.159481418724222,
+          1.161509290999474,
+          1.1597523742016456,
+          1.1601344659321895,
+          1.1584535884900384
+        ],
+        "validation_log_loss": [
+          1.1963162913959962,
+          1.175967327758164,
+          1.1810946679830792,
+          1.172350902572574,
+          1.1681693321279611,
+          1.1694159854615211,
+          1.1715120116149043,
+          1.1599580399003644,
+          1.1615361992985362,
+          1.1630490327395597,
+          1.159072319030736,
+          1.1613351634539357,
+          1.149218732670563,
+          1.1478637572948431,
+          1.1554517838120288,
+          1.1541505873202593,
+          1.150531346653021,
+          1.1483751716469073,
+          1.1427005040901077,
+          1.1400099607016734,
+          1.1408792875592237,
+          1.142002765748531,
+          1.137532377231728,
+          1.1370893392973782,
+          1.143961792907447,
+          1.1414526542883048,
+          1.1379762862559673,
+          1.1421096345181476,
+          1.144504574159844,
+          1.139407501331272,
+          1.1451246540007431,
+          1.1415262403742508,
+          1.1422862534605094,
+          1.1361918650709908,
+          1.1362182751883398,
+          1.1366112580250252,
+          1.133177509756105,
+          1.1263244803833947,
+          1.1410196780470245,
+          1.1368377600749082,
+          1.136271906611575,
+          1.1364429932236062,
+          1.1324732636741122,
+          1.1333349819301028,
+          1.1326535519359462,
+          1.1326798906983087,
+          1.1283012113039093,
+          1.1298112787758066,
+          1.1332437576325787,
+          1.1384423863527628,
+          1.1316365891630407,
+          1.1284397668456938,
+          1.1378097826031395,
+          1.1341993690925332,
+          1.1280420822388508,
+          1.133794884140436
+        ],
+        "full_training_refit_loss": [
+          1.3174409836236365,
+          1.258288051912016,
+          1.2510632845673533,
+          1.2454400609109813,
+          1.242518188942565,
+          1.2353492550145457,
+          1.2315865208707308,
+          1.2272637861328288,
+          1.2239316765283548,
+          1.2186818220971956,
+          1.2162054619091478,
+          1.212075659163575,
+          1.2085847718308247,
+          1.205195888133827,
+          1.2037042796466386,
+          1.201281181490738,
+          1.1987406543246228,
+          1.1974460435239502,
+          1.1938498320420934,
+          1.19366776513234,
+          1.1909303650992997,
+          1.1896766552947031,
+          1.1886452468867248,
+          1.1877665102227133,
+          1.1870691145032357,
+          1.1859991094545292,
+          1.183831374345833,
+          1.1833024539193198,
+          1.1829874567356797,
+          1.182622082566185,
+          1.1785670502427559,
+          1.1779985474853008,
+          1.1769156644796355,
+          1.176379026969166,
+          1.1766547717378506,
+          1.1759077155514137,
+          1.1755474320537307,
+          1.1744263285057686
+        ],
+        "preprocessor": "Five numeric inputs, train-only medians/missing flags/standardization",
+        "output_class_names": [
+          "green",
+          "orange",
+          "red",
+          "yellow"
+        ]
+      },
+      "refit_warnings": {},
+      "artifact_sha256": "b681feca707a4cd74b2dfda0922772e3732c1a6b828829c5204668812da91f5f",
+      "reload_probabilities_bitwise_equal": true
+    },
+    {
+      "spec": {
+        "id": "neural_he_128_64_32_weighted",
+        "family": "neural",
+        "activation": "relu",
+        "layers": [
+          128,
+          64,
+          32
+        ],
+        "weight_power": 0.5,
+        "initialization": "he_normal"
+      },
+      "selected_on_earlier_cohort": false,
+      "later_all_labels_metrics": {
+        "rows": 6285,
+        "correct": 2210,
+        "accuracy": 0.3516308671439936,
+        "macro_f1": 0.21953638052567168,
+        "balanced_accuracy_fixed_labels": 0.26089291647019985,
+        "red_or_orange_recall": 0.29695577254451466,
+        "red_or_orange_precision": 0.36357243319268634,
+        "less_urgent_prediction_rate": 0.3971360381861575,
+        "mean_absolute_colour_distance": 0.8599840891010342,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.03237410071942446,
+            "recall": 0.23684210526315788,
+            "f1-score": 0.056962025316455694,
+            "support": 38.0
+          },
+          "orange": {
+            "precision": 0.34440559440559443,
+            "recall": 0.23135642982971227,
+            "f1-score": 0.27678257815244117,
+            "support": 1703.0
+          },
+          "yellow": {
+            "precision": 0.40813953488372096,
+            "recall": 0.2823813354786806,
+            "f1-score": 0.3338088445078459,
+            "support": 2486.0
+          },
+          "green": {
+            "precision": 0.3515749284123449,
+            "recall": 0.5538847117794486,
+            "f1-score": 0.4301284546516154,
+            "support": 1995.0
+          },
+          "blue": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 63.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            9,
+            12,
+            8,
+            9,
+            0
+          ],
+          [
+            102,
+            394,
+            476,
+            731,
+            0
+          ],
+          [
+            91,
+            433,
+            702,
+            1260,
+            0
+          ],
+          [
+            70,
+            297,
+            523,
+            1105,
+            0
+          ],
+          [
+            6,
+            8,
+            11,
+            38,
+            0
+          ]
+        ],
+        "log_loss": 1.926450155853003,
+        "red_or_orange_roc_auc": 0.5953201980406275,
+        "red_or_orange_average_precision": 0.3477844080744735
+      },
+      "later_four_colour_subset_metrics": {
+        "rows": 6222,
+        "correct": 2210,
+        "accuracy": 0.3551912568306011,
+        "macro_f1": 0.2759111298180384,
+        "balanced_accuracy_fixed_labels": 0.3261161455877498,
+        "red_or_orange_recall": 0.29695577254451466,
+        "red_or_orange_precision": 0.3671875,
+        "less_urgent_prediction_rate": 0.40115718418514945,
+        "mean_absolute_colour_distance": 0.8513339762134362,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.03308823529411765,
+            "recall": 0.23684210526315788,
+            "f1-score": 0.05806451612903226,
+            "support": 38.0
+          },
+          "orange": {
+            "precision": 0.34683098591549294,
+            "recall": 0.23135642982971227,
+            "f1-score": 0.2775625220147939,
+            "support": 1703.0
+          },
+          "yellow": {
+            "precision": 0.41076653013458164,
+            "recall": 0.2823813354786806,
+            "f1-score": 0.33468414779499406,
+            "support": 2486.0
+          },
+          "green": {
+            "precision": 0.355877616747182,
+            "recall": 0.5538847117794486,
+            "f1-score": 0.43333333333333335,
+            "support": 1995.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            9,
+            12,
+            8,
+            9
+          ],
+          [
+            102,
+            394,
+            476,
+            731
+          ],
+          [
+            91,
+            433,
+            702,
+            1260
+          ],
+          [
+            70,
+            297,
+            523,
+            1105
+          ]
+        ],
+        "log_loss": 1.5810011356511968,
+        "red_or_orange_roc_auc": 0.5965827892123756,
+        "red_or_orange_average_precision": 0.35253109895059426
+      },
+      "later_excluding_all_four_zero_metrics": {
+        "rows": 6209,
+        "correct": 2209,
+        "accuracy": 0.35577387663069737,
+        "macro_f1": 0.22275465643722145,
+        "balanced_accuracy_fixed_labels": 0.25919006761273417,
+        "red_or_orange_recall": 0.292485549132948,
+        "red_or_orange_precision": 0.37592867756315007,
+        "less_urgent_prediction_rate": 0.40199710098244484,
+        "mean_absolute_colour_distance": 0.8439362216137865,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.039603960396039604,
+            "recall": 0.21621621621621623,
+            "f1-score": 0.06694560669456066,
+            "support": 37.0
+          },
+          "orange": {
+            "precision": 0.34440559440559443,
+            "recall": 0.2327229769639693,
+            "f1-score": 0.27775819527670076,
+            "support": 1693.0
+          },
+          "yellow": {
+            "precision": 0.40813953488372096,
+            "recall": 0.2872340425531915,
+            "f1-score": 0.3371757925072046,
+            "support": 2444.0
+          },
+          "green": {
+            "precision": 0.3515749284123449,
+            "recall": 0.5597771023302939,
+            "f1-score": 0.4318936877076412,
+            "support": 1974.0
+          },
+          "blue": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 61.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            8,
+            12,
+            8,
+            9,
+            0
+          ],
+          [
+            92,
+            394,
+            476,
+            731,
+            0
+          ],
+          [
+            49,
+            433,
+            702,
+            1260,
+            0
+          ],
+          [
+            49,
+            297,
+            523,
+            1105,
+            0
+          ],
+          [
+            4,
+            8,
+            11,
+            38,
+            0
+          ]
+        ],
+        "log_loss": 1.7411686363572776,
+        "red_or_orange_roc_auc": 0.6013871412771482,
+        "red_or_orange_average_precision": 0.3787381890033085
+      },
+      "accuracy_interval": {
+        "accuracy_95_interval": [
+          0.34040091947331935,
+          0.36332554510616344
+        ],
+        "groups": 5641,
+        "method": "1000 exact-intake-signature cluster bootstrap draws; approximate, not patient/site validation"
+      },
+      "neural_training": {
+        "architecture": [
+          9,
+          128,
+          64,
+          32,
+          4
+        ],
+        "raw_feature_names": [
+          "age",
+          "spo2",
+          "respiratory_rate",
+          "heart_rate",
+          "systolic"
+        ],
+        "text_components": null,
+        "text_max_features": null,
+        "group_early_stopping": true,
+        "inner_validation_group_overlap": 0,
+        "missing_indicators": true,
+        "external_frozen_encoder": false,
+        "clinical_signal_features": false,
+        "weight_initialization": "he_normal",
+        "class_loss_weight_power": 0.5,
+        "class_loss_weight_cap": 4.0,
+        "urgent_class_multiplier": 1.0,
+        "inner_training_class_weights": {
+          "green": 0.9382864103844012,
+          "orange": 1.0473721550994062,
+          "red": 2.63715599261616,
+          "yellow": 0.8495309972650756
+        },
+        "full_training_class_weights": {
+          "green": 0.9381536689034023,
+          "orange": 1.0473391164344794,
+          "red": 2.6365913812584236,
+          "yellow": 0.8496261118656667
+        },
+        "parameter_count": 11748,
+        "hidden_activation": "relu",
+        "output_activation": "softmax",
+        "optimizer": "adam",
+        "learning_rate": 0.001,
+        "momentum": null,
+        "nesterovs_momentum": null,
+        "l2_alpha": 0.1,
+        "batch_size": 128,
+        "max_epochs": 160,
+        "patience": 18,
+        "minimum_loss_improvement": 0.0001,
+        "validation_fraction": 0.15,
+        "epochs_searched": 38,
+        "selected_epoch": 20,
+        "best_validation_log_loss": 1.129307576428976,
+        "stopped_early": true,
+        "inner_training_rows": 5199,
+        "inner_validation_rows": 918,
+        "refit_training_rows": 6117,
+        "class_counts_before_resampling": {
+          "green": 1943,
+          "orange": 1559,
+          "red": 246,
+          "yellow": 2369
+        },
+        "balance_strength": 0.0,
+        "balancing": "Training-only capped class loss weights, mean row weight one; no resampling",
+        "early_stopping_train_loss": [
+          1.5311185376826977,
+          1.4264512577360726,
+          1.388537512808144,
+          1.366320913721467,
+          1.3405520448191295,
+          1.3273937214512306,
+          1.3113789991401754,
+          1.29593477198389,
+          1.2901569651903446,
+          1.2798416784247912,
+          1.270575228755612,
+          1.262252326417413,
+          1.2577521051528677,
+          1.2520362832089105,
+          1.2458221261195799,
+          1.2384018837545072,
+          1.2386933099153268,
+          1.2330810356051927,
+          1.229228758301761,
+          1.227105472891973,
+          1.2230495560611507,
+          1.2189804252695793,
+          1.215286479947954,
+          1.2098327703064828,
+          1.212975884421616,
+          1.2093520927624422,
+          1.2022376301742548,
+          1.1968460337979685,
+          1.1967146598993936,
+          1.195333119399901,
+          1.1930250477512356,
+          1.189223761305798,
+          1.1902041284601923,
+          1.185174282104819,
+          1.1836300259418484,
+          1.1803205455340615,
+          1.1814397460911035,
+          1.1731659880941232
+        ],
+        "validation_log_loss": [
+          1.2418841893359975,
+          1.2081159739166218,
+          1.2055959365477946,
+          1.1849450246413231,
+          1.1736890249368563,
+          1.1708010735513519,
+          1.1712098171515282,
+          1.1450507181229608,
+          1.1571587795982852,
+          1.1545194356512523,
+          1.1392155692815105,
+          1.1529691404178484,
+          1.145655428496512,
+          1.1373606719942133,
+          1.1450125399194433,
+          1.1487040509497795,
+          1.1415635127101225,
+          1.1523487677690933,
+          1.1406864820763958,
+          1.129307576428976,
+          1.1316121047768972,
+          1.1449182931103876,
+          1.1470792776159364,
+          1.1369462322980228,
+          1.1438451661574078,
+          1.134122149990718,
+          1.1342206354856068,
+          1.1425671357923708,
+          1.1363041283263124,
+          1.1583086886712834,
+          1.1448391783732859,
+          1.1520486927707265,
+          1.1406687713831782,
+          1.139083846803631,
+          1.1461830782876852,
+          1.1552758381199897,
+          1.153604457252416,
+          1.1404778791911159
+        ],
+        "full_training_refit_loss": [
+          1.518730582873778,
+          1.4181268294079816,
+          1.3877499159297746,
+          1.3637494828221282,
+          1.3481144775007448,
+          1.3247946459250353,
+          1.3088025942086505,
+          1.2982732688852217,
+          1.2873039505925923,
+          1.2797309795273963,
+          1.2747521739119025,
+          1.2681131143664954,
+          1.261704786167014,
+          1.2554420824198482,
+          1.2525482415451388,
+          1.2492651026669603,
+          1.2433781655992662,
+          1.2441203438856077,
+          1.233376565050502,
+          1.2333479982779894
+        ],
+        "preprocessor": "Five numeric inputs, train-only medians/missing flags/standardization",
+        "output_class_names": [
+          "green",
+          "orange",
+          "red",
+          "yellow"
+        ]
+      },
+      "refit_warnings": {},
+      "artifact_sha256": "d3f937618de51284311615b7464dbfac06ee5a36e0cd2ea808994d51719f2029",
+      "reload_probabilities_bitwise_equal": true
+    },
+    {
+      "spec": {
+        "id": "hist_gradient_boosting",
+        "family": "hist_gradient_boosting",
+        "balanced": false
+      },
+      "selected_on_earlier_cohort": false,
+      "later_all_labels_metrics": {
+        "rows": 6285,
+        "correct": 2279,
+        "accuracy": 0.36260938743038984,
+        "macro_f1": 0.22269130188351421,
+        "balanced_accuracy_fixed_labels": 0.2638935596356034,
+        "red_or_orange_recall": 0.1860999425617461,
+        "red_or_orange_precision": 0.38848920863309355,
+        "less_urgent_prediction_rate": 0.41066030230708034,
+        "mean_absolute_colour_distance": 0.8114558472553699,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.056818181818181816,
+            "recall": 0.2631578947368421,
+            "f1-score": 0.09345794392523364,
+            "support": 38.0
+          },
+          "orange": {
+            "precision": 0.36322188449848025,
+            "recall": 0.14034057545507928,
+            "f1-score": 0.2024565861922914,
+            "support": 1703.0
+          },
+          "yellow": {
+            "precision": 0.406981356604522,
+            "recall": 0.412711182622687,
+            "f1-score": 0.4098262432594368,
+            "support": 2486.0
+          },
+          "green": {
+            "precision": 0.34266211604095564,
+            "recall": 0.5032581453634085,
+            "f1-score": 0.4077157360406091,
+            "support": 1995.0
+          },
+          "blue": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 63.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            10,
+            12,
+            10,
+            6,
+            0
+          ],
+          [
+            63,
+            239,
+            665,
+            736,
+            0
+          ],
+          [
+            64,
+            244,
+            1026,
+            1152,
+            0
+          ],
+          [
+            32,
+            161,
+            798,
+            1004,
+            0
+          ],
+          [
+            7,
+            2,
+            22,
+            32,
+            0
+          ]
+        ],
+        "log_loss": 1.717895694031126,
+        "red_or_orange_roc_auc": 0.5687742191228935,
+        "red_or_orange_average_precision": 0.33837259227699745
+      },
+      "later_four_colour_subset_metrics": {
+        "rows": 6222,
+        "correct": 2279,
+        "accuracy": 0.3662809386049502,
+        "macro_f1": 0.28031591828160246,
+        "balanced_accuracy_fixed_labels": 0.32986694954450424,
+        "red_or_orange_recall": 0.1860999425617461,
+        "red_or_orange_precision": 0.3927272727272727,
+        "less_urgent_prediction_rate": 0.4148183863709418,
+        "mean_absolute_colour_distance": 0.8019929283188685,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.05917159763313609,
+            "recall": 0.2631578947368421,
+            "f1-score": 0.0966183574879227,
+            "support": 38.0
+          },
+          "orange": {
+            "precision": 0.3643292682926829,
+            "recall": 0.14034057545507928,
+            "f1-score": 0.2026282323018228,
+            "support": 1703.0
+          },
+          "yellow": {
+            "precision": 0.4105642256902761,
+            "recall": 0.412711182622687,
+            "f1-score": 0.41163490471414244,
+            "support": 2486.0
+          },
+          "green": {
+            "precision": 0.34644582470669427,
+            "recall": 0.5032581453634085,
+            "f1-score": 0.41038217862252196,
+            "support": 1995.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            10,
+            12,
+            10,
+            6
+          ],
+          [
+            63,
+            239,
+            665,
+            736
+          ],
+          [
+            64,
+            244,
+            1026,
+            1152
+          ],
+          [
+            32,
+            161,
+            798,
+            1004
+          ]
+        ],
+        "log_loss": 1.370334984485896,
+        "red_or_orange_roc_auc": 0.57002089747496,
+        "red_or_orange_average_precision": 0.34274434891689964
+      },
+      "later_excluding_all_four_zero_metrics": {
+        "rows": 6209,
+        "correct": 2278,
+        "accuracy": 0.36688677725881785,
+        "macro_f1": 0.2314918627508636,
+        "balanced_accuracy_fixed_labels": 0.2625656641755472,
+        "red_or_orange_recall": 0.18092485549132947,
+        "red_or_orange_precision": 0.4129287598944591,
+        "less_urgent_prediction_rate": 0.4156869061040425,
+        "mean_absolute_colour_distance": 0.7948139797068771,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.09,
+            "recall": 0.24324324324324326,
+            "f1-score": 0.13138686131386862,
+            "support": 37.0
+          },
+          "orange": {
+            "precision": 0.36322188449848025,
+            "recall": 0.14116952155936208,
+            "f1-score": 0.20331773713313483,
+            "support": 1693.0
+          },
+          "yellow": {
+            "precision": 0.406981356604522,
+            "recall": 0.4198036006546645,
+            "f1-score": 0.4132930513595166,
+            "support": 2444.0
+          },
+          "green": {
+            "precision": 0.34266211604095564,
+            "recall": 0.5086119554204661,
+            "f1-score": 0.4094616639477977,
+            "support": 1974.0
+          },
+          "blue": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 61.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            9,
+            12,
+            10,
+            6,
+            0
+          ],
+          [
+            53,
+            239,
+            665,
+            736,
+            0
+          ],
+          [
+            22,
+            244,
+            1026,
+            1152,
+            0
+          ],
+          [
+            11,
+            161,
+            798,
+            1004,
+            0
+          ],
+          [
+            5,
+            2,
+            22,
+            32,
+            0
+          ]
+        ],
+        "log_loss": 1.6810727464769024,
+        "red_or_orange_roc_auc": 0.5741355613285892,
+        "red_or_orange_average_precision": 0.36080404957301926
+      },
+      "accuracy_interval": {
+        "accuracy_95_interval": [
+          0.35073401309041574,
+          0.3745306131092399
+        ],
+        "groups": 5641,
+        "method": "1000 exact-intake-signature cluster bootstrap draws; approximate, not patient/site validation"
+      },
+      "neural_training": null,
+      "refit_warnings": {},
+      "artifact_sha256": "f472c9b7cab6cf65b5286f8fee1bbf3043a0f8e709766a4a10bddbf7fb3caccf",
+      "reload_probabilities_bitwise_equal": true
+    },
+    {
+      "spec": {
+        "id": "balanced_logistic",
+        "family": "logistic",
+        "balanced": true
+      },
+      "selected_on_earlier_cohort": false,
+      "later_all_labels_metrics": {
+        "rows": 6285,
+        "correct": 1605,
+        "accuracy": 0.2553699284009546,
+        "macro_f1": 0.17713397784964818,
+        "balanced_accuracy_fixed_labels": 0.2820254680817085,
+        "red_or_orange_recall": 0.5094773118897186,
+        "red_or_orange_precision": 0.2956666666666667,
+        "less_urgent_prediction_rate": 0.2626889419252188,
+        "mean_absolute_colour_distance": 1.1651551312649164,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.014527845036319613,
+            "recall": 0.631578947368421,
+            "f1-score": 0.028402366863905324,
+            "support": 38.0
+          },
+          "orange": {
+            "precision": 0.2685459940652819,
+            "recall": 0.21256605989430416,
+            "f1-score": 0.23729924614880368,
+            "support": 1703.0
+          },
+          "yellow": {
+            "precision": 0.4005281690140845,
+            "recall": 0.1830249396621078,
+            "f1-score": 0.25124240750966315,
+            "support": 2486.0
+          },
+          "green": {
+            "precision": 0.35551419264774314,
+            "recall": 0.3829573934837093,
+            "f1-score": 0.3687258687258687,
+            "support": 1995.0
+          },
+          "blue": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 63.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            24,
+            10,
+            0,
+            4,
+            0
+          ],
+          [
+            491,
+            362,
+            270,
+            580,
+            0
+          ],
+          [
+            693,
+            551,
+            455,
+            787,
+            0
+          ],
+          [
+            415,
+            410,
+            406,
+            764,
+            0
+          ],
+          [
+            29,
+            15,
+            5,
+            14,
+            0
+          ]
+        ],
+        "log_loss": 1.8717250626201283,
+        "red_or_orange_roc_auc": 0.5317891156531377,
+        "red_or_orange_average_precision": 0.3313839474667141
+      },
+      "later_four_colour_subset_metrics": {
+        "rows": 6222,
+        "correct": 1605,
+        "accuracy": 0.2579556412729026,
+        "macro_f1": 0.22223385736916437,
+        "balanced_accuracy_fixed_labels": 0.3525318351021356,
+        "red_or_orange_recall": 0.5094773118897186,
+        "red_or_orange_precision": 0.30006765899864685,
+        "less_urgent_prediction_rate": 0.26534876245580197,
+        "mean_absolute_colour_distance": 1.147219543555127,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.014787430683918669,
+            "recall": 0.631578947368421,
+            "f1-score": 0.028898254063816978,
+            "support": 38.0
+          },
+          "orange": {
+            "precision": 0.27156789197299325,
+            "recall": 0.21256605989430416,
+            "f1-score": 0.23847167325428195,
+            "support": 1703.0
+          },
+          "yellow": {
+            "precision": 0.40229885057471265,
+            "recall": 0.1830249396621078,
+            "f1-score": 0.251589715233619,
+            "support": 2486.0
+          },
+          "green": {
+            "precision": 0.3578454332552693,
+            "recall": 0.3829573934837093,
+            "f1-score": 0.3699757869249395,
+            "support": 1995.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            24,
+            10,
+            0,
+            4
+          ],
+          [
+            491,
+            362,
+            270,
+            580
+          ],
+          [
+            693,
+            551,
+            455,
+            787
+          ],
+          [
+            415,
+            410,
+            406,
+            764
+          ]
+        ],
+        "log_loss": 1.5257219310596473,
+        "red_or_orange_roc_auc": 0.5339619538543043,
+        "red_or_orange_average_precision": 0.3370659607538713
+      },
+      "later_excluding_all_four_zero_metrics": {
+        "rows": 6209,
+        "correct": 1604,
+        "accuracy": 0.25833467547109035,
+        "macro_f1": 0.17827834826007086,
+        "balanced_accuracy_fixed_labels": 0.2817289722248815,
+        "red_or_orange_recall": 0.5063583815028901,
+        "red_or_orange_precision": 0.29958960328317374,
+        "less_urgent_prediction_rate": 0.2659043324206797,
+        "mean_absolute_colour_distance": 1.152842647769367,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.014593908629441625,
+            "recall": 0.6216216216216216,
+            "f1-score": 0.02851828890266584,
+            "support": 37.0
+          },
+          "orange": {
+            "precision": 0.2685459940652819,
+            "recall": 0.21382161842882458,
+            "f1-score": 0.23807957908582703,
+            "support": 1693.0
+          },
+          "yellow": {
+            "precision": 0.4005281690140845,
+            "recall": 0.18617021276595744,
+            "f1-score": 0.2541899441340782,
+            "support": 2444.0
+          },
+          "green": {
+            "precision": 0.35551419264774314,
+            "recall": 0.38703140830800403,
+            "f1-score": 0.3706039291777832,
+            "support": 1974.0
+          },
+          "blue": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 61.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            23,
+            10,
+            0,
+            4,
+            0
+          ],
+          [
+            481,
+            362,
+            270,
+            580,
+            0
+          ],
+          [
+            651,
+            551,
+            455,
+            787,
+            0
+          ],
+          [
+            394,
+            410,
+            406,
+            764,
+            0
+          ],
+          [
+            27,
+            15,
+            5,
+            14,
+            0
+          ]
+        ],
+        "log_loss": 1.8554141348763526,
+        "red_or_orange_roc_auc": 0.5354813793851074,
+        "red_or_orange_average_precision": 0.3378460985610502
+      },
+      "accuracy_interval": {
+        "accuracy_95_interval": [
+          0.24241397401833162,
+          0.2675786717832024
+        ],
+        "groups": 5641,
+        "method": "1000 exact-intake-signature cluster bootstrap draws; approximate, not patient/site validation"
+      },
+      "neural_training": null,
+      "refit_warnings": {},
+      "artifact_sha256": "9358ec473cfbb64c4bc158733d7913ff92da638752f1e2c0ea00ea5066c2765d",
+      "reload_probabilities_bitwise_equal": true
+    },
+    {
+      "spec": {
+        "id": "neural_relu_64_32",
+        "family": "neural",
+        "activation": "relu",
+        "layers": [
+          64,
+          32
+        ],
+        "weight_power": 0.0
+      },
+      "selected_on_earlier_cohort": false,
+      "later_all_labels_metrics": {
+        "rows": 6285,
+        "correct": 2265,
+        "accuracy": 0.360381861575179,
+        "macro_f1": 0.21498203437830413,
+        "balanced_accuracy_fixed_labels": 0.2663639912828378,
+        "red_or_orange_recall": 0.1935669155657668,
+        "red_or_orange_precision": 0.39323220536756126,
+        "less_urgent_prediction_rate": 0.3998408910103421,
+        "mean_absolute_colour_distance": 0.8267303102625299,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.03142857142857143,
+            "recall": 0.2894736842105263,
+            "f1-score": 0.05670103092783505,
+            "support": 38.0
+          },
+          "orange": {
+            "precision": 0.4280078895463511,
+            "recall": 0.12742219612448621,
+            "f1-score": 0.19638009049773755,
+            "support": 1703.0
+          },
+          "yellow": {
+            "precision": 0.4034625517500941,
+            "recall": 0.43121480289621883,
+            "f1-score": 0.4168773089636399,
+            "support": 2486.0
+          },
+          "green": {
+            "precision": 0.3482497293395886,
+            "recall": 0.48370927318295737,
+            "f1-score": 0.404951741502308,
+            "support": 1995.0
+          },
+          "blue": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 63.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            11,
+            10,
+            12,
+            5,
+            0
+          ],
+          [
+            99,
+            217,
+            713,
+            674,
+            0
+          ],
+          [
+            137,
+            178,
+            1072,
+            1099,
+            0
+          ],
+          [
+            93,
+            98,
+            839,
+            965,
+            0
+          ],
+          [
+            10,
+            4,
+            21,
+            28,
+            0
+          ]
+        ],
+        "log_loss": 1.9276586434155967,
+        "red_or_orange_roc_auc": 0.5746897019682714,
+        "red_or_orange_average_precision": 0.3289642083250411
+      },
+      "later_four_colour_subset_metrics": {
+        "rows": 6222,
+        "correct": 2265,
+        "accuracy": 0.3640308582449373,
+        "macro_f1": 0.2702171482944869,
+        "balanced_accuracy_fixed_labels": 0.3329549891035472,
+        "red_or_orange_recall": 0.1935669155657668,
+        "red_or_orange_precision": 0.3997627520759193,
+        "less_urgent_prediction_rate": 0.4038894246223079,
+        "mean_absolute_colour_distance": 0.8154934104789456,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.03235294117647059,
+            "recall": 0.2894736842105263,
+            "f1-score": 0.0582010582010582,
+            "support": 38.0
+          },
+          "orange": {
+            "precision": 0.43141153081510936,
+            "recall": 0.12742219612448621,
+            "f1-score": 0.19673617407071622,
+            "support": 1703.0
+          },
+          "yellow": {
+            "precision": 0.40667678300455234,
+            "recall": 0.43121480289621883,
+            "f1-score": 0.4185864896524795,
+            "support": 2486.0
+          },
+          "green": {
+            "precision": 0.35180459351075466,
+            "recall": 0.48370927318295737,
+            "f1-score": 0.40734487125369356,
+            "support": 1995.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            11,
+            10,
+            12,
+            5
+          ],
+          [
+            99,
+            217,
+            713,
+            674
+          ],
+          [
+            137,
+            178,
+            1072,
+            1099
+          ],
+          [
+            93,
+            98,
+            839,
+            965
+          ]
+        ],
+        "log_loss": 1.5822218595873747,
+        "red_or_orange_roc_auc": 0.5759156569040436,
+        "red_or_orange_average_precision": 0.33375552217450466
+      },
+      "later_excluding_all_four_zero_metrics": {
+        "rows": 6209,
+        "correct": 2264,
+        "accuracy": 0.3646319858270253,
+        "macro_f1": 0.21772701862457594,
+        "balanced_accuracy_fixed_labels": 0.26518508578681255,
+        "red_or_orange_recall": 0.1884393063583815,
+        "red_or_orange_precision": 0.4174135723431498,
+        "less_urgent_prediction_rate": 0.4047350620067644,
+        "mean_absolute_colour_distance": 0.8102754066677403,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.0364963503649635,
+            "recall": 0.2702702702702703,
+            "f1-score": 0.06430868167202572,
+            "support": 37.0
+          },
+          "orange": {
+            "precision": 0.4280078895463511,
+            "recall": 0.1281748375664501,
+            "f1-score": 0.19727272727272727,
+            "support": 1693.0
+          },
+          "yellow": {
+            "precision": 0.4034625517500941,
+            "recall": 0.4386252045826514,
+            "f1-score": 0.4203097431876103,
+            "support": 2444.0
+          },
+          "green": {
+            "precision": 0.3482497293395886,
+            "recall": 0.488855116514691,
+            "f1-score": 0.4067439409905163,
+            "support": 1974.0
+          },
+          "blue": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 61.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            10,
+            10,
+            12,
+            5,
+            0
+          ],
+          [
+            89,
+            217,
+            713,
+            674,
+            0
+          ],
+          [
+            95,
+            178,
+            1072,
+            1099,
+            0
+          ],
+          [
+            72,
+            98,
+            839,
+            965,
+            0
+          ],
+          [
+            8,
+            4,
+            21,
+            28,
+            0
+          ]
+        ],
+        "log_loss": 1.6611712429757335,
+        "red_or_orange_roc_auc": 0.580309975776488,
+        "red_or_orange_average_precision": 0.3570318583506594
+      },
+      "accuracy_interval": {
+        "accuracy_95_interval": [
+          0.34820773847322417,
+          0.3726852171373455
+        ],
+        "groups": 5641,
+        "method": "1000 exact-intake-signature cluster bootstrap draws; approximate, not patient/site validation"
+      },
+      "neural_training": {
+        "architecture": [
+          9,
+          64,
+          32,
+          4
+        ],
+        "raw_feature_names": [
+          "age",
+          "spo2",
+          "respiratory_rate",
+          "heart_rate",
+          "systolic"
+        ],
+        "text_components": null,
+        "text_max_features": null,
+        "group_early_stopping": true,
+        "inner_validation_group_overlap": 0,
+        "missing_indicators": true,
+        "external_frozen_encoder": false,
+        "clinical_signal_features": false,
+        "weight_initialization": "glorot",
+        "class_loss_weight_power": 0.0,
+        "class_loss_weight_cap": 4.0,
+        "urgent_class_multiplier": 1.0,
+        "inner_training_class_weights": null,
+        "full_training_class_weights": null,
+        "parameter_count": 2852,
+        "hidden_activation": "relu",
+        "output_activation": "softmax",
+        "optimizer": "adam",
+        "learning_rate": 0.001,
+        "momentum": null,
+        "nesterovs_momentum": null,
+        "l2_alpha": 0.1,
+        "batch_size": 128,
+        "max_epochs": 160,
+        "patience": 18,
+        "minimum_loss_improvement": 0.0001,
+        "validation_fraction": 0.15,
+        "epochs_searched": 41,
+        "selected_epoch": 23,
+        "best_validation_log_loss": 1.1150700856412166,
+        "stopped_early": true,
+        "inner_training_rows": 5199,
+        "inner_validation_rows": 918,
+        "refit_training_rows": 6117,
+        "class_counts_before_resampling": {
+          "green": 1943,
+          "orange": 1559,
+          "red": 246,
+          "yellow": 2369
+        },
+        "balance_strength": 0.0,
+        "balancing": "Training-only class resampling; 0=original, 0.5=partial, 1=equal classes",
+        "early_stopping_train_loss": [
+          1.422259148481674,
+          1.2483445967370213,
+          1.1920938907391803,
+          1.1634917404947134,
+          1.1477753057462472,
+          1.1385910719962224,
+          1.130632894628846,
+          1.1244374108359376,
+          1.1201957104791063,
+          1.1145005011997424,
+          1.1122523301877336,
+          1.1080997188424662,
+          1.106057014645696,
+          1.10429157450781,
+          1.101454797850139,
+          1.100445438891623,
+          1.0986019950077892,
+          1.0969250547155955,
+          1.09577052161791,
+          1.0956759733890276,
+          1.0937014626443264,
+          1.0935508702754622,
+          1.0913865644478156,
+          1.0905132780505262,
+          1.090399507544124,
+          1.0889601174432482,
+          1.087319820584093,
+          1.08567037273051,
+          1.0860921861095507,
+          1.0845442793377864,
+          1.0838877387869201,
+          1.0837231978257549,
+          1.083593103462874,
+          1.082649352365784,
+          1.0813015118198386,
+          1.080685969515401,
+          1.0811790609182665,
+          1.0797169160905304,
+          1.080315794352685,
+          1.0781170505427458,
+          1.0793519102981273
+        ],
+        "validation_log_loss": [
+          1.2705625722431058,
+          1.191308377338319,
+          1.164855777815637,
+          1.1517774520236173,
+          1.1446754876135123,
+          1.1398578351543442,
+          1.1342644578873684,
+          1.129661627697262,
+          1.1289150891204642,
+          1.1276309092252839,
+          1.1238524556367222,
+          1.1237215205873137,
+          1.121046787253978,
+          1.1205823875273673,
+          1.122183221702938,
+          1.1203318415452446,
+          1.1191531651389608,
+          1.1189396468295303,
+          1.1189798144331835,
+          1.117155115107093,
+          1.1178801349691354,
+          1.1163691884452314,
+          1.1150700856412166,
+          1.115905201310862,
+          1.1156918508483193,
+          1.1164980196629948,
+          1.1153617440808832,
+          1.1170600898851661,
+          1.1180803207399248,
+          1.1154182175251168,
+          1.1194338220463285,
+          1.1218549484272742,
+          1.1190025801189851,
+          1.1169542353430493,
+          1.117793244448486,
+          1.117417074946595,
+          1.1189792267140555,
+          1.117919650880168,
+          1.1174064546457267,
+          1.11731823206391,
+          1.1170768005204363
+        ],
+        "full_training_refit_loss": [
+          1.4036014147495322,
+          1.2318235103906894,
+          1.182615184030393,
+          1.1582913992198176,
+          1.1458291304966777,
+          1.136693888340313,
+          1.129972540204632,
+          1.1236105774746075,
+          1.1200185399295801,
+          1.1156921082168652,
+          1.113191495377105,
+          1.1108412966404964,
+          1.1082301566327362,
+          1.1063696823503752,
+          1.1052303576312974,
+          1.1034986529979327,
+          1.1021066658460494,
+          1.100927524497014,
+          1.098346383407237,
+          1.098846808094124,
+          1.0967510610945082,
+          1.0948349323469917,
+          1.0944607643498983
+        ],
+        "preprocessor": "Five numeric inputs, train-only medians/missing flags/standardization",
+        "output_class_names": [
+          "green",
+          "orange",
+          "red",
+          "yellow"
+        ]
+      },
+      "refit_warnings": {},
+      "artifact_sha256": "352e043a83ce10f184f260ef40dabce752d3e3315163d5c52745e350ea9c4b60",
+      "reload_probabilities_bitwise_equal": true
+    },
+    {
+      "spec": {
+        "id": "logistic",
+        "family": "logistic",
+        "balanced": false
+      },
+      "selected_on_earlier_cohort": false,
+      "later_all_labels_metrics": {
+        "rows": 6285,
+        "correct": 2389,
+        "accuracy": 0.38011137629276054,
+        "macro_f1": 0.22210210580338935,
+        "balanced_accuracy_fixed_labels": 0.24252041194766175,
+        "red_or_orange_recall": 0.08443423319931075,
+        "red_or_orange_precision": 0.4867549668874172,
+        "less_urgent_prediction_rate": 0.3937947494033413,
+        "mean_absolute_colour_distance": 0.7363564041368338,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.14634146341463414,
+            "recall": 0.15789473684210525,
+            "f1-score": 0.1518987341772152,
+            "support": 38.0
+          },
+          "orange": {
+            "precision": 0.4329501915708812,
+            "recall": 0.06635349383440986,
+            "f1-score": 0.11507128309572301,
+            "support": 1703.0
+          },
+          "yellow": {
+            "precision": 0.40722761596548,
+            "recall": 0.6074014481094127,
+            "f1-score": 0.487568614788505,
+            "support": 2486.0
+          },
+          "green": {
+            "precision": 0.33406593406593404,
+            "recall": 0.38095238095238093,
+            "f1-score": 0.3559718969555035,
+            "support": 1995.0
+          },
+          "blue": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 63.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            6,
+            11,
+            13,
+            8,
+            0
+          ],
+          [
+            17,
+            113,
+            968,
+            605,
+            0
+          ],
+          [
+            12,
+            94,
+            1510,
+            870,
+            0
+          ],
+          [
+            4,
+            39,
+            1192,
+            760,
+            0
+          ],
+          [
+            2,
+            4,
+            25,
+            32,
+            0
+          ]
+        ],
+        "log_loss": 1.6058292525721276,
+        "red_or_orange_roc_auc": 0.5450207708051872,
+        "red_or_orange_average_precision": 0.3444006970282236
+      },
+      "later_four_colour_subset_metrics": {
+        "rows": 6222,
+        "correct": 2389,
+        "accuracy": 0.3839601414336226,
+        "macro_f1": 0.2798386300332203,
+        "balanced_accuracy_fixed_labels": 0.3031505149345772,
+        "red_or_orange_recall": 0.08443423319931075,
+        "red_or_orange_precision": 0.4966216216216216,
+        "less_urgent_prediction_rate": 0.3977820636451302,
+        "mean_absolute_colour_distance": 0.7274188363870138,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.15384615384615385,
+            "recall": 0.15789473684210525,
+            "f1-score": 0.15584415584415584,
+            "support": 38.0
+          },
+          "orange": {
+            "precision": 0.4396887159533074,
+            "recall": 0.06635349383440986,
+            "f1-score": 0.11530612244897959,
+            "support": 1703.0
+          },
+          "yellow": {
+            "precision": 0.4099918544664676,
+            "recall": 0.6074014481094127,
+            "f1-score": 0.48954449667693306,
+            "support": 2486.0
+          },
+          "green": {
+            "precision": 0.33883192153366026,
+            "recall": 0.38095238095238093,
+            "f1-score": 0.3586597451628126,
+            "support": 1995.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            6,
+            11,
+            13,
+            8
+          ],
+          [
+            17,
+            113,
+            968,
+            605
+          ],
+          [
+            12,
+            94,
+            1510,
+            870
+          ],
+          [
+            4,
+            39,
+            1192,
+            760
+          ]
+        ],
+        "log_loss": 1.2571338297816526,
+        "red_or_orange_roc_auc": 0.5465044124653701,
+        "red_or_orange_average_precision": 0.3495220847616204
+      },
+      "later_excluding_all_four_zero_metrics": {
+        "rows": 6209,
+        "correct": 2347,
+        "accuracy": 0.37799967788693833,
+        "macro_f1": 0.22209004177122732,
+        "balanced_accuracy_fixed_labels": 0.24291346296599467,
+        "red_or_orange_recall": 0.08497109826589595,
+        "red_or_orange_precision": 0.4867549668874172,
+        "less_urgent_prediction_rate": 0.3968432919954904,
+        "mean_absolute_colour_distance": 0.7394105330971171,
+        "label_order": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "blue"
+        ],
+        "per_class": {
+          "red": {
+            "precision": 0.14634146341463414,
+            "recall": 0.16216216216216217,
+            "f1-score": 0.15384615384615385,
+            "support": 37.0
+          },
+          "orange": {
+            "precision": 0.4329501915708812,
+            "recall": 0.06674542232722977,
+            "f1-score": 0.11566018423746162,
+            "support": 1693.0
+          },
+          "yellow": {
+            "precision": 0.4041850220264317,
+            "recall": 0.6006546644844517,
+            "f1-score": 0.48321263989466756,
+            "support": 2444.0
+          },
+          "green": {
+            "precision": 0.33406593406593404,
+            "recall": 0.3850050658561297,
+            "f1-score": 0.35773123087785363,
+            "support": 1974.0
+          },
+          "blue": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 61.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            6,
+            11,
+            12,
+            8,
+            0
+          ],
+          [
+            17,
+            113,
+            958,
+            605,
+            0
+          ],
+          [
+            12,
+            94,
+            1468,
+            870,
+            0
+          ],
+          [
+            4,
+            39,
+            1171,
+            760,
+            0
+          ],
+          [
+            2,
+            4,
+            23,
+            32,
+            0
+          ]
+        ],
+        "log_loss": 1.585180167704821,
+        "red_or_orange_roc_auc": 0.5486294422139542,
+        "red_or_orange_average_precision": 0.3504198335988207
+      },
+      "accuracy_interval": {
+        "accuracy_95_interval": [
+          0.3680135459425323,
+          0.3914277224202596
+        ],
+        "groups": 5641,
+        "method": "1000 exact-intake-signature cluster bootstrap draws; approximate, not patient/site validation"
+      },
+      "neural_training": null,
+      "refit_warnings": {},
+      "artifact_sha256": "8d154e366ae068c480a0dd6a4ece6795804d50ed3757c15c90a60f10ce96269d",
+      "reload_probabilities_bitwise_equal": true
+    }
+  ],
+  "active_model_hashes_after": {
+    "triage_model.joblib": "ea4762c8eceba50cb470a78e5d29ef52a87e96ad3f58ef8dadaed127d5db35a8",
+    "ktas_neural_network.joblib": "e814a2d957fa5653ad73b10545b4fb3cb669d3a3febdcdfd5f8487d62f83c4df"
+  },
+  "serving_artifacts_unchanged": true,
+  "completed_utc": "2026-11-09T17:16:23.042059+00:00",
+  "interpretation": "Temporal and protocol-shift source benchmark, not KTAS accuracy or proof of clinical readiness. Other candidates' test scores are descriptive; do not reselect using them."
+}

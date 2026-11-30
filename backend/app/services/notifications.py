@@ -41,7 +41,7 @@ class SmsChannel(Channel):
     def deliver(self, notification: Notification) -> bool:
         s = get_settings()
         if s.sms_provider == "dev-null" or not s.sms_api_key:
-            log.info("SMS outbox (not delivered — provider not configured): %s", notification.body)
+            log.info("SMS queued without an active delivery provider")
             return False
         # Integration point: call the configured gateway here.
         log.info("SMS provider '%s' is configured but not implemented in the prototype", s.sms_provider)

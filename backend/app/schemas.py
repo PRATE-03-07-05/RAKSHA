@@ -5,9 +5,11 @@ store shapes used by the React app so it can be pointed at this API with
 minimal adaptation (see README "Frontend integration").
 """
 from datetime import date, datetime
-from typing import Generic, TypeVar
+from typing import Generic, Literal, TypeVar
+from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+from ml.lampang_contract import LampangDecision, LampangIntake
 
 from .models import Gender, Role
 
@@ -172,10 +174,10 @@ class VisitOut(ORM):
 
 
 class VitalCreate(BaseModel):
-    systolic: int | None = Field(default=None, ge=40, le=260)
+    systolic: int | None = Field(default=None, ge=40, le=300)
     diastolic: int | None = Field(default=None, ge=20, le=200)
     temperature: float | None = Field(default=None, ge=30, le=45)
-    spo2: int | None = Field(default=None, ge=50, le=100)
+    spo2: int | None = Field(default=None, ge=1, le=100)
     heart_rate: int | None = Field(default=None, ge=20, le=250)
     respiratory_rate: int | None = Field(default=None, ge=4, le=80)
     weight_kg: float | None = Field(default=None, ge=1, le=300)
@@ -214,6 +216,7 @@ class AssessmentOut(ORM):
     recommendation: str
     rule_version: str
     input_snapshot: dict = {}
+    decision_support: dict = {}
     confirmed: bool
     confirmed_by_id: str | None = None
     confirmed_at: datetime | None = None
@@ -313,6 +316,8 @@ class ReferralCreate(BaseModel):
     clinical_summary: str | None = None
     vitals_snapshot: str | None = None
     expected_date: date | None = None
+    follow_up_date: date | None = None
+    submission_id: UUID | None = None
 
 
 class ReferralTransition(BaseModel):
@@ -435,8 +440,8 @@ class AppointmentCreate(BaseModel):
     facility_id: str
     doctor_id: str | None = None
     date: date
-    time: str = "09:00"
-    purpose: str = "General OPD"
+    time: str = Field(default="09:00", pattern=r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$")
+    purpose: str = Field(default="General OPD", min_length=1, max_length=140)
     appointment_type: str = Field(default="OPD", pattern="^(OPD|TELE|FOLLOWUP)$")
 
 
@@ -638,6 +643,7 @@ class AnalyticsOut(BaseModel):
     referral_status_distribution: dict
     facility_workload: list
     patients_by_month: list
+    activity_by_week: list
     high_risk_by_facility: list
 
 
@@ -658,10 +664,10 @@ class AuditOut(ORM):
 # --------------------------------------------------------------------- triage
 
 class TriageRequest(BaseModel):
-    """Structured inputs for rule-based respiratory risk decision support."""
+    """Intake measurements, workflow context and optional ESI observations."""
     patient_id: str | None = None
-    age: int = Field(ge=0, le=120)
-    spo2: int | None = Field(default=None, ge=50, le=100)
+    age: float = Field(ge=0, le=120)
+    spo2: int | None = Field(default=None, ge=1, le=100)
     respiratory_rate: int | None = Field(default=None, ge=4, le=80)
     temperature: float | None = Field(default=None, ge=30, le=45)
     heart_rate: int | None = Field(default=None, ge=20, le=250)
@@ -673,6 +679,26 @@ class TriageRequest(BaseModel):
     conditions: list[str] = []
     severity_reported: str | None = None       # patient-reported severity
     symptoms: list[str] = []
+    chief_complaint: str = Field(default="", max_length=2000)
+    systolic: int | None = Field(default=None, ge=40, le=300)
+    diastolic: int | None = Field(default=None, ge=20, le=200)
+    pain_score: float | None = Field(default=None, ge=0, le=10)
+    pain_present: Literal["YES", "NO", "UNKNOWN"] = "UNKNOWN"
+    mental_status: Literal["ALERT", "VOICE", "PAIN", "UNRESPONSIVE", "UNKNOWN"] = "UNKNOWN"
+    injury: Literal["YES", "NO", "UNKNOWN"] = "UNKNOWN"
+    research_model: Literal["KTAS", "LAMPANG_ESI"] = "KTAS"
+    esi_intake: LampangIntake | None = None
+    submission_id: UUID | None = None
+    visit: VisitCreate | None = None
+    vitals: VitalCreate | None = None
+
+    @model_validator(mode="after")
+    def coherent_pain_record(self):
+        if (self.visit is not None or self.vitals is not None or self.submission_id is not None) and not self.patient_id:
+            raise ValueError("A patient is required to save an intake")
+        if self.pain_present == "NO" and self.pain_score is not None and self.pain_score > 0:
+            raise ValueError("A positive pain score contradicts pain_present=NO")
+        return self
 
 
 class TriageFactor(BaseModel):
@@ -692,6 +718,16 @@ class TriageResponse(BaseModel):
     mode: str | None = None                    # "ML_MODEL" | "RULE_BASED_FALLBACK"
     confidence: float | None = None            # P(predicted class), when a model ran
     model_version: str | None = None
+    model_name: str | None = None
+    model_family: str | None = None
+    ktas_level: int | None = Field(default=None, ge=1, le=5)
+    ktas_probabilities: dict[str, float] | None = None
+    esi: LampangDecision | None = None
+    model_features: list[str] = []
+    missing_features: list[str] = []
+    model_factors: list[TriageFactor] = []
+    workflow_risk_source: str = "RULE_BASED"
+    fallback_reason: str | None = None
     disclaimer: str = ("AI-assisted preliminary assessment — not a medical diagnosis. "
                        "A qualified clinician makes the final decision.")
     assessment_id: str | None = None           # set when persisted for a patient

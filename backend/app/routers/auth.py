@@ -28,7 +28,7 @@ def login(body: LoginRequest, request: Request, db: Annotated[Session, Depends(g
         db.commit()
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password")
 
-    token = create_access_token(user.id, user.role.value)
+    token = create_access_token(user.id, user.role.value, user.session_version)
     log_action(db, user, AuditAction.LOGIN, "user", user.id, ip=ip)
     db.commit()
     return TokenResponse(access_token=token, user=UserOut.model_validate(user))

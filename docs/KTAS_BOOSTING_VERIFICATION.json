@@ -1,0 +1,171 @@
+{
+  "reviewed_on": "2026-11-09",
+  "backend_tests": {
+    "result": "268 passed, 138 warnings in 50.71s",
+    "new_research_tests": 13,
+    "existing_warning_types": [
+      "JWT test-key length",
+      "HTTP422 deprecation"
+    ]
+  },
+  "completed_protocol": {
+    "created_utc": "2026-11-09T17:44:44.253180+00:00",
+    "target": "ktas_expert",
+    "data_sha256": "0d06341273a5906e22eabaeefdf3444ce3974e38b6dc51388a903a8f62ad2c23",
+    "seed": 42,
+    "workers": 3,
+    "base_specs": [
+      {
+        "id": "neural_control",
+        "family": "neural"
+      },
+      {
+        "id": "xgb_shallow_d2",
+        "family": "xgboost",
+        "depth": 2,
+        "iterations": 600,
+        "weight_power": 0.0
+      },
+      {
+        "id": "xgb_regularized_d4",
+        "family": "xgboost",
+        "depth": 4,
+        "iterations": 400,
+        "weight_power": 0.0
+      },
+      {
+        "id": "xgb_weighted_d3",
+        "family": "xgboost",
+        "depth": 3,
+        "iterations": 450,
+        "weight_power": 0.5
+      }
+    ],
+    "policies": [
+      {
+        "id": "neural_control",
+        "members": [
+          "neural_control"
+        ]
+      },
+      {
+        "id": "xgb_shallow_d2",
+        "members": [
+          "xgb_shallow_d2"
+        ]
+      },
+      {
+        "id": "xgb_regularized_d4",
+        "members": [
+          "xgb_regularized_d4"
+        ]
+      },
+      {
+        "id": "xgb_weighted_d3",
+        "members": [
+          "xgb_weighted_d3"
+        ]
+      },
+      {
+        "id": "xgb_neural_mean",
+        "members": [
+          "xgb_shallow_d2",
+          "neural_control"
+        ]
+      },
+      {
+        "id": "three_xgboost_mean",
+        "members": [
+          "xgb_shallow_d2",
+          "xgb_regularized_d4",
+          "xgb_weighted_d3"
+        ]
+      },
+      {
+        "id": "three_xgboost_neural_mean",
+        "members": [
+          "xgb_shallow_d2",
+          "xgb_regularized_d4",
+          "xgb_weighted_d3",
+          "neural_control"
+        ]
+      },
+      {
+        "id": "regularized_xgb_neural_mean",
+        "members": [
+          "xgb_regularized_d4",
+          "neural_control"
+        ]
+      }
+    ],
+    "catboost_excluded_for_native_checkpoint_failure": true,
+    "selection": "Highest training-fold exact accuracy; macro-F1 then urgent recall break ties",
+    "nested_selection": "Three outer grouped folds; three training-only inner grouped folds",
+    "training_rows": 1011,
+    "development_rows": 254,
+    "training_rows_purged": 2,
+    "requested_accuracy": 0.95,
+    "existing_holdouts_reused": true,
+    "metadata_and_targets_excluded_from_inputs": true,
+    "active_artifacts_before": {
+      "triage_model.joblib": "ea4762c8eceba50cb470a78e5d29ef52a87e96ad3f58ef8dadaed127d5db35a8",
+      "ktas_neural_network.joblib": "e814a2d957fa5653ad73b10545b4fb3cb669d3a3febdcdfd5f8487d62f83c4df"
+    },
+    "runtime": {
+      "python": "3.14.0",
+      "sklearn": "1.8.0",
+      "catboost": null,
+      "xgboost": "3.4.1",
+      "numpy": "2.3.4"
+    }
+  },
+  "selected_policy": {
+    "id": "three_xgboost_neural_mean",
+    "members": [
+      "xgb_shallow_d2",
+      "xgb_regularized_d4",
+      "xgb_weighted_d3",
+      "neural_control"
+    ]
+  },
+  "artifact_sha256": "28e0e6ae617464dfb22ac6289d76a5dff7dc12dc142bb50a9c20b2030d1f9e9f",
+  "fresh_interpreter_reload_checks": [
+    {
+      "artifact_sha256": "28e0e6ae617464dfb22ac6289d76a5dff7dc12dc142bb50a9c20b2030d1f9e9f",
+      "rows": 254,
+      "fresh_interpreter": true,
+      "probabilities_bitwise_equal": true
+    },
+    {
+      "artifact_sha256": "28e0e6ae617464dfb22ac6289d76a5dff7dc12dc142bb50a9c20b2030d1f9e9f",
+      "rows": 254,
+      "fresh_interpreter": true,
+      "probabilities_bitwise_equal": true
+    },
+    {
+      "artifact_sha256": "28e0e6ae617464dfb22ac6289d76a5dff7dc12dc142bb50a9c20b2030d1f9e9f",
+      "rows": 254,
+      "fresh_interpreter": true,
+      "probabilities_bitwise_equal": true
+    }
+  ],
+  "all_254_development_probabilities_reproduced": true,
+  "selected_development_metrics_recomputed": true,
+  "all_1267_nested_metrics_recomputed": true,
+  "outer_and_hospital_group_overlap": 0,
+  "target_95_reached": false,
+  "production_loader_rejected_research_checkpoint": true,
+  "serving_hashes": {
+    "triage_model.joblib": "ea4762c8eceba50cb470a78e5d29ef52a87e96ad3f58ef8dadaed127d5db35a8",
+    "ktas_neural_network.joblib": "e814a2d957fa5653ad73b10545b4fb3cb669d3a3febdcdfd5f8487d62f83c4df"
+  },
+  "serving_artifacts_unchanged": true,
+  "figure_visually_checked": true,
+  "initial_catboost_status": {
+    "promoted": false,
+    "native_exit_code": 3221225477,
+    "root_cause_confirmed": false,
+    "completed_experiment_excludes_catboost": true
+  },
+  "reported_scores_are_exploratory_reuse": true
+}

@@ -1,0 +1,50 @@
+{
+  "reviewed_on": "2026-11-10",
+  "scope": [
+    "Figshare",
+    "Mendeley Data",
+    "Zenodo",
+    "Dryad",
+    "PhysioNet",
+    "UCI/OpenML",
+    "Kaggle",
+    "Hugging Face",
+    "primary study papers",
+    "Indian/South Asian/African institutional sources"
+  ],
+  "best_new_immediate_free_experiment": "seesuwan_2024_lampang_esi",
+  "best_current_exact_target": "moon_2019_expert_ktas",
+  "best_large_free_with_credentials": "mimic_iv_ed_2_2",
+  "new_patient_records_acquired": 45245,
+  "new_patient_file": "output/datasets/lampang_triage_2024/DatasetPredictTriage.xlsx",
+  "catalogue_entries_after_review": 36,
+  "catalogue_count_is_not_independent_cohort_count": true,
+  "new_catalogue_ids": [
+    "seesuwan_2024_lampang_esi",
+    "hansoti_2019_frere_sats",
+    "eicu_crd_demo_2_0_1",
+    "er_reason_1_1_0",
+    "cardio_ml_2026",
+    "fedmml_ed_triage_synthetic"
+  ],
+  "training_performed": false,
+  "new_accuracy_measured": false,
+  "serving_artifacts_changed": false,
+  "report": "docs/FREE_DATASET_SEARCH_2026_11_10.md",
+  "profile": "docs/LAMPANG_DATASET_PROFILE.json",
+  "recommendation_limits": [
+    "ESI is not expert KTAS",
+    "No patient or encounter-date identifiers in Lampang",
+    "Eight corresponding input columns; GCS and coded complaint require separate features",
+    "Source date/count discrepancies retained",
+    "No guarantee of 95 percent exact accuracy"
+  ],
+  "latest_training_followup": {
+    "completed_on": "2026-11-11",
+    "report": "docs/LAMPANG_BENCHMARK_REPORT.md",
+    "selected_native_esi_test_accuracy": 0.8050618010594467,
+    "best_neural_test_accuracy": 0.7899941141848146,
+    "target_95_met": false,
+    "original_search_fields_above_are_historical": true
+  }
+}

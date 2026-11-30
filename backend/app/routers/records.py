@@ -9,13 +9,16 @@ from sqlalchemy.orm import Session
 
 from ..audit import AuditAction, log_action
 from ..database import get_db
-from ..models import (Consultation, DiagnosticRecord, FollowUp,
+from ..models import (Assessment, Consultation, DiagnosticRecord, FollowUp,
                       FollowUpStatus, Patient, Prescription, Role, User, Visit,
                       VitalObservation)
-from ..schemas import (ConsultationCreate, ConsultationOut, DiagnosticCreate,
+from ..schemas import (AssessmentOut, ConsultationCreate, ConsultationOut, DiagnosticCreate,
                        DiagnosticOut, FollowUpCreate, FollowUpOut, MedItem,
                        VisitCreate, VisitOut, VitalCreate, VitalOut)
 from ..security import CLINICAL, FIELD_WORKERS, CurrentUser, require_roles
+from ..services.observations import record_visit, record_vitals
+from ..services.followups import schedule
+from ..services.patients import care_scope
 from .patients import assert_can_view, get_patient_or_404
 
 router = APIRouter(tags=["records"])
@@ -77,8 +80,11 @@ def get_records(patient_id: str, user: CurrentUser, db: DB):
     followups = [FollowUpOut.model_validate(f) for f in
                  db.execute(select(FollowUp).where(FollowUp.patient_id == p.id)
                             .order_by(FollowUp.scheduled_date.desc())).scalars()]
+    assessments = [AssessmentOut.model_validate(a) for a in
+                   db.execute(select(Assessment).where(Assessment.patient_id == p.id)
+                              .order_by(Assessment.created_at.desc())).scalars()]
     return {"visits": visits, "vitals": vitals, "consultations": consults,
-            "diagnostics": diagnostics, "followups": followups}
+            "diagnostics": diagnostics, "followups": followups, "assessments": assessments}
 
 
 @router.post("/patients/{patient_id}/visits", response_model=VisitOut,
@@ -87,12 +93,7 @@ def get_records(patient_id: str, user: CurrentUser, db: DB):
 def create_visit(patient_id: str, body: VisitCreate, user: CurrentUser, db: DB):
     p = get_patient_or_404(db, patient_id)
     assert_can_view(user, p)
-    v = Visit(patient_id=p.id, worker_id=user.id, facility_id=body.facility_id or user.facility_id,
-              location=body.location, symptoms=body.symptoms, complaint=body.complaint,
-              observations=body.observations, notes=body.notes, source="FIELD")
-    db.add(v)
-    db.flush()
-    log_action(db, user, AuditAction.VISIT_CREATE, "visit", v.id, patient_id=p.id)
+    v = record_visit(db, user, p, body)
     db.commit()
     db.refresh(v)
     out = VisitOut.model_validate(v)
@@ -107,20 +108,7 @@ def create_visit(patient_id: str, body: VisitCreate, user: CurrentUser, db: DB):
 def create_vitals(patient_id: str, body: VitalCreate, user: CurrentUser, db: DB):
     p = get_patient_or_404(db, patient_id)
     assert_can_view(user, p)
-    if all(v is None for v in (body.systolic, body.diastolic, body.temperature, body.spo2, body.heart_rate,
-                               body.respiratory_rate, body.weight_kg)):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "At least one vital measurement is required")
-    o = VitalObservation(
-        patient_id=p.id, recorded_by_id=user.id, facility_id=body.facility_id or user.facility_id,
-        systolic=body.systolic, diastolic=body.diastolic, temperature=body.temperature,
-        spo2=body.spo2, heart_rate=body.heart_rate, respiratory_rate=body.respiratory_rate,
-        weight_kg=body.weight_kg, device=body.device,
-        recorded_at=body.recorded_at or datetime.now(timezone.utc), source="MANUAL",
-    )
-    db.add(o)
-    db.flush()
-    log_action(db, user, AuditAction.VITALS_CREATE, "vital", o.id, patient_id=p.id,
-               detail={"spo2": o.spo2, "temp": o.temperature})
+    o = record_vitals(db, user, p, body)
     db.commit()
     db.refresh(o)
     vout = VitalOut.model_validate(o)
@@ -198,12 +186,7 @@ def list_patient_followups(patient_id: str, user: CurrentUser, db: DB):
 def create_followup(patient_id: str, body: FollowUpCreate, user: CurrentUser, db: DB):
     p = get_patient_or_404(db, patient_id)
     assert_can_view(user, p)
-    f = FollowUp(patient_id=p.id, referral_id=body.referral_id, scheduled_date=body.scheduled_date,
-                 notes=body.notes, assignee_role=body.assignee_role)
-    db.add(f)
-    db.flush()
-    log_action(db, user, AuditAction.FOLLOWUP_CREATE, "followup", f.id, patient_id=p.id,
-               detail={"date": body.scheduled_date.isoformat()})
+    f = schedule(db, user, p, body)
     db.commit()
     db.refresh(f)
     return f
@@ -213,9 +196,17 @@ def create_followup(patient_id: str, body: FollowUpCreate, user: CurrentUser, db
               summary="Mark follow-up completed (closes the loop)",
               dependencies=[Depends(require_roles(*RECORDERS))])
 def complete_followup(followup_id: str, user: CurrentUser, db: DB):
-    f = db.get(FollowUp, followup_id)
+    f = db.get(FollowUp, followup_id, with_for_update=True)
     if f is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Follow-up not found")
+    p = get_patient_or_404(db, f.patient_id)
+    assert_can_view(user, p)
+    if user.role in (Role.ASHA, Role.ANM):
+        allowed = p.asha_id == user.id
+    else:
+        allowed = db.scalar(select(Patient.id).where(Patient.id == p.id, care_scope(user))) is not None
+    if not allowed:
+        raise HTTPException(403, "Follow-up is outside your care assignments")
     if f.status == FollowUpStatus.COMPLETED:
         raise HTTPException(status.HTTP_409_CONFLICT, "Follow-up already completed")
     f.status = FollowUpStatus.COMPLETED
@@ -232,12 +223,11 @@ def complete_followup(followup_id: str, user: CurrentUser, db: DB):
             dependencies=[Depends(require_roles(*RECORDERS, Role.DISTRICT_ADMIN))])
 def all_followups(user: CurrentUser, db: DB, overdue_only: bool = False):
     from datetime import date as _date
-    q = select(FollowUp).order_by(FollowUp.scheduled_date.asc())
-    rows = list(db.execute(q).scalars().all())
+    q = (select(FollowUp).join(Patient, Patient.id == FollowUp.patient_id)
+         .where(care_scope(user)).order_by(FollowUp.scheduled_date.asc()))
     if user.role in (Role.ASHA, Role.ANM):
-        mine = {p.id for p in db.execute(select(Patient).where(Patient.asha_id == user.id)).scalars()}
-        rows = [f for f in rows if f.patient_id in mine]
+        q = q.where(Patient.asha_id == user.id)
     if overdue_only:
         today = _date.today()
-        rows = [f for f in rows if f.status == FollowUpStatus.SCHEDULED and f.scheduled_date < today]
-    return [FollowUpOut.model_validate(f) for f in rows]
+        q = q.where(FollowUp.status == FollowUpStatus.SCHEDULED, FollowUp.scheduled_date < today)
+    return [FollowUpOut.model_validate(f) for f in db.scalars(q)]

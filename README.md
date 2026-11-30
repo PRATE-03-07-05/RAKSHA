@@ -22,8 +22,17 @@ Patient → ASHA / ANM → PHC → CHC → Specialist → District Hospital
 2. **Closed-loop referrals** — a referral is not done when created; it is
    done when the patient arrives, is treated, and the outcome reaches the
    originator. Every transition is authorized, validated and audited.
-3. **AI as decision support** — a transparent, rule-based preliminary risk
-   assessment explains every flag. Clinicians decide; the system assists.
+3. **AI as decision support** — the assessment screen can request a native
+   five-level Lampang ESI research estimate from structured intake observations.
+   Cases outside the model’s scope or below the confidence cutoff go to clinician review.
+   A separate transparent
+   rule engine governs workflow risk and referral actions. Clinicians decide.
+   See [the accuracy-improvement report](docs/ACCURACY_IMPROVEMENT_REPORT.md)
+   for measured results, validation limits and changes.
+   The [dataset search report](docs/DATASET_SEARCH_REPORT.md) covers external
+   sources, the separate ESI importer and hospital/missingness experiments.
+   See the [neural activation and optimizer results](docs/NEURAL_ACTIVATION_OPTIMIZER_REPORT.md)
+   for the Yale dataset experiments and trained research candidates.
 
 ## Repository layout
 
@@ -41,6 +50,18 @@ Patient → ASHA / ANM → PHC → CHC → Specialist → District Hospital
 
 ## Run it
 
+On the Windows development machine with the local Lampang environment installed,
+start the model and Docker app together:
+
+```powershell
+.\scripts\start-raksha-lampang.ps1
+```
+
+See the [Lampang workflow guide](docs/LAMPANG_SELECTIVE_REVIEW.md) for the
+intake fields, review behavior and model files.
+
+To start the Docker app on its own:
+
 ```bash
 docker compose up --build
 # frontend   http://localhost:5173
@@ -55,7 +76,8 @@ Backend-only development, migrations, seeding and tests are documented in
 1. **ASHA** (`asha@raksha.demo`, password `raksha123`) searches Sita Devi,
    records symptoms + vitals (SpO₂ 91%, temp 38.9°C).
 2. RAKSHA produces a **HIGH** risk assessment *with reasons*.
-3. ASHA creates a **PHC → CHC referral**; the CHC doctor is notified.
+3. The PHC doctor opens Sita’s assessment in her patient record and confirms it.
+   The ASHA checks review status, then creates a **PHC → CHC referral**. The CHC doctor is notified.
 4. **CHC doctor** (`chc.doctor@raksha.demo`) acknowledges → accepts → marks
    arrival → consults. The longitudinal record (previous visits, vitals,
    prescriptions) is visible throughout.

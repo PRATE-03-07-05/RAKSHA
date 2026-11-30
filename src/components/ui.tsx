@@ -11,14 +11,14 @@ type BtnVariant = "primary" | "secondary" | "ghost" | "danger" | "warning" | "da
 export function Btn({ variant = "primary", size = "md", loading, className, children, disabled, ...rest }:
   React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; size?: "sm" | "md" | "lg"; loading?: boolean }) {
   const v: Record<BtnVariant, string> = {
-    primary: "bg-brand-700 text-white hover:bg-brand-800 active:scale-[0.98] shadow-sm",
+    primary: "saffron-action active:scale-[0.98]",
     secondary: "bg-white text-brand-900 border border-brand-200 hover:border-brand-400 hover:bg-brand-50 active:scale-[0.98]",
     ghost: "text-brand-800 hover:bg-brand-100/70",
     danger: "bg-rose-700 text-white hover:bg-rose-800 active:scale-[0.98]",
-    warning: "bg-clay-500 text-white hover:bg-clay-600 active:scale-[0.98]",
+    warning: "bg-amber-200 text-amber-950 hover:bg-amber-300 active:scale-[0.98]",
     dark: "bg-brand-950 text-brand-100 hover:bg-brand-900 active:scale-[0.98]",
   };
-  const s = { sm: "px-3 py-1.5 text-xs", md: "px-4 py-2.5 text-sm", lg: "px-5 py-3.5 text-base" }[size];
+  const s = { sm: "min-h-9 px-3 py-1.5 text-xs", md: "min-h-11 px-4 py-2.5 text-sm", lg: "min-h-12 px-5 py-3 text-base" }[size];
   return (
     <button
       className={cx("inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-all disabled:opacity-50 disabled:pointer-events-none", v[variant], s, className)}
@@ -37,14 +37,14 @@ export function Btn({ variant = "primary", size = "md", loading, className, chil
 export function Card({ title, action, children, className, pad = true }:
   { title?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string; pad?: boolean }) {
   return (
-    <section className={cx("rounded-xl border border-brand-900/10 bg-white shadow-card", className)}>
+    <section className={cx("rounded-xl border border-brand-900/12 bg-white shadow-card", className)}>
       {(title || action) && (
-        <header className="flex items-center justify-between gap-3 border-b border-brand-900/8 px-5 py-3.5">
-          <h3 className="font-display text-[15px] font-semibold tracking-tight text-brand-950">{title}</h3>
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-brand-900/10 px-4 py-3.5 sm:px-5">
+          <h3 className="font-display text-base font-semibold tracking-tight text-brand-950">{title}</h3>
           {action}
         </header>
       )}
-      <div className={pad ? "p-5" : ""}>{children}</div>
+      <div className={pad ? "p-4 sm:p-5" : ""}>{children}</div>
     </section>
   );
 }
@@ -59,13 +59,13 @@ export function StatCard({ label, value, sub, icon, tone = "brand", onClick }:
     slate: "bg-slate-100 text-slate-700",
   };
   return (
-    <button onClick={onClick} disabled={!onClick} className={cx("w-full rounded-xl border border-brand-900/10 bg-white p-4 text-left shadow-card transition-all", onClick && "hover:-translate-y-0.5 hover:shadow-pop cursor-pointer")}>
+    <button onClick={onClick} disabled={!onClick} className={cx("w-full rounded-xl border border-brand-900/12 bg-white p-4 text-left shadow-card transition-colors", onClick && "cursor-pointer hover:border-brand-400 hover:bg-brand-50/40")}>
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-        {icon && <span className={cx("rounded-lg p-1.5", tones[tone])}>{icon}</span>}
+        <p className="text-sm font-medium leading-snug text-slate-700">{label}</p>
+        {icon && <span className={cx("shrink-0 rounded-lg p-1.5", tones[tone])} aria-hidden="true">{icon}</span>}
       </div>
-      <p className="font-display mt-1 text-[28px] font-bold leading-none tabular text-brand-950">{value}</p>
-      {sub && <p className="mt-1.5 text-xs text-slate-500">{sub}</p>}
+      <p className="font-display mt-2 text-3xl font-bold leading-none tabular text-brand-950">{value}</p>
+      {sub && <p className="mt-1.5 text-xs leading-snug text-slate-600">{sub}</p>}
     </button>
   );
 }
@@ -132,16 +132,16 @@ export function AvailBadge({ status }: { status: Availability }) {
 export function Field({ label, hint, children, required }: { label: string; hint?: string; children: React.ReactNode; required?: boolean }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
+      <span className="mb-1.5 block text-sm font-semibold leading-snug text-slate-700">
         {label} {required && <span className="text-rose-600">*</span>}
       </span>
       {children}
-      {hint && <span className="mt-1 block text-[11px] text-slate-400">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-slate-600">{hint}</span>}
     </label>
   );
 }
 
-const inputCls = "w-full rounded-lg border border-brand-900/15 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-200";
+const inputCls = "min-h-11 w-full rounded-lg border border-brand-900/20 bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-slate-500 outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-200 sm:text-sm";
 
 export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cx(inputCls, props.className)} />;

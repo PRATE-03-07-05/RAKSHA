@@ -1,6 +1,6 @@
 /** RAKSHA — application router with role-gated routes. */
 import React from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Providers, useAuth } from "./store/providers";
 import { AppShell } from "./components/shell";
 import { Spinner } from "./components/ui";
@@ -27,8 +27,10 @@ function Gate({ roles, children }: { roles?: Role[]; children: React.ReactElemen
 
 function LoginGate() {
   const { user, booting } = useAuth();
+  const { search } = useLocation();
+  const target = new URLSearchParams(search).get("next");
   if (booting) return <div className="grid min-h-screen place-items-center"><Spinner label="RAKSHA…" /></div>;
-  if (user) return <Navigate to={ROLE_HOME[user.role]} replace />;
+  if (user) return <Navigate to={target && /^\/qr\/patient\/[a-zA-Z0-9_-]+$/.test(target) ? target : ROLE_HOME[user.role]} replace />;
   return <Login />;
 }
 
@@ -89,7 +91,6 @@ export default function App() {
             <Route path="settings" element={<Gate roles={["DISTRICT_ADMIN"]}><SettingsPage /></Gate>} />
             <Route path="profile" element={<Gate><ProfilePage /></Gate>} />
           </Route>
-          {/* Public QR code route - no authentication required */}
           <Route path="/qr/patient/:patientId" element={<QRPatientPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

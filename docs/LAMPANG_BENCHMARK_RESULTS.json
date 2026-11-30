@@ -1,0 +1,3815 @@
+{
+  "test_metrics": {
+    "selected": {
+      "rows": 8495,
+      "correct": 6839,
+      "accuracy": 0.8050618010594467,
+      "accuracy_wilson_95": [
+        0.7965004733704149,
+        0.8133473541379708
+      ],
+      "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+      "macro_f1": 0.5918189165228029,
+      "balanced_accuracy": 0.5992925578054489,
+      "high_acuity_recall": 0.9227771873893021,
+      "high_acuity_missed": 436,
+      "high_acuity_cases": 5646,
+      "undertriage_rate": 0.11006474396703944,
+      "overtriage_rate": 0.08487345497351383,
+      "within_one_level_accuracy": 0.9935256032960565,
+      "log_loss": 0.4722009005177499,
+      "brier_multiclass": 0.2667448979596628,
+      "ece_10_bins": 0.011653346134550232,
+      "confusion_matrix": [
+        [
+          722,
+          207,
+          8,
+          1,
+          0
+        ],
+        [
+          65,
+          4216,
+          399,
+          28,
+          0
+        ],
+        [
+          0,
+          222,
+          1526,
+          292,
+          0
+        ],
+        [
+          0,
+          6,
+          262,
+          375,
+          0
+        ],
+        [
+          0,
+          1,
+          11,
+          154,
+          0
+        ]
+      ],
+      "per_class": {
+        "1": {
+          "precision": 0.9174078780177891,
+          "recall": 0.7697228144989339,
+          "f1": 0.8371014492753623,
+          "support": 938
+        },
+        "2": {
+          "precision": 0.9062768701633706,
+          "recall": 0.8954970263381479,
+          "f1": 0.9008547008547009,
+          "support": 4708
+        },
+        "3": {
+          "precision": 0.6917497733454215,
+          "recall": 0.7480392156862745,
+          "f1": 0.718794159208667,
+          "support": 2040
+        },
+        "4": {
+          "precision": 0.4411764705882353,
+          "recall": 0.583203732503888,
+          "f1": 0.5023442732752846,
+          "support": 643
+        },
+        "5": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 166
+        }
+      }
+    },
+    "best_neural": {
+      "rows": 8495,
+      "correct": 6711,
+      "accuracy": 0.7899941141848146,
+      "accuracy_wilson_95": [
+        0.781202484219035,
+        0.798523590666903
+      ],
+      "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+      "macro_f1": 0.5936325928340052,
+      "balanced_accuracy": 0.5736791858741573,
+      "high_acuity_recall": 0.9063053489195891,
+      "high_acuity_missed": 529,
+      "high_acuity_cases": 5646,
+      "undertriage_rate": 0.12324896998234255,
+      "overtriage_rate": 0.08675691583284285,
+      "within_one_level_accuracy": 0.98905238375515,
+      "log_loss": 0.5164958941072304,
+      "brier_multiclass": 0.2906668212414765,
+      "ece_10_bins": 0.02047780203238487,
+      "confusion_matrix": [
+        [
+          607,
+          309,
+          22,
+          0,
+          0
+        ],
+        [
+          36,
+          4165,
+          483,
+          22,
+          2
+        ],
+        [
+          1,
+          206,
+          1631,
+          197,
+          5
+        ],
+        [
+          0,
+          13,
+          328,
+          295,
+          7
+        ],
+        [
+          0,
+          0,
+          28,
+          125,
+          13
+        ]
+      ],
+      "per_class": {
+        "1": {
+          "precision": 0.9425465838509317,
+          "recall": 0.6471215351812367,
+          "f1": 0.7673830594184576,
+          "support": 938
+        },
+        "2": {
+          "precision": 0.8874920093756659,
+          "recall": 0.8846644010195412,
+          "f1": 0.8860759493670886,
+          "support": 4708
+        },
+        "3": {
+          "precision": 0.6544943820224719,
+          "recall": 0.7995098039215687,
+          "f1": 0.7197705207413946,
+          "support": 2040
+        },
+        "4": {
+          "precision": 0.4616588419405321,
+          "recall": 0.45878693623639194,
+          "f1": 0.46021840873634945,
+          "support": 643
+        },
+        "5": {
+          "precision": 0.48148148148148145,
+          "recall": 0.0783132530120482,
+          "f1": 0.13471502590673576,
+          "support": 166
+        }
+      }
+    },
+    "best_core": {
+      "rows": 8495,
+      "correct": 5950,
+      "accuracy": 0.7004120070629782,
+      "accuracy_wilson_95": [
+        0.690582160206491,
+        0.7100606822913005
+      ],
+      "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+      "macro_f1": 0.4692054646227741,
+      "balanced_accuracy": 0.4582285806881724,
+      "high_acuity_recall": 0.8577754162238753,
+      "high_acuity_missed": 803,
+      "high_acuity_cases": 5646,
+      "undertriage_rate": 0.13584461447910537,
+      "overtriage_rate": 0.16374337845791642,
+      "within_one_level_accuracy": 0.9609181871689229,
+      "log_loss": 0.6957971024031185,
+      "brier_multiclass": 0.38308744367948744,
+      "ece_10_bins": 0.0089039237162773,
+      "confusion_matrix": [
+        [
+          620,
+          284,
+          34,
+          0,
+          0
+        ],
+        [
+          76,
+          3863,
+          740,
+          29,
+          0
+        ],
+        [
+          2,
+          589,
+          1382,
+          67,
+          0
+        ],
+        [
+          1,
+          119,
+          438,
+          85,
+          0
+        ],
+        [
+          0,
+          23,
+          124,
+          19,
+          0
+        ]
+      ],
+      "per_class": {
+        "1": {
+          "precision": 0.8869814020028612,
+          "recall": 0.6609808102345416,
+          "f1": 0.7574832009773976,
+          "support": 938
+        },
+        "2": {
+          "precision": 0.7919229192291923,
+          "recall": 0.820518266779949,
+          "f1": 0.8059670352597538,
+          "support": 4708
+        },
+        "3": {
+          "precision": 0.5084621044885945,
+          "recall": 0.6774509803921569,
+          "f1": 0.5809163514081547,
+          "support": 2040
+        },
+        "4": {
+          "precision": 0.425,
+          "recall": 0.1321928460342146,
+          "f1": 0.20166073546856464,
+          "support": 643
+        },
+        "5": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 166
+        }
+      }
+    },
+    "majority": {
+      "rows": 8495,
+      "correct": 4708,
+      "accuracy": 0.5542083578575633,
+      "accuracy_wilson_95": [
+        0.5436163646861513,
+        0.564751346896952
+      ],
+      "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+      "macro_f1": 0.142634249791714,
+      "balanced_accuracy": 0.2,
+      "high_acuity_recall": 1.0,
+      "high_acuity_missed": 0,
+      "high_acuity_cases": 5646,
+      "undertriage_rate": 0.11041789287816363,
+      "overtriage_rate": 0.3353737492642731,
+      "within_one_level_accuracy": 0.9047675103001765,
+      "log_loss": 12.317678277346134,
+      "brier_multiclass": 0.8915832842804153,
+      "ece_10_bins": 0.44579164213843625,
+      "confusion_matrix": [
+        [
+          0,
+          938,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4708,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2040,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          643,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          166,
+          0,
+          0,
+          0
+        ]
+      ],
+      "per_class": {
+        "1": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 938
+        },
+        "2": {
+          "precision": 0.5542083578575633,
+          "recall": 1.0,
+          "f1": 0.71317124895857,
+          "support": 4708
+        },
+        "3": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2040
+        },
+        "4": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 643
+        },
+        "5": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 166
+        }
+      }
+    }
+  },
+  "best_neural_id": "nn_large_relu",
+  "best_core_id": "xgb_core_d4",
+  "target_95_required_correct": 8071,
+  "target_95_met": false,
+  "test_predictor_group_overlap_with_development": 0,
+  "checkpoint_probabilities_bitwise_equal": true,
+  "artifact_sha256": "e9cd0ba8518fd71265588e41689d90ecbe14b644fccebced42e822c98caa5179",
+  "active_artifacts_after": {
+    "triage_model.joblib": "ea4762c8eceba50cb470a78e5d29ef52a87e96ad3f58ef8dadaed127d5db35a8",
+    "ktas_neural_network.joblib": "e814a2d957fa5653ad73b10545b4fb3cb669d3a3febdcdfd5f8487d62f83c4df"
+  },
+  "active_artifacts_unchanged": true,
+  "completed_utc": "2026-11-11T16:49:01.338618+00:00",
+  "interpretation": "Native routine ESI internal encounter evaluation; not KTAS accuracy, patient-independent clinical validation or deployment authorization.",
+  "selected_policy": {
+    "id": "three_trees_neural_offsets",
+    "members": [
+      "xgb_workflow_d6",
+      "xgb_workflow_d4",
+      "xgb_workflow_d8",
+      "nn_large_relu"
+    ],
+    "weights": [
+      0.3,
+      0.3,
+      0.3,
+      0.1
+    ],
+    "class_multipliers": [
+      1.0,
+      1.0,
+      1.0,
+      1.4918246976412703,
+      0.6703200460356393
+    ]
+  },
+  "temperature": 0.9577411845362129,
+  "validation_ranking": [
+    {
+      "id": "xgb_workflow_d6",
+      "spec": {
+        "id": "xgb_workflow_d6",
+        "family": "xgb",
+        "fields": "workflow",
+        "depth": 6,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.0
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6879,
+        "accuracy": 0.8097704532077693,
+        "accuracy_wilson_95": [
+          0.8012849962579071,
+          0.8179758789449937
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.6318283714772288,
+        "balanced_accuracy": 0.6167084173229257,
+        "high_acuity_recall": 0.9202975557917109,
+        "high_acuity_missed": 450,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.10170688640376692,
+        "overtriage_rate": 0.0885226603884638,
+        "within_one_level_accuracy": 0.9909358446144791,
+        "log_loss": 0.4616393343519872,
+        "brier_multiclass": 0.26074246261716644,
+        "ece_10_bins": 0.006212735952214715,
+        "confusion_matrix": [
+          [
+            734,
+            194,
+            8,
+            2,
+            0
+          ],
+          [
+            88,
+            4180,
+            420,
+            19,
+            1
+          ],
+          [
+            1,
+            186,
+            1668,
+            169,
+            16
+          ],
+          [
+            0,
+            5,
+            335,
+            267,
+            35
+          ],
+          [
+            0,
+            1,
+            24,
+            112,
+            30
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8918590522478737,
+            "recall": 0.7825159914712153,
+            "f1": 0.8336172629187961,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.9154621112571178,
+            "recall": 0.8878504672897196,
+            "f1": 0.9014448997196464,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.6794297352342159,
+            "recall": 0.8176470588235294,
+            "f1": 0.7421579532814238,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.46924428822495606,
+            "recall": 0.4158878504672897,
+            "f1": 0.44095788604459124,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.36585365853658536,
+            "recall": 0.17964071856287425,
+            "f1": 0.24096385542168675,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 413
+    },
+    {
+      "id": "xgb_workflow_d4",
+      "spec": {
+        "id": "xgb_workflow_d4",
+        "family": "xgb",
+        "fields": "workflow",
+        "depth": 4,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.0
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6879,
+        "accuracy": 0.8097704532077693,
+        "accuracy_wilson_95": [
+          0.8012849962579071,
+          0.8179758789449937
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.6292033979439118,
+        "balanced_accuracy": 0.6146840886424129,
+        "high_acuity_recall": 0.9202975557917109,
+        "high_acuity_missed": 450,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.10135373749264273,
+        "overtriage_rate": 0.088875809299588,
+        "within_one_level_accuracy": 0.9907004120070629,
+        "log_loss": 0.4616134036599804,
+        "brier_multiclass": 0.2603821666148572,
+        "ece_10_bins": 0.00812051678314204,
+        "confusion_matrix": [
+          [
+            736,
+            192,
+            8,
+            2,
+            0
+          ],
+          [
+            87,
+            4181,
+            422,
+            17,
+            1
+          ],
+          [
+            1,
+            189,
+            1667,
+            166,
+            17
+          ],
+          [
+            0,
+            6,
+            333,
+            267,
+            36
+          ],
+          [
+            0,
+            1,
+            26,
+            112,
+            28
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8932038834951457,
+            "recall": 0.7846481876332623,
+            "f1": 0.8354143019296254,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.9150798861895382,
+            "recall": 0.8880628717077316,
+            "f1": 0.9013689770399914,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.6787459283387622,
+            "recall": 0.817156862745098,
+            "f1": 0.7415480427046264,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.4734042553191489,
+            "recall": 0.4158878504672897,
+            "f1": 0.4427860696517413,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.34146341463414637,
+            "recall": 0.16766467065868262,
+            "f1": 0.2248995983935743,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 674
+    },
+    {
+      "id": "xgb_workflow_d8",
+      "spec": {
+        "id": "xgb_workflow_d8",
+        "family": "xgb",
+        "fields": "workflow",
+        "depth": 8,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.0
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6866,
+        "accuracy": 0.8082401412595644,
+        "accuracy_wilson_95": [
+          0.7997298153443382,
+          0.8164718193578453
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.6365004691375458,
+        "balanced_accuracy": 0.6206866915782292,
+        "high_acuity_recall": 0.9192348565356004,
+        "high_acuity_missed": 456,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.10347263095938787,
+        "overtriage_rate": 0.08828722778104768,
+        "within_one_level_accuracy": 0.9903472630959388,
+        "log_loss": 0.46211341346676915,
+        "brier_multiclass": 0.2610858785780117,
+        "ece_10_bins": 0.0063752353985955515,
+        "confusion_matrix": [
+          [
+            732,
+            195,
+            9,
+            2,
+            0
+          ],
+          [
+            86,
+            4177,
+            427,
+            17,
+            1
+          ],
+          [
+            1,
+            191,
+            1660,
+            169,
+            19
+          ],
+          [
+            0,
+            6,
+            335,
+            261,
+            40
+          ],
+          [
+            0,
+            1,
+            26,
+            104,
+            36
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8937728937728938,
+            "recall": 0.7803837953091685,
+            "f1": 0.8332384746727376,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.9140043763676149,
+            "recall": 0.887213254035684,
+            "f1": 0.9004095710282388,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.6756206756206756,
+            "recall": 0.8137254901960784,
+            "f1": 0.7382699577496109,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.4719710669077758,
+            "recall": 0.40654205607476634,
+            "f1": 0.43682008368200836,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.375,
+            "recall": 0.2155688622754491,
+            "f1": 0.2737642585551331,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 296
+    },
+    {
+      "id": "xgb_workflow_weighted",
+      "spec": {
+        "id": "xgb_workflow_weighted",
+        "family": "xgb",
+        "fields": "workflow",
+        "depth": 6,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.35
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6826,
+        "accuracy": 0.803531489111242,
+        "accuracy_wilson_95": [
+          0.7949459137601914,
+          0.8118426732474772
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.650860908442056,
+        "balanced_accuracy": 0.6550233122892835,
+        "high_acuity_recall": 0.9091392136025505,
+        "high_acuity_missed": 513,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.11995291347851678,
+        "overtriage_rate": 0.07651559741024132,
+        "within_one_level_accuracy": 0.9876397881106533,
+        "log_loss": 0.47371473971896266,
+        "brier_multiclass": 0.2685039870694534,
+        "ece_10_bins": 0.00834535030280765,
+        "confusion_matrix": [
+          [
+            749,
+            177,
+            9,
+            3,
+            0
+          ],
+          [
+            130,
+            4077,
+            468,
+            28,
+            5
+          ],
+          [
+            2,
+            145,
+            1642,
+            211,
+            40
+          ],
+          [
+            0,
+            3,
+            259,
+            302,
+            78
+          ],
+          [
+            0,
+            1,
+            14,
+            96,
+            56
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8501702610669694,
+            "recall": 0.7985074626865671,
+            "f1": 0.8235294117647058,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.9259595730183966,
+            "recall": 0.8659728122344945,
+            "f1": 0.8949621336845571,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.6864548494983278,
+            "recall": 0.8049019607843138,
+            "f1": 0.7409747292418772,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.471875,
+            "recall": 0.470404984423676,
+            "f1": 0.4711388455538221,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.3128491620111732,
+            "recall": 0.33532934131736525,
+            "f1": 0.3236994219653179,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 563
+    },
+    {
+      "id": "random_forest_workflow",
+      "spec": {
+        "id": "random_forest_workflow",
+        "family": "forest",
+        "fields": "workflow",
+        "trees": 500,
+        "leaf": 2
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6799,
+        "accuracy": 0.8003531489111242,
+        "accuracy_wilson_95": [
+          0.791717844579086,
+          0.8087169352347849
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.5935972720704954,
+        "balanced_accuracy": 0.5778854989593851,
+        "high_acuity_recall": 0.9254339355295784,
+        "high_acuity_missed": 421,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.09899941141848145,
+        "overtriage_rate": 0.10064743967039436,
+        "within_one_level_accuracy": 0.9907004120070629,
+        "log_loss": 0.5056304223256156,
+        "brier_multiclass": 0.27742070379452044,
+        "ece_10_bins": 0.04689349235834513,
+        "confusion_matrix": [
+          [
+            696,
+            230,
+            9,
+            3,
+            0
+          ],
+          [
+            70,
+            4229,
+            391,
+            18,
+            0
+          ],
+          [
+            0,
+            253,
+            1610,
+            173,
+            4
+          ],
+          [
+            0,
+            13,
+            363,
+            253,
+            13
+          ],
+          [
+            0,
+            1,
+            31,
+            124,
+            11
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.9086161879895561,
+            "recall": 0.7420042643923241,
+            "f1": 0.8169014084507042,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.8948370715192552,
+            "recall": 0.8982582837723024,
+            "f1": 0.8965444138223447,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.6697171381031614,
+            "recall": 0.7892156862745098,
+            "f1": 0.7245724572457246,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.44308231173380036,
+            "recall": 0.3940809968847352,
+            "f1": 0.4171475680131904,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.39285714285714285,
+            "recall": 0.0658682634730539,
+            "f1": 0.11282051282051282,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": null
+    },
+    {
+      "id": "lgb_workflow_l31",
+      "spec": {
+        "id": "lgb_workflow_l31",
+        "family": "lgb",
+        "fields": "workflow",
+        "leaves": 31,
+        "trees": 2200,
+        "lr": 0.035,
+        "leaf": 30
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6775,
+        "accuracy": 0.7975279576221307,
+        "accuracy_wilson_95": [
+          0.7888491553631788,
+          0.8059377958339832
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.6220026982010892,
+        "balanced_accuracy": 0.6115825003943465,
+        "high_acuity_recall": 0.918349273822175,
+        "high_acuity_missed": 461,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.10182460270747498,
+        "overtriage_rate": 0.10064743967039436,
+        "within_one_level_accuracy": 0.9863449087698646,
+        "log_loss": 0.49319257868619126,
+        "brier_multiclass": 0.2779602230851335,
+        "ece_10_bins": 0.00727847946838274,
+        "confusion_matrix": [
+          [
+            744,
+            183,
+            7,
+            4,
+            0
+          ],
+          [
+            132,
+            4126,
+            402,
+            42,
+            6
+          ],
+          [
+            1,
+            243,
+            1612,
+            163,
+            21
+          ],
+          [
+            0,
+            10,
+            334,
+            261,
+            37
+          ],
+          [
+            0,
+            1,
+            24,
+            110,
+            32
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8483466362599772,
+            "recall": 0.7931769722814499,
+            "f1": 0.8198347107438017,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.9042296734604427,
+            "recall": 0.8763806287170773,
+            "f1": 0.8900873692158343,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.6775956284153005,
+            "recall": 0.7901960784313725,
+            "f1": 0.7295768273365014,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.45,
+            "recall": 0.40654205607476634,
+            "f1": 0.42716857610474634,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.3333333333333333,
+            "recall": 0.19161676646706588,
+            "f1": 0.24334600760456274,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 248
+    },
+    {
+      "id": "lgb_workflow_l63",
+      "spec": {
+        "id": "lgb_workflow_l63",
+        "family": "lgb",
+        "fields": "workflow",
+        "leaves": 63,
+        "trees": 2200,
+        "lr": 0.035,
+        "leaf": 30
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6743,
+        "accuracy": 0.7937610359034726,
+        "accuracy_wilson_95": [
+          0.7850252508814262,
+          0.8022312621601237
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.6201203406100538,
+        "balanced_accuracy": 0.6078072296170085,
+        "high_acuity_recall": 0.9179950407368048,
+        "high_acuity_missed": 463,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.10323719835197175,
+        "overtriage_rate": 0.10300176574455562,
+        "within_one_level_accuracy": 0.9859917598587404,
+        "log_loss": 0.4998941160652311,
+        "brier_multiclass": 0.28104381451225396,
+        "ece_10_bins": 0.0073141116012965446,
+        "confusion_matrix": [
+          [
+            741,
+            187,
+            7,
+            3,
+            0
+          ],
+          [
+            127,
+            4128,
+            402,
+            47,
+            4
+          ],
+          [
+            0,
+            261,
+            1586,
+            173,
+            20
+          ],
+          [
+            0,
+            11,
+            342,
+            255,
+            34
+          ],
+          [
+            0,
+            1,
+            26,
+            107,
+            33
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8536866359447005,
+            "recall": 0.7899786780383795,
+            "f1": 0.8205980066445183,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.8997384481255449,
+            "recall": 0.8768054375531011,
+            "f1": 0.8881239242685026,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.671180702496826,
+            "recall": 0.7774509803921569,
+            "f1": 0.7204178968884851,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.4358974358974359,
+            "recall": 0.397196261682243,
+            "f1": 0.4156479217603912,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.3626373626373626,
+            "recall": 0.19760479041916168,
+            "f1": 0.2558139534883721,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 170
+    },
+    {
+      "id": "nn_large_relu",
+      "spec": {
+        "id": "nn_large_relu",
+        "family": "neural",
+        "fields": "workflow",
+        "layers": [
+          512,
+          256,
+          128
+        ],
+        "activation": "relu",
+        "solver": "adam",
+        "lr": 0.0005,
+        "alpha": 0.3,
+        "weight_power": 0.0,
+        "epochs": 220,
+        "patience": 25,
+        "batch_size": 256
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6726,
+        "accuracy": 0.7917598587404355,
+        "accuracy_wilson_95": [
+          0.7829942658766529,
+          0.8002617018947282
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.5904245813159591,
+        "balanced_accuracy": 0.5651723130446965,
+        "high_acuity_recall": 0.9197662061636557,
+        "high_acuity_missed": 453,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.10641553855208946,
+        "overtriage_rate": 0.10182460270747498,
+        "within_one_level_accuracy": 0.9898763978811065,
+        "log_loss": 0.507238094981757,
+        "brier_multiclass": 0.2863946219557694,
+        "ece_10_bins": 0.024729746843828004,
+        "confusion_matrix": [
+          [
+            634,
+            292,
+            6,
+            6,
+            0
+          ],
+          [
+            45,
+            4222,
+            428,
+            13,
+            0
+          ],
+          [
+            0,
+            275,
+            1617,
+            142,
+            6
+          ],
+          [
+            0,
+            20,
+            373,
+            238,
+            11
+          ],
+          [
+            0,
+            1,
+            34,
+            117,
+            15
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.9337260677466863,
+            "recall": 0.67590618336887,
+            "f1": 0.7841682127396413,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.8777546777546777,
+            "recall": 0.8967714528462192,
+            "f1": 0.8871611683126708,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.6578519121236778,
+            "recall": 0.7926470588235294,
+            "f1": 0.7189862160960427,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.46124031007751937,
+            "recall": 0.3707165109034268,
+            "f1": 0.4110535405872193,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.46875,
+            "recall": 0.08982035928143713,
+            "f1": 0.1507537688442211,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 26
+    },
+    {
+      "id": "nn_weighted_relu",
+      "spec": {
+        "id": "nn_weighted_relu",
+        "family": "neural",
+        "fields": "workflow",
+        "layers": [
+          256,
+          128,
+          64
+        ],
+        "activation": "relu",
+        "solver": "adam",
+        "lr": 0.0007,
+        "alpha": 0.1,
+        "weight_power": 0.35,
+        "epochs": 220,
+        "patience": 25,
+        "batch_size": 256
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6689,
+        "accuracy": 0.7874043555032372,
+        "accuracy_wilson_95": [
+          0.7785749804107229,
+          0.7959739182432319
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.6426131517312871,
+        "balanced_accuracy": 0.6664322841744184,
+        "high_acuity_recall": 0.8976266383280198,
+        "high_acuity_missed": 578,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.13631547969393762,
+        "overtriage_rate": 0.07628016480282519,
+        "within_one_level_accuracy": 0.9785756327251325,
+        "log_loss": 0.5259295348665171,
+        "brier_multiclass": 0.293899217897373,
+        "ece_10_bins": 0.015289552963395915,
+        "confusion_matrix": [
+          [
+            714,
+            207,
+            11,
+            6,
+            0
+          ],
+          [
+            111,
+            4036,
+            523,
+            32,
+            6
+          ],
+          [
+            3,
+            187,
+            1610,
+            150,
+            90
+          ],
+          [
+            1,
+            17,
+            255,
+            236,
+            133
+          ],
+          [
+            0,
+            2,
+            14,
+            58,
+            93
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8612786489746683,
+            "recall": 0.7611940298507462,
+            "f1": 0.8081494057724957,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.9071701505956394,
+            "recall": 0.8572642310960068,
+            "f1": 0.8815114120345091,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.6672192291753004,
+            "recall": 0.7892156862745098,
+            "f1": 0.7231080170671458,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.4896265560165975,
+            "recall": 0.367601246105919,
+            "f1": 0.4199288256227758,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.2888198757763975,
+            "recall": 0.5568862275449101,
+            "f1": 0.3803680981595092,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 16
+    },
+    {
+      "id": "xgb_clinical_d7",
+      "spec": {
+        "id": "xgb_clinical_d7",
+        "family": "xgb",
+        "fields": "clinical",
+        "depth": 7,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.0
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6655,
+        "accuracy": 0.7834020011771631,
+        "accuracy_wilson_95": [
+          0.7745153132287795,
+          0.7920324948848377
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.5536213951979139,
+        "balanced_accuracy": 0.5476193212192697,
+        "high_acuity_recall": 0.8935529578462629,
+        "high_acuity_missed": 601,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.10947616244849911,
+        "overtriage_rate": 0.10712183637433785,
+        "within_one_level_accuracy": 0.9789287816362566,
+        "log_loss": 0.5331581669824842,
+        "brier_multiclass": 0.29168300220065774,
+        "ece_10_bins": 0.009389189575361482,
+        "confusion_matrix": [
+          [
+            726,
+            188,
+            23,
+            1,
+            0
+          ],
+          [
+            85,
+            4046,
+            556,
+            19,
+            2
+          ],
+          [
+            1,
+            168,
+            1746,
+            109,
+            16
+          ],
+          [
+            1,
+            13,
+            483,
+            129,
+            16
+          ],
+          [
+            0,
+            3,
+            100,
+            56,
+            8
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8929889298892989,
+            "recall": 0.7739872068230277,
+            "f1": 0.8292404340376928,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.9157990040742418,
+            "recall": 0.8593882752761257,
+            "f1": 0.8866973482358098,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.6004126547455296,
+            "recall": 0.8558823529411764,
+            "f1": 0.7057396928051738,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.410828025477707,
+            "recall": 0.20093457943925233,
+            "f1": 0.2698744769874477,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.19047619047619047,
+            "recall": 0.04790419161676647,
+            "f1": 0.07655502392344497,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 334
+    },
+    {
+      "id": "xgb_clinical_d3",
+      "spec": {
+        "id": "xgb_clinical_d3",
+        "family": "xgb",
+        "fields": "clinical",
+        "depth": 3,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.0
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6652,
+        "accuracy": 0.7830488522660388,
+        "accuracy_wilson_95": [
+          0.7741571660971457,
+          0.7916846634393827
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.5610708522628205,
+        "balanced_accuracy": 0.5522359374621959,
+        "high_acuity_recall": 0.8947927736450585,
+        "high_acuity_missed": 594,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.10971159505591524,
+        "overtriage_rate": 0.10723955267804591,
+        "within_one_level_accuracy": 0.9805768098881695,
+        "log_loss": 0.5345122029544502,
+        "brier_multiclass": 0.29239141244782046,
+        "ece_10_bins": 0.011361431938708894,
+        "confusion_matrix": [
+          [
+            724,
+            190,
+            23,
+            1,
+            0
+          ],
+          [
+            90,
+            4048,
+            551,
+            18,
+            1
+          ],
+          [
+            1,
+            173,
+            1735,
+            119,
+            12
+          ],
+          [
+            1,
+            14,
+            477,
+            133,
+            17
+          ],
+          [
+            0,
+            3,
+            91,
+            61,
+            12
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8872549019607843,
+            "recall": 0.7718550106609808,
+            "f1": 0.8255416191562144,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.9141824751580849,
+            "recall": 0.8598130841121495,
+            "f1": 0.8861646234676007,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.6030587417448732,
+            "recall": 0.8504901960784313,
+            "f1": 0.7057148667886923,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.4006024096385542,
+            "recall": 0.2071651090342679,
+            "f1": 0.2731006160164271,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.2857142857142857,
+            "recall": 0.0718562874251497,
+            "f1": 0.11483253588516747,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 991
+    },
+    {
+      "id": "xgb_clinical_d5",
+      "spec": {
+        "id": "xgb_clinical_d5",
+        "family": "xgb",
+        "fields": "clinical",
+        "depth": 5,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.0
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6643,
+        "accuracy": 0.7819894055326663,
+        "accuracy_wilson_95": [
+          0.7730827813920097,
+          0.790641112413253
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.5552070118333987,
+        "balanced_accuracy": 0.5488336577864255,
+        "high_acuity_recall": 0.8946156571023733,
+        "high_acuity_missed": 595,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.10924072984108299,
+        "overtriage_rate": 0.10876986462625074,
+        "within_one_level_accuracy": 0.9792819305473808,
+        "log_loss": 0.5335303472415295,
+        "brier_multiclass": 0.2919010690376251,
+        "ece_10_bins": 0.008752804995524322,
+        "confusion_matrix": [
+          [
+            730,
+            183,
+            24,
+            1,
+            0
+          ],
+          [
+            91,
+            4047,
+            546,
+            22,
+            2
+          ],
+          [
+            2,
+            180,
+            1728,
+            115,
+            15
+          ],
+          [
+            1,
+            14,
+            479,
+            128,
+            20
+          ],
+          [
+            0,
+            3,
+            92,
+            62,
+            10
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8859223300970874,
+            "recall": 0.7782515991471215,
+            "f1": 0.8286038592508513,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.9141630901287554,
+            "recall": 0.8596006796941377,
+            "f1": 0.8860426929392446,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.6023004531195538,
+            "recall": 0.8470588235294118,
+            "f1": 0.7040130372784681,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.3902439024390244,
+            "recall": 0.19937694704049844,
+            "f1": 0.2639175257731959,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.2127659574468085,
+            "recall": 0.059880239520958084,
+            "f1": 0.09345794392523364,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 516
+    },
+    {
+      "id": "xgb_clinical_d9",
+      "spec": {
+        "id": "xgb_clinical_d9",
+        "family": "xgb",
+        "fields": "clinical",
+        "depth": 9,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.0
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6635,
+        "accuracy": 0.7810476751030018,
+        "accuracy_wilson_95": [
+          0.7721278438743989,
+          0.7897134403919607
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.559138451548594,
+        "balanced_accuracy": 0.5501790619621968,
+        "high_acuity_recall": 0.8940843074743181,
+        "high_acuity_missed": 598,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.11006474396703944,
+        "overtriage_rate": 0.1088875809299588,
+        "within_one_level_accuracy": 0.979635079458505,
+        "log_loss": 0.5346523718244364,
+        "brier_multiclass": 0.29264004892282725,
+        "ece_10_bins": 0.010051659552105553,
+        "confusion_matrix": [
+          [
+            723,
+            190,
+            24,
+            1,
+            0
+          ],
+          [
+            88,
+            4047,
+            552,
+            18,
+            3
+          ],
+          [
+            1,
+            178,
+            1734,
+            110,
+            17
+          ],
+          [
+            0,
+            13,
+            493,
+            116,
+            20
+          ],
+          [
+            0,
+            3,
+            93,
+            56,
+            15
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8903940886699507,
+            "recall": 0.7707889125799574,
+            "f1": 0.8262857142857143,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.913337846987136,
+            "recall": 0.8596006796941377,
+            "f1": 0.8856548856548857,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.5987569060773481,
+            "recall": 0.85,
+            "f1": 0.7025931928687196,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.3853820598006645,
+            "recall": 0.1806853582554517,
+            "f1": 0.24602332979851538,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.2727272727272727,
+            "recall": 0.08982035928143713,
+            "f1": 0.13513513513513514,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 235
+    },
+    {
+      "id": "nn_tanh",
+      "spec": {
+        "id": "nn_tanh",
+        "family": "neural",
+        "fields": "clinical",
+        "layers": [
+          256,
+          128
+        ],
+        "activation": "tanh",
+        "solver": "adam",
+        "lr": 0.0007,
+        "alpha": 0.1,
+        "weight_power": 0.0,
+        "epochs": 220,
+        "patience": 25,
+        "batch_size": 256
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6553,
+        "accuracy": 0.7713949381989406,
+        "accuracy_wilson_95": [
+          0.7623435209446832,
+          0.7802010155479209
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.5355529503791951,
+        "balanced_accuracy": 0.5317958282718658,
+        "high_acuity_recall": 0.9006376195536663,
+        "high_acuity_missed": 561,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.1027663331371395,
+        "overtriage_rate": 0.12583872866391996,
+        "within_one_level_accuracy": 0.9778693349028841,
+        "log_loss": 0.5706109594339379,
+        "brier_multiclass": 0.3104060577487665,
+        "ece_10_bins": 0.01418785445768825,
+        "confusion_matrix": [
+          [
+            712,
+            201,
+            21,
+            4,
+            0
+          ],
+          [
+            119,
+            4053,
+            516,
+            20,
+            0
+          ],
+          [
+            2,
+            286,
+            1644,
+            107,
+            1
+          ],
+          [
+            2,
+            35,
+            460,
+            142,
+            3
+          ],
+          [
+            0,
+            6,
+            97,
+            62,
+            2
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8526946107784431,
+            "recall": 0.7590618336886994,
+            "f1": 0.8031584884376762,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.8847413228552717,
+            "recall": 0.860875106202209,
+            "f1": 0.8726450640542577,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.6004382761139518,
+            "recall": 0.8058823529411765,
+            "f1": 0.6881540393470071,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.42388059701492536,
+            "recall": 0.22118380062305296,
+            "f1": 0.2906857727737973,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.3333333333333333,
+            "recall": 0.011976047904191617,
+            "f1": 0.023121387283236993,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 53
+    },
+    {
+      "id": "nn_momentum_relu",
+      "spec": {
+        "id": "nn_momentum_relu",
+        "family": "neural",
+        "fields": "clinical",
+        "layers": [
+          128,
+          64
+        ],
+        "activation": "relu",
+        "solver": "sgd",
+        "lr": 0.015,
+        "alpha": 0.1,
+        "weight_power": 0.0,
+        "epochs": 220,
+        "patience": 25,
+        "batch_size": 256
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6550,
+        "accuracy": 0.7710417892878164,
+        "accuracy_wilson_95": [
+          0.7619856864894549,
+          0.7798528714260607
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.5238605010297104,
+        "balanced_accuracy": 0.5125154311004915,
+        "high_acuity_recall": 0.9054197662061636,
+        "high_acuity_missed": 534,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.10688640376692173,
+        "overtriage_rate": 0.12207180694526192,
+        "within_one_level_accuracy": 0.9770453207769276,
+        "log_loss": 0.5721158361061726,
+        "brier_multiclass": 0.3150663835305085,
+        "ece_10_bins": 0.018345451566564957,
+        "confusion_matrix": [
+          [
+            633,
+            282,
+            20,
+            3,
+            0
+          ],
+          [
+            55,
+            4142,
+            491,
+            20,
+            0
+          ],
+          [
+            1,
+            298,
+            1650,
+            89,
+            2
+          ],
+          [
+            1,
+            38,
+            478,
+            124,
+            1
+          ],
+          [
+            0,
+            8,
+            102,
+            56,
+            1
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.9173913043478261,
+            "recall": 0.6748400852878464,
+            "f1": 0.7776412776412777,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.8687080536912751,
+            "recall": 0.8797790994052677,
+            "f1": 0.8742085268045588,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.6019700839109814,
+            "recall": 0.8088235294117647,
+            "f1": 0.6902321690023008,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.4246575342465753,
+            "recall": 0.19314641744548286,
+            "f1": 0.26552462526766596,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.25,
+            "recall": 0.005988023952095809,
+            "f1": 0.011695906432748537,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 65
+    },
+    {
+      "id": "nn_deep_relu",
+      "spec": {
+        "id": "nn_deep_relu",
+        "family": "neural",
+        "fields": "clinical",
+        "layers": [
+          256,
+          128,
+          64
+        ],
+        "activation": "relu",
+        "solver": "adam",
+        "lr": 0.0007,
+        "alpha": 0.1,
+        "weight_power": 0.0,
+        "epochs": 220,
+        "patience": 25,
+        "batch_size": 256
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6537,
+        "accuracy": 0.7695114773396116,
+        "accuracy_wilson_95": [
+          0.7604351735229701,
+          0.778344143891828
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.5144195905799102,
+        "balanced_accuracy": 0.5095093448175756,
+        "high_acuity_recall": 0.8976266383280198,
+        "high_acuity_missed": 578,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.10594467333725721,
+        "overtriage_rate": 0.12454384932313126,
+        "within_one_level_accuracy": 0.9758681577398469,
+        "log_loss": 0.5741661669266045,
+        "brier_multiclass": 0.31565485685550426,
+        "ece_10_bins": 0.02020750874895317,
+        "confusion_matrix": [
+          [
+            659,
+            255,
+            21,
+            3,
+            0
+          ],
+          [
+            62,
+            4092,
+            537,
+            17,
+            0
+          ],
+          [
+            1,
+            280,
+            1692,
+            67,
+            0
+          ],
+          [
+            1,
+            31,
+            516,
+            94,
+            0
+          ],
+          [
+            0,
+            11,
+            120,
+            36,
+            0
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.9114799446749654,
+            "recall": 0.7025586353944563,
+            "f1": 0.7934978928356412,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.8764189333904476,
+            "recall": 0.8691588785046729,
+            "f1": 0.8727738082542391,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.5862785862785863,
+            "recall": 0.8294117647058824,
+            "f1": 0.6869671132764921,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.43317972350230416,
+            "recall": 0.14641744548286603,
+            "f1": 0.21885913853317812,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 16
+    },
+    {
+      "id": "extra_trees_clinical",
+      "spec": {
+        "id": "extra_trees_clinical",
+        "family": "extra",
+        "fields": "clinical",
+        "trees": 500,
+        "leaf": 2
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6535,
+        "accuracy": 0.7692760447321955,
+        "accuracy_wilson_95": [
+          0.760196647875261,
+          0.7781120171548114
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.5474479649713925,
+        "balanced_accuracy": 0.5355329904570151,
+        "high_acuity_recall": 0.8983351044987602,
+        "high_acuity_missed": 574,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.11677457327839906,
+        "overtriage_rate": 0.11394938198940553,
+        "within_one_level_accuracy": 0.9778693349028841,
+        "log_loss": 0.5918685910280904,
+        "brier_multiclass": 0.309770437499173,
+        "ece_10_bins": 0.017213047850063775,
+        "confusion_matrix": [
+          [
+            687,
+            225,
+            25,
+            1,
+            0
+          ],
+          [
+            88,
+            4072,
+            525,
+            19,
+            4
+          ],
+          [
+            0,
+            242,
+            1621,
+            161,
+            16
+          ],
+          [
+            0,
+            25,
+            456,
+            145,
+            16
+          ],
+          [
+            0,
+            3,
+            95,
+            59,
+            10
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8864516129032258,
+            "recall": 0.732409381663113,
+            "f1": 0.8021015761821366,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.8916137508211079,
+            "recall": 0.864910790144435,
+            "f1": 0.8780592991913747,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.5955180014695077,
+            "recall": 0.7946078431372549,
+            "f1": 0.6808063838723225,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.37662337662337664,
+            "recall": 0.22585669781931464,
+            "f1": 0.28237585199610515,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.21739130434782608,
+            "recall": 0.059880239520958084,
+            "f1": 0.09389671361502347,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": null
+    },
+    {
+      "id": "nn_small_relu",
+      "spec": {
+        "id": "nn_small_relu",
+        "family": "neural",
+        "fields": "clinical",
+        "layers": [
+          64,
+          32
+        ],
+        "activation": "relu",
+        "solver": "adam",
+        "lr": 0.001,
+        "alpha": 0.01,
+        "weight_power": 0.0,
+        "epochs": 220,
+        "patience": 25,
+        "batch_size": 256
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6531,
+        "accuracy": 0.7688051795173632,
+        "accuracy_wilson_95": [
+          0.7597196083865558,
+          0.777647751874065
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.5425996327095254,
+        "balanced_accuracy": 0.5359357407986336,
+        "high_acuity_recall": 0.9040028338646829,
+        "high_acuity_missed": 542,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.10570924072984109,
+        "overtriage_rate": 0.12548557975279576,
+        "within_one_level_accuracy": 0.9772807533843437,
+        "log_loss": 0.566280845509486,
+        "brier_multiclass": 0.31189475500329505,
+        "ece_10_bins": 0.013662446615185349,
+        "confusion_matrix": [
+          [
+            702,
+            211,
+            22,
+            3,
+            0
+          ],
+          [
+            132,
+            4059,
+            483,
+            33,
+            1
+          ],
+          [
+            4,
+            295,
+            1602,
+            136,
+            3
+          ],
+          [
+            2,
+            39,
+            432,
+            163,
+            6
+          ],
+          [
+            0,
+            4,
+            82,
+            76,
+            5
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8357142857142857,
+            "recall": 0.7484008528784648,
+            "f1": 0.7896512935883014,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.880859375,
+            "recall": 0.8621495327102804,
+            "f1": 0.8714040360669816,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.6112170927127051,
+            "recall": 0.7852941176470588,
+            "f1": 0.6874061360223128,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.39659367396593675,
+            "recall": 0.2538940809968847,
+            "f1": 0.30959164292497626,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.3333333333333333,
+            "recall": 0.029940119760479042,
+            "f1": 0.054945054945054944,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 67
+    },
+    {
+      "id": "nn_sigmoid",
+      "spec": {
+        "id": "nn_sigmoid",
+        "family": "neural",
+        "fields": "clinical",
+        "layers": [
+          128,
+          64
+        ],
+        "activation": "logistic",
+        "solver": "adam",
+        "lr": 0.001,
+        "alpha": 0.1,
+        "weight_power": 0.0,
+        "epochs": 220,
+        "patience": 25,
+        "batch_size": 256
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6531,
+        "accuracy": 0.7688051795173632,
+        "accuracy_wilson_95": [
+          0.7597196083865558,
+          0.777647751874065
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.5161067317697741,
+        "balanced_accuracy": 0.5105065737475705,
+        "high_acuity_recall": 0.895855472901169,
+        "high_acuity_missed": 588,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.1088875809299588,
+        "overtriage_rate": 0.12230723955267804,
+        "within_one_level_accuracy": 0.9770453207769276,
+        "log_loss": 0.5911072279111032,
+        "brier_multiclass": 0.32126322082241315,
+        "ece_10_bins": 0.02068882921023377,
+        "confusion_matrix": [
+          [
+            649,
+            258,
+            31,
+            0,
+            0
+          ],
+          [
+            66,
+            4085,
+            545,
+            12,
+            0
+          ],
+          [
+            2,
+            267,
+            1692,
+            79,
+            0
+          ],
+          [
+            1,
+            37,
+            499,
+            105,
+            0
+          ],
+          [
+            0,
+            6,
+            106,
+            55,
+            0
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.903899721448468,
+            "recall": 0.6918976545842217,
+            "f1": 0.783816425120773,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.8779282183537502,
+            "recall": 0.8676720475785896,
+            "f1": 0.8727700032047858,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.5889314305603899,
+            "recall": 0.8294117647058824,
+            "f1": 0.6887848565031549,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.41832669322709165,
+            "recall": 0.16355140186915887,
+            "f1": 0.23516237402015677,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 219
+    },
+    {
+      "id": "lgb_clinical_l15",
+      "spec": {
+        "id": "lgb_clinical_l15",
+        "family": "lgb",
+        "fields": "clinical",
+        "leaves": 15,
+        "trees": 2200,
+        "lr": 0.035,
+        "leaf": 30
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6519,
+        "accuracy": 0.7673925838728664,
+        "accuracy_wilson_95": [
+          0.7582885840724002,
+          0.776254861879866
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.5471078978307753,
+        "balanced_accuracy": 0.5450001699587147,
+        "high_acuity_recall": 0.8930216082182075,
+        "high_acuity_missed": 604,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.11135962330782813,
+        "overtriage_rate": 0.12124779281930548,
+        "within_one_level_accuracy": 0.9750441436138906,
+        "log_loss": 0.5658761687789572,
+        "brier_multiclass": 0.3095686400212559,
+        "ece_10_bins": 0.010590573561491694,
+        "confusion_matrix": [
+          [
+            736,
+            181,
+            19,
+            2,
+            0
+          ],
+          [
+            161,
+            3964,
+            529,
+            47,
+            7
+          ],
+          [
+            1,
+            227,
+            1671,
+            121,
+            20
+          ],
+          [
+            0,
+            24,
+            461,
+            137,
+            20
+          ],
+          [
+            0,
+            4,
+            88,
+            64,
+            11
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8195991091314031,
+            "recall": 0.7846481876332623,
+            "f1": 0.8017429193899782,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.9009090909090909,
+            "recall": 0.8419711129991504,
+            "f1": 0.87044356609574,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.6036849710982659,
+            "recall": 0.8191176470588235,
+            "f1": 0.6950915141430949,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.3692722371967655,
+            "recall": 0.21339563862928349,
+            "f1": 0.2704837117472853,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.1896551724137931,
+            "recall": 0.0658682634730539,
+            "f1": 0.09777777777777778,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 326
+    },
+    {
+      "id": "lgb_clinical_l31",
+      "spec": {
+        "id": "lgb_clinical_l31",
+        "family": "lgb",
+        "fields": "clinical",
+        "leaves": 31,
+        "trees": 2200,
+        "lr": 0.035,
+        "leaf": 30
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6510,
+        "accuracy": 0.7663331371394938,
+        "accuracy_wilson_95": [
+          0.7572154081087493,
+          0.7752101021122512
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.5456171325694497,
+        "balanced_accuracy": 0.5439933178487132,
+        "high_acuity_recall": 0.8940843074743181,
+        "high_acuity_missed": 598,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.1131253678634491,
+        "overtriage_rate": 0.12054149499705709,
+        "within_one_level_accuracy": 0.9733961153619777,
+        "log_loss": 0.5671642465811261,
+        "brier_multiclass": 0.3106321509606737,
+        "ece_10_bins": 0.01237285411103372,
+        "confusion_matrix": [
+          [
+            737,
+            181,
+            18,
+            2,
+            0
+          ],
+          [
+            159,
+            3971,
+            522,
+            46,
+            10
+          ],
+          [
+            1,
+            242,
+            1645,
+            128,
+            24
+          ],
+          [
+            0,
+            28,
+            436,
+            148,
+            30
+          ],
+          [
+            0,
+            5,
+            92,
+            61,
+            9
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8216276477146043,
+            "recall": 0.7857142857142857,
+            "f1": 0.8032697547683924,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.8969957081545065,
+            "recall": 0.8434579439252337,
+            "f1": 0.8694033935413246,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.6063398451898268,
+            "recall": 0.8063725490196079,
+            "f1": 0.6921944035346097,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.38441558441558443,
+            "recall": 0.23052959501557632,
+            "f1": 0.2882181110029211,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.1232876712328767,
+            "recall": 0.05389221556886228,
+            "f1": 0.075,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 252
+    },
+    {
+      "id": "lgb_clinical_l63",
+      "spec": {
+        "id": "lgb_clinical_l63",
+        "family": "lgb",
+        "fields": "clinical",
+        "leaves": 63,
+        "trees": 2200,
+        "lr": 0.035,
+        "leaf": 30
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 6500,
+        "accuracy": 0.7651559741024132,
+        "accuracy_wilson_95": [
+          0.7560230826277119,
+          0.77404916566966
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.5446697341103434,
+        "balanced_accuracy": 0.5428122482284075,
+        "high_acuity_recall": 0.8937300743889479,
+        "high_acuity_missed": 600,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.11253678634490877,
+        "overtriage_rate": 0.12230723955267804,
+        "within_one_level_accuracy": 0.9725721012360212,
+        "log_loss": 0.5723445437898775,
+        "brier_multiclass": 0.3121719215827963,
+        "ece_10_bins": 0.01202347116489783,
+        "confusion_matrix": [
+          [
+            738,
+            179,
+            19,
+            2,
+            0
+          ],
+          [
+            160,
+            3969,
+            524,
+            47,
+            8
+          ],
+          [
+            1,
+            248,
+            1638,
+            129,
+            24
+          ],
+          [
+            1,
+            28,
+            443,
+            146,
+            24
+          ],
+          [
+            0,
+            5,
+            98,
+            55,
+            9
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.82,
+            "recall": 0.7867803837953091,
+            "f1": 0.8030467899891186,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.896139083314518,
+            "recall": 0.8430331350892099,
+            "f1": 0.868775309182445,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.6017634092578986,
+            "recall": 0.8029411764705883,
+            "f1": 0.6879462410751785,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.38522427440633245,
+            "recall": 0.22741433021806853,
+            "f1": 0.2859941234084231,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.13846153846153847,
+            "recall": 0.05389221556886228,
+            "f1": 0.07758620689655173,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 141
+    },
+    {
+      "id": "xgb_core_d4",
+      "spec": {
+        "id": "xgb_core_d4",
+        "family": "xgb",
+        "fields": "core",
+        "depth": 4,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.0
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 5920,
+        "accuracy": 0.6968805179517363,
+        "accuracy_wilson_95": [
+          0.687019778899446,
+          0.7065632778274594
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.47195074848926,
+        "balanced_accuracy": 0.4587834300080244,
+        "high_acuity_recall": 0.8554729011689692,
+        "high_acuity_missed": 816,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.137021777516186,
+        "overtriage_rate": 0.1660977045320777,
+        "within_one_level_accuracy": 0.9644496762801648,
+        "log_loss": 0.6939205723971635,
+        "brier_multiclass": 0.38367815800943245,
+        "ece_10_bins": 0.011770646719297173,
+        "confusion_matrix": [
+          [
+            621,
+            284,
+            33,
+            0,
+            0
+          ],
+          [
+            76,
+            3849,
+            758,
+            25,
+            0
+          ],
+          [
+            1,
+            622,
+            1353,
+            64,
+            0
+          ],
+          [
+            0,
+            101,
+            444,
+            97,
+            0
+          ],
+          [
+            0,
+            27,
+            115,
+            25,
+            0
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8896848137535817,
+            "recall": 0.662046908315565,
+            "f1": 0.7591687041564792,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.7882449313946345,
+            "recall": 0.8175446049277825,
+            "f1": 0.8026274632467939,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.5005549389567148,
+            "recall": 0.663235294117647,
+            "f1": 0.5705249841872233,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.4597156398104265,
+            "recall": 0.15109034267912771,
+            "f1": 0.22743259085580306,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 381
+    },
+    {
+      "id": "xgb_core_d7",
+      "spec": {
+        "id": "xgb_core_d7",
+        "family": "xgb",
+        "fields": "core",
+        "depth": 7,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.0
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 5889,
+        "accuracy": 0.6932313125367864,
+        "accuracy_wilson_95": [
+          0.6833393683512202,
+          0.7029485764124362
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.4688224984260665,
+        "balanced_accuracy": 0.4554732955128208,
+        "high_acuity_recall": 0.8561813673397095,
+        "high_acuity_missed": 812,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.13678634490876987,
+        "overtriage_rate": 0.16998234255444378,
+        "within_one_level_accuracy": 0.9637433784579165,
+        "log_loss": 0.6955431645392739,
+        "brier_multiclass": 0.38447458065841633,
+        "ece_10_bins": 0.012970971096743795,
+        "confusion_matrix": [
+          [
+            622,
+            284,
+            32,
+            0,
+            0
+          ],
+          [
+            83,
+            3845,
+            757,
+            23,
+            0
+          ],
+          [
+            1,
+            642,
+            1332,
+            65,
+            0
+          ],
+          [
+            0,
+            108,
+            444,
+            89,
+            1
+          ],
+          [
+            0,
+            24,
+            120,
+            22,
+            1
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8810198300283286,
+            "recall": 0.6631130063965884,
+            "f1": 0.7566909975669099,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.7842137466857027,
+            "recall": 0.816694987255735,
+            "f1": 0.8001248569347622,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.4960893854748603,
+            "recall": 0.6529411764705882,
+            "f1": 0.5638095238095238,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.4472361809045226,
+            "recall": 0.13862928348909656,
+            "f1": 0.2116527942925089,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.5,
+            "recall": 0.005988023952095809,
+            "f1": 0.011834319526627219,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 209
+    },
+    {
+      "id": "lgb_core_l31",
+      "spec": {
+        "id": "lgb_core_l31",
+        "family": "lgb",
+        "fields": "core",
+        "leaves": 31,
+        "trees": 2200,
+        "lr": 0.035,
+        "leaf": 30
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 5886,
+        "accuracy": 0.6928781636256621,
+        "accuracy_wilson_95": [
+          0.6829832379839187,
+          0.7025987282026489
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.480165551849354,
+        "balanced_accuracy": 0.46499500005181443,
+        "high_acuity_recall": 0.8471484236627701,
+        "high_acuity_missed": 863,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.1450264861683343,
+        "overtriage_rate": 0.16209535020600352,
+        "within_one_level_accuracy": 0.9619776339022955,
+        "log_loss": 0.6991248664552591,
+        "brier_multiclass": 0.3862155840555029,
+        "ece_10_bins": 0.020782091628125925,
+        "confusion_matrix": [
+          [
+            626,
+            269,
+            42,
+            1,
+            0
+          ],
+          [
+            84,
+            3804,
+            781,
+            39,
+            0
+          ],
+          [
+            1,
+            609,
+            1337,
+            89,
+            4
+          ],
+          [
+            1,
+            102,
+            415,
+            117,
+            7
+          ],
+          [
+            0,
+            22,
+            111,
+            32,
+            2
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8792134831460674,
+            "recall": 0.6673773987206824,
+            "f1": 0.7587878787878788,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.7915106117353309,
+            "recall": 0.8079864061172473,
+            "f1": 0.79966365356317,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.4977661950856292,
+            "recall": 0.6553921568627451,
+            "f1": 0.5658061785865426,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.420863309352518,
+            "recall": 0.1822429906542056,
+            "f1": 0.2543478260869565,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.15384615384615385,
+            "recall": 0.011976047904191617,
+            "f1": 0.022222222222222223,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 168
+    },
+    {
+      "id": "linear_clinical",
+      "spec": {
+        "id": "linear_clinical",
+        "family": "linear",
+        "fields": "clinical"
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 5876,
+        "accuracy": 0.6917010005885815,
+        "accuracy_wilson_95": [
+          0.6817961854644501,
+          0.7014325187984889
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.45737278794874714,
+        "balanced_accuracy": 0.4430254193004761,
+        "high_acuity_recall": 0.8832801983705278,
+        "high_acuity_missed": 659,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.12913478516774574,
+        "overtriage_rate": 0.17916421424367274,
+        "within_one_level_accuracy": 0.9636256621542083,
+        "log_loss": 0.7356648406500687,
+        "brier_multiclass": 0.4064218596676481,
+        "ece_10_bins": 0.019894493977680977,
+        "confusion_matrix": [
+          [
+            547,
+            359,
+            28,
+            2,
+            2
+          ],
+          [
+            141,
+            3940,
+            604,
+            22,
+            1
+          ],
+          [
+            0,
+            679,
+            1282,
+            79,
+            0
+          ],
+          [
+            0,
+            144,
+            391,
+            107,
+            0
+          ],
+          [
+            0,
+            30,
+            80,
+            57,
+            0
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.7950581395348837,
+            "recall": 0.5831556503198294,
+            "f1": 0.6728167281672817,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.764751552795031,
+            "recall": 0.836873406966865,
+            "f1": 0.7991886409736308,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.5375262054507337,
+            "recall": 0.6284313725490196,
+            "f1": 0.5794350282485876,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.40074906367041196,
+            "recall": 0.16666666666666666,
+            "f1": 0.23542354235423543,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": null
+    },
+    {
+      "id": "nn_core_relu",
+      "spec": {
+        "id": "nn_core_relu",
+        "family": "neural",
+        "fields": "core",
+        "layers": [
+          128,
+          64
+        ],
+        "activation": "relu",
+        "solver": "adam",
+        "lr": 0.0007,
+        "alpha": 0.1,
+        "weight_power": 0.0,
+        "epochs": 220,
+        "patience": 25,
+        "batch_size": 256
+      },
+      "validation_metrics": {
+        "rows": 8495,
+        "correct": 5806,
+        "accuracy": 0.6834608593290171,
+        "accuracy_wilson_95": [
+          0.6734888977534758,
+          0.6932669730440623
+        ],
+        "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+        "macro_f1": 0.46481214020151473,
+        "balanced_accuracy": 0.4462593476503448,
+        "high_acuity_recall": 0.863266029047113,
+        "high_acuity_missed": 772,
+        "high_acuity_cases": 5646,
+        "undertriage_rate": 0.14208357857563272,
+        "overtriage_rate": 0.1744555620953502,
+        "within_one_level_accuracy": 0.9590347263095939,
+        "log_loss": 0.7229070884591371,
+        "brier_multiclass": 0.3987913167577997,
+        "ece_10_bins": 0.016664099442257472,
+        "confusion_matrix": [
+          [
+            577,
+            320,
+            35,
+            6,
+            0
+          ],
+          [
+            72,
+            3905,
+            688,
+            43,
+            0
+          ],
+          [
+            2,
+            728,
+            1195,
+            115,
+            0
+          ],
+          [
+            1,
+            140,
+            372,
+            129,
+            0
+          ],
+          [
+            0,
+            36,
+            85,
+            46,
+            0
+          ]
+        ],
+        "per_class": {
+          "1": {
+            "precision": 0.8849693251533742,
+            "recall": 0.6151385927505331,
+            "f1": 0.7257861635220125,
+            "support": 938
+          },
+          "2": {
+            "precision": 0.7613569896666017,
+            "recall": 0.8294392523364486,
+            "f1": 0.793941242248653,
+            "support": 4708
+          },
+          "3": {
+            "precision": 0.5031578947368421,
+            "recall": 0.5857843137254902,
+            "f1": 0.5413363533408834,
+            "support": 2040
+          },
+          "4": {
+            "precision": 0.3805309734513274,
+            "recall": 0.20093457943925233,
+            "f1": 0.26299694189602446,
+            "support": 642
+          },
+          "5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 167
+          }
+        }
+      },
+      "selected_iterations": 70
+    }
+  ],
+  "selected_validation_metrics": {
+    "rows": 8495,
+    "correct": 6902,
+    "accuracy": 0.8124779281930548,
+    "accuracy_wilson_95": [
+      0.8040369752901092,
+      0.8206364023371376
+    ],
+    "interval_caution": "Encounter-level descriptive interval; no patient identifiers for cluster adjustment",
+    "macro_f1": 0.6026582593421173,
+    "balanced_accuracy": 0.6112205525307448,
+    "high_acuity_recall": 0.9213602550478215,
+    "high_acuity_missed": 444,
+    "high_acuity_cases": 5646,
+    "undertriage_rate": 0.10559152442613302,
+    "overtriage_rate": 0.08193054738081225,
+    "within_one_level_accuracy": 0.9928193054738081,
+    "log_loss": 0.46696891282640873,
+    "brier_multiclass": 0.2626194416504058,
+    "ece_10_bins": 0.008035089283106726,
+    "confusion_matrix": [
+      [
+        734,
+        194,
+        7,
+        3,
+        0
+      ],
+      [
+        79,
+        4195,
+        404,
+        30,
+        0
+      ],
+      [
+        1,
+        193,
+        1588,
+        258,
+        0
+      ],
+      [
+        0,
+        4,
+        253,
+        384,
+        1
+      ],
+      [
+        0,
+        1,
+        15,
+        150,
+        1
+      ]
+    ],
+    "per_class": {
+      "1": {
+        "precision": 0.9017199017199017,
+        "recall": 0.7825159914712153,
+        "f1": 0.8378995433789954,
+        "support": 938
+      },
+      "2": {
+        "precision": 0.9145410943972095,
+        "recall": 0.8910365335598981,
+        "f1": 0.9026358257127488,
+        "support": 4708
+      },
+      "3": {
+        "precision": 0.7004852227613586,
+        "recall": 0.7784313725490196,
+        "f1": 0.737404225679127,
+        "support": 2040
+      },
+      "4": {
+        "precision": 0.46545454545454545,
+        "recall": 0.5981308411214953,
+        "f1": 0.523517382413088,
+        "support": 642
+      },
+      "5": {
+        "precision": 0.5,
+        "recall": 0.005988023952095809,
+        "f1": 0.011834319526627219,
+        "support": 167
+      }
+    }
+  },
+  "protocol": {
+    "created_utc": "2026-11-11T16:42:25.209514+00:00",
+    "user_facing_date": "2026-11-11",
+    "target": "lampang_esi",
+    "label_scale": "ESI",
+    "data_profile": {
+      "source_rows": 45245,
+      "eligible_rows": 42474,
+      "excluded_under_16_or_invalid_age": 2771,
+      "quality_counts": {
+        "age_invalid_to_missing": 0,
+        "spo2_invalid_to_missing": 0,
+        "respiratory_rate_invalid_to_missing": 0,
+        "temperature_invalid_to_missing": 0,
+        "heart_rate_invalid_to_missing": 0,
+        "systolic_invalid_to_missing": 0,
+        "diastolic_invalid_to_missing": 0,
+        "pain_score_invalid_to_missing": 0,
+        "gcs_invalid_to_missing": 0,
+        "contradictory_bp_pairs_to_missing": 4
+      },
+      "class_counts": {
+        "1": 4688,
+        "2": 23540,
+        "3": 10200,
+        "4": 3213,
+        "5": 833
+      },
+      "input_groups": 42473,
+      "zero_pulse_preserved": 2,
+      "created_utc": "2026-11-11T16:42:12.270736+00:00",
+      "source_url": "https://doi.org/10.6084/m9.figshare.26232080.v1",
+      "source_sha256": "eb5181a745e426cb28019824022565dc259115b691f20d7f82ffb45cfca82f4d",
+      "native_csv_sha256": "8f0a73728983efccdb0e40c786ca5cdd0dbda9ac5957aef6d5e8237dc17e824b",
+      "target": "lampang_esi",
+      "label_scale": "ESI",
+      "label_source": "ROUTINE_NURSE_TRIAGE",
+      "license": "CC BY 4.0",
+      "schema_version": "lampang-native-esi-v1",
+      "feature_sets": {
+        "core": [
+          "age",
+          "spo2",
+          "respiratory_rate",
+          "temperature",
+          "heart_rate",
+          "systolic",
+          "diastolic",
+          "pain_score"
+        ],
+        "clinical": [
+          "age",
+          "spo2",
+          "respiratory_rate",
+          "temperature",
+          "heart_rate",
+          "systolic",
+          "diastolic",
+          "pain_score",
+          "gcs",
+          "sex",
+          "complaint_code"
+        ],
+        "workflow": [
+          "age",
+          "spo2",
+          "respiratory_rate",
+          "temperature",
+          "heart_rate",
+          "systolic",
+          "diastolic",
+          "pain_score",
+          "gcs",
+          "sex",
+          "complaint_code",
+          "carrier",
+          "transport",
+          "shift"
+        ]
+      },
+      "split_seed": 20261111,
+      "partitions": {
+        "train": {
+          "rows": 25484,
+          "sha256": "0a28bb0c21ff8d52d99d7534b0fc41fce521514b4cda19113091e39ba8c3ed1f",
+          "groups": 25484,
+          "class_counts": {
+            "1": 2812,
+            "2": 14124,
+            "3": 6120,
+            "4": 1928,
+            "5": 500
+          }
+        },
+        "validation": {
+          "rows": 8495,
+          "sha256": "9453f0a5464919b599ac3e2b7397b950f488e0565e44349d9e509203ff3f3637",
+          "groups": 8494,
+          "class_counts": {
+            "1": 938,
+            "2": 4708,
+            "3": 2040,
+            "4": 642,
+            "5": 167
+          }
+        },
+        "test": {
+          "rows": 8495,
+          "sha256": "e3cab458a15a9d83b5c50946f5548520074db63e03a2db548e405ba68e1ccffb",
+          "groups": 8495,
+          "class_counts": {
+            "1": 938,
+            "2": 4708,
+            "3": 2040,
+            "4": 643,
+            "5": 166
+          }
+        }
+      },
+      "partition_policy": "Approximately 60/20/20 train/validation/test, stratified by native ESI and grouped by core intake signature",
+      "excluded_source_columns": [
+        "order (metadata only)",
+        "triagelevel (target only)",
+        "map (recompute from cleaned BP)",
+        "ett",
+        "tt"
+      ],
+      "decisions": [
+        "Age 16+ cohort matches existing RAKSHA research boundary; no unique-patient claim.",
+        "All eligible rows retained, including anomalous/missing measurements and duplicate encounters.",
+        "Complete-case source selection precedes this import; zero empty cells does not prove representative missingness.",
+        "GCS and CBD remain native fields; no GCS-to-AVPU or ESI-to-KTAS conversion.",
+        "Temperature interpreted as Celsius from source values and paper; no Fahrenheit conversion.",
+        "No dates or patient identifiers: random grouped internal evaluation is not independent clinical validation.",
+        "Paper methods say 2023-2024, repository says 2026-2027; collection-date discrepancy retained."
+      ]
+    },
+    "specs": [
+      {
+        "id": "linear_clinical",
+        "family": "linear",
+        "fields": "clinical"
+      },
+      {
+        "id": "extra_trees_clinical",
+        "family": "extra",
+        "fields": "clinical",
+        "trees": 500,
+        "leaf": 2
+      },
+      {
+        "id": "random_forest_workflow",
+        "family": "forest",
+        "fields": "workflow",
+        "trees": 500,
+        "leaf": 2
+      },
+      {
+        "id": "xgb_core_d4",
+        "family": "xgb",
+        "fields": "core",
+        "depth": 4,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.0
+      },
+      {
+        "id": "xgb_core_d7",
+        "family": "xgb",
+        "fields": "core",
+        "depth": 7,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.0
+      },
+      {
+        "id": "xgb_clinical_d3",
+        "family": "xgb",
+        "fields": "clinical",
+        "depth": 3,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.0
+      },
+      {
+        "id": "xgb_clinical_d5",
+        "family": "xgb",
+        "fields": "clinical",
+        "depth": 5,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.0
+      },
+      {
+        "id": "xgb_clinical_d7",
+        "family": "xgb",
+        "fields": "clinical",
+        "depth": 7,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.0
+      },
+      {
+        "id": "xgb_clinical_d9",
+        "family": "xgb",
+        "fields": "clinical",
+        "depth": 9,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.0
+      },
+      {
+        "id": "xgb_workflow_d4",
+        "family": "xgb",
+        "fields": "workflow",
+        "depth": 4,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.0
+      },
+      {
+        "id": "xgb_workflow_d6",
+        "family": "xgb",
+        "fields": "workflow",
+        "depth": 6,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.0
+      },
+      {
+        "id": "xgb_workflow_d8",
+        "family": "xgb",
+        "fields": "workflow",
+        "depth": 8,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.0
+      },
+      {
+        "id": "xgb_workflow_weighted",
+        "family": "xgb",
+        "fields": "workflow",
+        "depth": 6,
+        "trees": 1800,
+        "lr": 0.045,
+        "min_child": 5,
+        "weight_power": 0.35
+      },
+      {
+        "id": "lgb_core_l31",
+        "family": "lgb",
+        "fields": "core",
+        "leaves": 31,
+        "trees": 2200,
+        "lr": 0.035,
+        "leaf": 30
+      },
+      {
+        "id": "lgb_clinical_l15",
+        "family": "lgb",
+        "fields": "clinical",
+        "leaves": 15,
+        "trees": 2200,
+        "lr": 0.035,
+        "leaf": 30
+      },
+      {
+        "id": "lgb_clinical_l31",
+        "family": "lgb",
+        "fields": "clinical",
+        "leaves": 31,
+        "trees": 2200,
+        "lr": 0.035,
+        "leaf": 30
+      },
+      {
+        "id": "lgb_clinical_l63",
+        "family": "lgb",
+        "fields": "clinical",
+        "leaves": 63,
+        "trees": 2200,
+        "lr": 0.035,
+        "leaf": 30
+      },
+      {
+        "id": "lgb_workflow_l31",
+        "family": "lgb",
+        "fields": "workflow",
+        "leaves": 31,
+        "trees": 2200,
+        "lr": 0.035,
+        "leaf": 30
+      },
+      {
+        "id": "lgb_workflow_l63",
+        "family": "lgb",
+        "fields": "workflow",
+        "leaves": 63,
+        "trees": 2200,
+        "lr": 0.035,
+        "leaf": 30
+      },
+      {
+        "id": "nn_small_relu",
+        "family": "neural",
+        "fields": "clinical",
+        "layers": [
+          64,
+          32
+        ],
+        "activation": "relu",
+        "solver": "adam",
+        "lr": 0.001,
+        "alpha": 0.01,
+        "weight_power": 0.0,
+        "epochs": 220,
+        "patience": 25,
+        "batch_size": 256
+      },
+      {
+        "id": "nn_deep_relu",
+        "family": "neural",
+        "fields": "clinical",
+        "layers": [
+          256,
+          128,
+          64
+        ],
+        "activation": "relu",
+        "solver": "adam",
+        "lr": 0.0007,
+        "alpha": 0.1,
+        "weight_power": 0.0,
+        "epochs": 220,
+        "patience": 25,
+        "batch_size": 256
+      },
+      {
+        "id": "nn_large_relu",
+        "family": "neural",
+        "fields": "workflow",
+        "layers": [
+          512,
+          256,
+          128
+        ],
+        "activation": "relu",
+        "solver": "adam",
+        "lr": 0.0005,
+        "alpha": 0.3,
+        "weight_power": 0.0,
+        "epochs": 220,
+        "patience": 25,
+        "batch_size": 256
+      },
+      {
+        "id": "nn_tanh",
+        "family": "neural",
+        "fields": "clinical",
+        "layers": [
+          256,
+          128
+        ],
+        "activation": "tanh",
+        "solver": "adam",
+        "lr": 0.0007,
+        "alpha": 0.1,
+        "weight_power": 0.0,
+        "epochs": 220,
+        "patience": 25,
+        "batch_size": 256
+      },
+      {
+        "id": "nn_sigmoid",
+        "family": "neural",
+        "fields": "clinical",
+        "layers": [
+          128,
+          64
+        ],
+        "activation": "logistic",
+        "solver": "adam",
+        "lr": 0.001,
+        "alpha": 0.1,
+        "weight_power": 0.0,
+        "epochs": 220,
+        "patience": 25,
+        "batch_size": 256
+      },
+      {
+        "id": "nn_weighted_relu",
+        "family": "neural",
+        "fields": "workflow",
+        "layers": [
+          256,
+          128,
+          64
+        ],
+        "activation": "relu",
+        "solver": "adam",
+        "lr": 0.0007,
+        "alpha": 0.1,
+        "weight_power": 0.35,
+        "epochs": 220,
+        "patience": 25,
+        "batch_size": 256
+      },
+      {
+        "id": "nn_momentum_relu",
+        "family": "neural",
+        "fields": "clinical",
+        "layers": [
+          128,
+          64
+        ],
+        "activation": "relu",
+        "solver": "sgd",
+        "lr": 0.015,
+        "alpha": 0.1,
+        "weight_power": 0.0,
+        "epochs": 220,
+        "patience": 25,
+        "batch_size": 256
+      },
+      {
+        "id": "nn_core_relu",
+        "family": "neural",
+        "fields": "core",
+        "layers": [
+          128,
+          64
+        ],
+        "activation": "relu",
+        "solver": "adam",
+        "lr": 0.0007,
+        "alpha": 0.1,
+        "weight_power": 0.0,
+        "epochs": 220,
+        "patience": 25,
+        "batch_size": 256
+      }
+    ],
+    "seed": 20261111,
+    "selection_objective": "Validation exact accuracy; ties macro-F1 then high-acuity recall",
+    "ensemble_search": "Top 2/3/5 trees; top pair weights .25/.5/.75; best neural fraction .1/.2/.35/.5; top3 trees+neural .3/.3/.3/.1",
+    "offset_search": "Top three validation policies; two coordinate passes; log-multipliers in [-.4,-.2,0,.2,.4]",
+    "calibration": "One positive temperature minimizing validation log loss, bounded [.5,3]; cannot change argmax",
+    "final_test_comparisons": "Frozen winner, validation-best neural, validation-best core model and majority baseline",
+    "all_eligible_test_rows_scored": true,
+    "confidence_filtering": false,
+    "test_previously_used_for_model_selection": false,
+    "active_artifacts_before": {
+      "triage_model.joblib": "ea4762c8eceba50cb470a78e5d29ef52a87e96ad3f58ef8dadaed127d5db35a8",
+      "ktas_neural_network.joblib": "e814a2d957fa5653ad73b10545b4fb3cb669d3a3febdcdfd5f8487d62f83c4df"
+    },
+    "runtime": {
+      "python": "3.14.0",
+      "sklearn": "1.8.0",
+      "numpy": "2.3.4",
+      "xgboost": "3.4.1",
+      "lightgbm": "4.6.0"
+    }
+  }
+}

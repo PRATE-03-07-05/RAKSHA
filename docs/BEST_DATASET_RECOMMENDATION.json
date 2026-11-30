@@ -1,0 +1,77 @@
+{
+  "reviewed_on": "2026-11-10",
+  "criteria": [
+    "target_and_label_provenance",
+    "population_and_setting",
+    "prediction_time_availability",
+    "eleven_input_coverage",
+    "missingness_and_rare_classes",
+    "patient_site_time_grouping",
+    "access_and_reuse",
+    "real_independent_records",
+    "evaluation_design"
+  ],
+  "current_expert_ktas": "moon_2019_expert_ktas",
+  "large_ktas_access_lead": "nedis_chang_2023_cohort",
+  "adult_native_esi_training": "mimic_iv_ed_2_2",
+  "adult_external_esi_evaluation": "mc_med_1_0_1",
+  "large_pediatric_access_lead": "pecarn_registry_2012_2021",
+  "public_indian_trauma_auxiliary": "titco_i_v1",
+  "indian_community_collaboration": [
+    "rajasthan_assisted_telemedicine_2026",
+    "tnhsp_taei_research"
+  ],
+  "new_patient_records_acquired": false,
+  "training_performed": false,
+  "accuracy_improvement_established": false,
+  "catalogue_datasets": 30,
+  "report": "docs/BEST_DATASET_RECOMMENDATION.md",
+  "public_metadata_profiles": [
+    "docs/PECARN_REGISTRY_METADATA_REVIEW.json",
+    "docs/TITCO_I_METADATA_REVIEW.json"
+  ],
+  "research_protocol": {
+    "native_target": "ESI, separate from expert KTAS",
+    "shared_features": [
+      "age",
+      "spo2",
+      "respiratory_rate",
+      "temperature",
+      "heart_rate",
+      "systolic",
+      "diastolic",
+      "chief_complaint"
+    ],
+    "development": "Patient-grouped MIMIC training/model selection and internal test",
+    "external_evaluation": "Uninspected MC-MED patient-disjoint split; no tuning on evaluation labels",
+    "excluded_inputs": [
+      "future measurements",
+      "discharge diagnoses",
+      "outcomes",
+      "initial/final target leakage",
+      "future utilization counts"
+    ],
+    "clinical_setting_validation": "Separate Indian community clinician-labelled cohort required"
+  },
+  "access_actions_performed": {
+    "credentials_used": false,
+    "agreement_executed": false,
+    "account_created": false,
+    "form_submitted": false,
+    "external_contact": false
+  },
+  "followup_free_dataset_review": {
+    "report": "docs/FREE_DATASET_SEARCH_2026_11_10.md",
+    "best_new_immediate_free_experiment": "seesuwan_2024_lampang_esi",
+    "new_records_acquired_in_followup": 45245,
+    "original_review_fields_above_are_historical": true
+  },
+  "latest_training_followup": {
+    "completed_on": "2026-11-11",
+    "report": "docs/LAMPANG_BENCHMARK_REPORT.md",
+    "selected_native_esi_test_accuracy": 0.8050618010594467,
+    "best_neural_test_accuracy": 0.7899941141848146,
+    "target_95_met": false,
+    "original_search_fields_above_are_historical": true
+  }
+}

@@ -1,0 +1,10 @@
+# Optional research environment; install in an isolated Python >=3.11 venv.
+# These are the versions measured in the neural optimization experiment.
+# Serving dependencies in backend/requirements.txt are intentionally separate.
+scikit-learn==1.8.0
+numpy==2.3.4
+scipy==1.16.3
+pandas==2.3.3
+joblib==1.5.3
+threadpoolctl==3.6.0
+matplotlib==3.10.7

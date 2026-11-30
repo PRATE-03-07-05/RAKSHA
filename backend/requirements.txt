@@ -9,12 +9,13 @@ pydantic-settings==2.6.1
 PyJWT==2.10.1
 bcrypt==4.2.1
 email-validator==2.3.0
+tzdata==2025.2
 
 # ML triage decision-support pipeline
-scikit-learn==1.6.1
+scikit-learn==1.8.0
 pandas==2.2.3
 numpy==2.2.2
-joblib==1.4.2
+joblib==1.5.3
 
 # Testing
 pytest==8.3.4

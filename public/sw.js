@@ -13,7 +13,7 @@
  *    no JWTs, no medical data, no API responses enter this cache.
  *  - Opaque/failed responses are never stored.
  */
-const CACHE = "raksha-shell-v2";
+const CACHE = "raksha-shell-v3";
 
 self.addEventListener("install", (event) => {
   // Seed the shell cache; "/" pulls in index.html. Hashed JS/CSS are cached
@@ -39,6 +39,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // never touch the API origin
+  if (req.headers.has("Authorization")) return;
 
   // Navigations: network-first so refreshes pick up new builds; the cached
   // shell answers when the device is offline. Cache per-URL (not always "/")
@@ -69,7 +70,8 @@ self.addEventListener("fetch", (event) => {
       (cached) =>
         cached ||
         fetch(req).then((res) => {
-          if (res.ok && (res.type === "basic" || res.type === "default")) {
+          if (res.ok && (res.type === "basic" || res.type === "default") &&
+              !res.headers.get("Cache-Control")?.includes("no-store")) {
             const copy = res.clone();
             caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => undefined);
           }

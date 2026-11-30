@@ -11,14 +11,15 @@ from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from ..audit import AuditAction, log_action
-from ..database import get_db
+from ..database import get_db, transaction_lock
 from ..models import (EmergencyEvent, EmergencyStatus, Patient, Role, User)
 from ..schemas import EmergencyCreate, EmergencyOut, EmergencyUpdate, SmsRedeem
 from ..security import CLINICAL, FIELD_WORKERS, CurrentUser, require_roles
+from .patients import assert_can_view
 from ..services.notifications import notify
 
 router = APIRouter(prefix="/emergency-events", tags=["emergency"])
@@ -44,8 +45,10 @@ def _out(db: Session, e: EmergencyEvent, include_token: bool = False) -> Emergen
 
 
 def _visible(db: Session, user: User, e: EmergencyEvent) -> bool:
-    if user.role in (*CLINICAL, Role.DISTRICT_ADMIN):
+    if user.role == Role.DISTRICT_ADMIN:
         return True
+    if user.role in CLINICAL:
+        return e.doctor_id == user.id or bool(user.facility_id and e.facility_id == user.facility_id)
     if user.role == Role.PATIENT:
         p = db.get(Patient, e.patient_id)
         return bool(p and p.user_id == user.id)
@@ -66,6 +69,8 @@ def create_emergency(body: EmergencyCreate, user: CurrentUser, db: DB):
     patient = db.get(Patient, body.patient_id)
     if patient is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Patient not found")
+    assert_can_view(user, patient)
+    transaction_lock(db, 52004)
     for _attempt in range(1, 50):
         n = db.execute(select(EmergencyEvent)).scalars().all()
         # Use count-based candidate but verify uniqueness to avoid race duplicates.
@@ -88,9 +93,10 @@ def create_emergency(body: EmergencyCreate, user: CurrentUser, db: DB):
     db.flush()
     log_action(db, user, AuditAction.EMERGENCY_CREATE, "emergency", e.id,
                patient_id=patient.id, detail={"code": code})
-    admins = db.execute(select(User).where(User.role == Role.DISTRICT_ADMIN,
-                                           User.is_active.is_(True))).scalars().all()
-    for a in admins[:5]:
+    local_team = (User.facility_id == user.facility_id) & User.role.in_(CLINICAL) if user.facility_id else User.id == user.id
+    recipients = db.execute(select(User).where(or_(User.role == Role.DISTRICT_ADMIN, local_team),
+                                               User.is_active.is_(True), User.id != user.id)).scalars().all()
+    for a in recipients:
         notify(db, a.id, "critical", f"CRITICAL case flagged — {code}",
                f"{patient.name} at {user.facility_id or 'facility'}: {body.clinical_note[:120]}",
                patient_id=patient.id, ref_kind="emergency", ref_id=e.id,
@@ -115,9 +121,11 @@ def list_emergencies(user: CurrentUser, db: DB):
               summary="Acknowledge or resolve an emergency event",
               dependencies=[Depends(require_roles(*CLINICAL, Role.DISTRICT_ADMIN))])
 def update_status(event_id: str, body: EmergencyUpdate, user: CurrentUser, db: DB):
-    e = db.get(EmergencyEvent, event_id)
+    e = db.get(EmergencyEvent, event_id, with_for_update=True)
     if e is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Emergency event not found")
+    if not _visible(db, user, e):
+        raise HTTPException(403, "Emergency is outside your facility")
     try:
         target = EmergencyStatus(body.status)
     except ValueError:
@@ -128,7 +136,7 @@ def update_status(event_id: str, body: EmergencyUpdate, user: CurrentUser, db: D
                             f"Invalid transition {e.status.value} → {target.value}")
     e.status = target
     if e.status == EmergencyStatus.ACKNOWLEDGED:
-        e.ack_by = body.ack_by or user.name
+        e.ack_by = user.name
         e.ack_at = datetime.now(timezone.utc)
     if e.status == EmergencyStatus.RESOLVED:
         e.resolved_at = datetime.now(timezone.utc)
@@ -143,9 +151,13 @@ def update_status(event_id: str, body: EmergencyUpdate, user: CurrentUser, db: D
              summary="Verify a one-time SMS command token (replay-safe)",
              dependencies=[Depends(require_roles(*CLINICAL, Role.DISTRICT_ADMIN))])
 def redeem(event_id: str, body: SmsRedeem, user: CurrentUser, db: DB):
-    e = db.get(EmergencyEvent, event_id)
+    e = db.get(EmergencyEvent, event_id, with_for_update=True)
     if e is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Emergency event not found")
+    if not _visible(db, user, e):
+        raise HTTPException(403, "Emergency is outside your facility")
+    if e.status != EmergencyStatus.ACTIVE:
+        raise HTTPException(409, "Only an active, unacknowledged emergency can redeem this token")
     if e.sms_redeemed:
         raise HTTPException(status.HTTP_409_CONFLICT, "Token already redeemed — replay blocked")
     expires = e.sms_expires_at
@@ -163,4 +175,4 @@ def redeem(event_id: str, body: SmsRedeem, user: CurrentUser, db: DB):
                patient_id=e.patient_id, detail={"code": e.code, "sms": "token redeemed — alarm triggered"})
     db.commit()
     db.refresh(e)
-    return _out(db, e, include_token=True)
+    return _out(db, e)

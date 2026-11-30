@@ -18,7 +18,7 @@ from ..models import (Assessment, Consultation, DiagnosticRecord,
 from ..schemas import (Page, PatientCreate, PatientOut, PatientUpdate,
                        TimelineEvent)
 from ..security import FIELD_WORKERS, CurrentUser, require_roles
-from ..services.patients import generate_rak_id, search as patient_search
+from ..services.patients import can_view, register, search as patient_search, update_record
 
 router = APIRouter(prefix="/patients", tags=["patients"])
 
@@ -33,15 +33,8 @@ def get_patient_or_404(db: Session, patient_id: str) -> Patient:
 
 
 def assert_can_view(user: User, patient: Patient) -> None:
-    if user.role == Role.PATIENT:
-        if patient.user_id != user.id:
-            raise HTTPException(status.HTTP_403_FORBIDDEN, "Patients can only access their own record")
-        return
-    if user.role == Role.DISTRICT_ADMIN:
-        return
-    if not patient.consent_granted:
-        raise HTTPException(status.HTTP_403_FORBIDDEN,
-                            "Patient consent is not active — access denied and logged")
+    if not can_view(user, patient):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Patient record access denied")
 
 
 def _pout(db: Session, p: Patient) -> PatientOut:
@@ -71,21 +64,7 @@ def list_patients(
              summary="Register a patient — issues a RAKSHA Patient ID",
              dependencies=[Depends(require_roles(*FIELD_WORKERS, Role.DISTRICT_ADMIN))])
 def create_patient(body: PatientCreate, user: CurrentUser, db: DB):
-    p = Patient(
-        rak_id=generate_rak_id(db),
-        name=body.name, date_of_birth=body.date_of_birth, age=body.age,
-        gender=body.gender, phone=body.phone, village=body.village,
-        address=body.address, district=body.district or user.district,
-        emergency_contact=body.emergency_contact, emergency_phone=body.emergency_phone,
-        blood_group=body.blood_group, conditions=body.conditions, allergies=body.allergies,
-        pregnant=body.pregnant,
-        asha_id=body.asha_id or (user.id if user.role in (Role.ASHA, Role.ANM) else None),
-        phc_id=body.phc_id or user.facility_id,
-        consent_granted=body.consent_granted,
-        consent_at=datetime.now(timezone.utc) if body.consent_granted else None,
-    )
-    db.add(p)
-    db.flush()
+    p = register(db, user, body)
     log_action(db, user, AuditAction.PATIENT_CREATE, "patient", p.id, patient_id=p.id,
                detail={"rak_id": p.rak_id, "village": p.village})
     db.commit()
@@ -110,27 +89,17 @@ def update_patient(patient_id: str, body: PatientUpdate, user: CurrentUser, db: 
                    _: User = Depends(require_roles(*FIELD_WORKERS, *
                                                    [Role.PHC_DOCTOR, Role.CHC_DOCTOR, Role.SPECIALIST,
                                                     Role.DISTRICT_ADMIN]))):
-    p = get_patient_or_404(db, patient_id)
-    if user.role == Role.PATIENT or (user.role not in (Role.DISTRICT_ADMIN,) and not p.consent_granted):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Not permitted")
+    p = db.get(Patient, patient_id, with_for_update=True)
+    if p is None:
+        raise HTTPException(404, "Patient not found")
+    assert_can_view(user, p)
     if body.version is not None and body.version != p.version:
         raise HTTPException(status.HTTP_409_CONFLICT,
                             {"error": "Version conflict", "server_version": p.version})
 
-    changes = {}
-    for field in ("name", "phone", "village", "address", "emergency_contact",
-                  "emergency_phone", "conditions", "allergies", "pregnant"):
-        value = getattr(body, field)
-        if value is not None:
-            changes[field] = value
-            setattr(p, field, value)
-    if body.consent_granted is not None:
-        p.consent_granted = body.consent_granted
-        p.consent_at = datetime.now(timezone.utc) if body.consent_granted else None
-        changes["consent_granted"] = body.consent_granted
+    changes = update_record(p, body)
     if not changes:
         return _pout(db, p)  # no-op: do not bump version on empty update
-    p.version += 1  # exactly one increment per accepted update
     log_action(db, user, AuditAction.PATIENT_UPDATE, "patient", p.id, patient_id=p.id,
                detail={"fields": sorted(changes.keys()), "version": p.version})
     db.commit()

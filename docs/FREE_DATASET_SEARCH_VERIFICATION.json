@@ -1,0 +1,43 @@
+{
+  "verified_at_utc": "2026-11-10T17:41:01.069090+00:00",
+  "workbook_integrity": "passed ZIP CRC check",
+  "repository_md5_matches": true,
+  "bytes": 4050395,
+  "sha256": "eb5181a745e426cb28019824022565dc259115b691f20d7f82ffb45cfca82f4d",
+  "rows_verified_independently": 45245,
+  "columns": 19,
+  "class_counts": {
+    "1": 4784,
+    "2": 25200,
+    "3": 10739,
+    "5": 929,
+    "4": 3593
+  },
+  "age_16_plus_records": 42474,
+  "age_18_plus_records": 41638,
+  "quality_counts_reproduced": {
+    "zero_pulse": 2,
+    "systolic_below_diastolic": 6
+  },
+  "catalogue_unique_entries": 36,
+  "json_validation": "passed",
+  "unchanged_artifacts": [
+    {
+      "path": "backend/ml/models/triage_model.joblib",
+      "sha256": "ea4762c8eceba50cb470a78e5d29ef52a87e96ad3f58ef8dadaed127d5db35a8",
+      "unchanged": true
+    },
+    {
+      "path": "backend/ml/models/ktas_neural_network.joblib",
+      "sha256": "e814a2d957fa5653ad73b10545b4fb3cb669d3a3febdcdfd5f8487d62f83c4df",
+      "unchanged": true
+    },
+    {
+      "path": "backend/ml/data/ktas_triage.csv",
+      "sha256": "0d06341273a5906e22eabaeefdf3444ce3974e38b6dc51388a903a8f62ad2c23",
+      "unchanged": true
+    }
+  ],
+  "training_performed": false,
+  "new_accuracy_measured": false
+}

@@ -35,6 +35,16 @@ TestingSession = sessionmaker(bind=engine, autoflush=False, autocommit=False,
 
 
 @pytest.fixture(autouse=True)
+def deterministic_triage_engine(monkeypatch):
+    """Tests opt into their own temporary model; never depend on a local artifact."""
+    from ml.inference import loader
+    monkeypatch.setenv("RAKSHA_ML_DISABLED", "1")
+    loader._reset_cache()
+    yield
+    loader._reset_cache()
+
+
+@pytest.fixture(autouse=True)
 def db():
     Base.metadata.create_all(engine)
     session = TestingSession()  # long-lived session for test-side helpers

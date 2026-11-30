@@ -1,0 +1,76 @@
+{
+  "reviewed_on": "2026-11-04",
+  "source_url": "https://github.com/yaleemmlc/admissionprediction",
+  "paper_url": "https://doi.org/10.1371/journal.pone.0201016",
+  "archive_url": "https://zenodo.org/records/1308993",
+  "authors": [
+    "Woo Suk Hong",
+    "Adrian Haimovich",
+    "R. Andrew Taylor"
+  ],
+  "access": "Author's public processed research release; cite original paper; separate dataset licence not explicitly stated",
+  "source_sha256": "02f69ee4fa21d18c738de0ac10502cd8b7c716fe740fe1c00a77ad90f1b493b2",
+  "input_rows": 560486,
+  "output_rows": 558018,
+  "excluded_missing_esi": 2457,
+  "excluded_unsupported_age_with_label": 11,
+  "schema_version": "yale-esi-intake-v1",
+  "target": "esi_acuity",
+  "label_scale": "ESI",
+  "class_counts": {
+    "1": 5270,
+    "2": 163525,
+    "3": 236229,
+    "4": 125003,
+    "5": 27991
+  },
+  "site_counts": {
+    "A": 320024,
+    "B": 166333,
+    "C": 71661
+  },
+  "encoder_features": [
+    "age",
+    "spo2",
+    "respiratory_rate",
+    "temperature",
+    "heart_rate",
+    "systolic",
+    "diastolic"
+  ],
+  "unsupported_measurement_counts": {
+    "age": 0,
+    "spo2": 0,
+    "respiratory_rate": 0,
+    "temperature": 0,
+    "heart_rate": 1,
+    "systolic": 1,
+    "diastolic": 1
+  },
+  "missing_fraction": {
+    "age": 0.0,
+    "spo2": 0.4827138192674788,
+    "respiratory_rate": 0.302257274854933,
+    "temperature": 0.3246275209760259,
+    "heart_rate": 0.294366848381235,
+    "systolic": 0.29767498539473636,
+    "diastolic": 0.2979599224397779
+  },
+  "limitations": [
+    "Source triage vitals average measurements up to rooming, not a single initial-triage timestamp.",
+    "Original preprocessing discards some outliers, including SpO2 >=100; unreleased readings cannot be restored.",
+    "No stable patient IDs in released dataframe; signature grouping cannot prove patient independence.",
+    "No pain rating or English complaint text imported; no historical diagnoses, labs, treatment, disposition or admission target.",
+    "Native ESI labels are not expert KTAS labels; no pooling or crosswalk.",
+    "Local research only; original public files and derived row-level data are not committed or redistributed."
+  ],
+  "sha256": "54c1ee1a13f88240be41b102452cfd4d283b7b4ed3bcab71b92724b06167e380",
+  "download_manifest": {
+    "commit": "80185fe29b454d8636c568a0309111e20634a380",
+    "url": "https://raw.githubusercontent.com/yaleemmlc/admissionprediction/80185fe29b454d8636c568a0309111e20634a380/Results/5v_cleandf.RData",
+    "bytes": 103446677,
+    "sha256": "02f69ee4fa21d18c738de0ac10502cd8b7c716fe740fe1c00a77ad90f1b493b2",
+    "retrieved_on": "2026-11-04",
+    "git_blob_sha1": "ab322c52da27470211d7b22df06cf659e1435fdc"
+  }
+}

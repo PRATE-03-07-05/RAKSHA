@@ -71,6 +71,7 @@ const NAV: Record<Role, NavItem[]> = {
     { to: "/app/dashboard", key: "dashboard", icon: <LayoutDashboard className="h-[18px] w-[18px]" /> },
     { to: "/app/patients", key: "patients", icon: <Users className="h-[18px] w-[18px]" /> },
     { to: "/app/register", key: "registerPatient", icon: <UserPlus className="h-[18px] w-[18px]" /> },
+    { to: "/app/assess", key: "riskAssessment", icon: <HeartPulse className="h-[18px] w-[18px]" /> },
     { to: "/app/referrals", key: "referrals", icon: <Signpost className="h-[18px] w-[18px]" /> },
     { to: "/app/sync", key: "syncCenter", icon: <RefreshCw className="h-[18px] w-[18px]" /> },
     { to: "/app/notifications", key: "notifications", icon: <Bell className="h-[18px] w-[18px]" /> },
@@ -97,41 +98,38 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const nav = NAV[user!.role] ?? [];
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 px-5 pb-6 pt-6">
+      <div className="flex min-h-[69px] items-center gap-2.5 border-b border-brand-900/10 px-5">
         <LogoMark />
-        <div>
-          <p className="font-display text-lg font-extrabold leading-none tracking-tight text-white">RAKSHA</p>
-          <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.16em] text-brand-300">Rural Health Net</p>
-        </div>
+        <p className="font-display text-[22px] font-bold leading-none tracking-tight text-brand-950">Raksha</p>
       </div>
-      <nav className="flex-1 space-y-0.5 overflow-y-auto px-3" aria-label="Main navigation">
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5" aria-label="Main navigation">
         {nav.map(item => (
           <NavLink
             key={item.to + item.key}
             to={item.to}
+            end={item.end}
             onClick={onNavigate}
             className={({ isActive }) => cx(
-              "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition-all",
-              isActive ? "bg-white/12 text-white shadow-inner" : "text-brand-200 hover:bg-white/6 hover:text-white")
+              "group flex min-h-11 items-center gap-3 rounded-lg border-l-2 px-3 py-2 text-sm transition-colors",
+              isActive ? "border-brand-600 bg-brand-100 font-semibold text-brand-950" : "border-transparent font-medium text-slate-700 hover:bg-linen hover:text-brand-950")
             }
           >
-            <span className="text-brand-300 group-[.active]:text-emerald-300">{item.icon}</span>
+            <span className="shrink-0 text-brand-600 group-[.active]:text-brand-800" aria-hidden="true">{item.icon}</span>
             {t(item.key)}
           </NavLink>
         ))}
       </nav>
-      <div className="border-t border-white/10 p-4">
+      <div className="border-t border-brand-900/10 p-4">
         <div className="flex items-center gap-3">
-          <Avatar name={user!.name} className="bg-emerald-600" />
+          <Avatar name={user!.name} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-white">{user!.name}</p>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-brand-300">{ROLE_LABEL[user!.role]}</p>
+            <p className="truncate text-sm font-semibold text-brand-950">{user!.name}</p>
+            <p className="text-xs text-slate-600">{ROLE_LABEL[user!.role]}</p>
           </div>
-          <button onClick={() => { logout(); }} aria-label={t("logout")} title={t("logout")} className="rounded-lg p-2 text-brand-300 transition hover:bg-white/10 hover:text-white">
+          <button onClick={() => { logout(); }} aria-label={t("logout")} title={t("logout")} className="rounded-lg p-2 text-brand-700 transition hover:bg-linen hover:text-brand-950">
             <LogOut className="h-4.5 w-4.5" />
           </button>
         </div>
-        <p className="mt-3 text-center text-[10px] text-brand-400">RAKSHA · Prototype build</p>
       </div>
     </div>
   );
@@ -199,6 +197,7 @@ export function AppShell() {
 
   useEffect(() => { setDrawer(false); }, [loc.pathname]);
   if (!user) return null;
+  const currentPage = NAV[user.role].find(item => loc.pathname === item.to || loc.pathname.startsWith(`${item.to}/`));
 
   // Status priority: offline > syncing > sync error > server unreachable > online
   const syncError = counts.failed > 0;
@@ -217,54 +216,49 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-screen">
-      <aside className="no-print fixed inset-y-0 left-0 z-40 hidden w-[248px] bg-brand-950 lg:block">
+      <aside className="no-print fixed inset-y-0 left-0 z-40 hidden w-[248px] border-r border-brand-900/10 bg-brand-50 lg:block">
         <SidebarContent />
       </aside>
       {drawer && (
         <div className="no-print fixed inset-0 z-[60] lg:hidden">
           <div className="absolute inset-0 bg-brand-950/50" onClick={() => setDrawer(false)} />
-          <aside className="anim-fade-in absolute inset-y-0 left-0 w-[262px] bg-brand-950 shadow-pop">
-            <button onClick={() => setDrawer(false)} aria-label={t("close")} className="absolute right-3 top-4 rounded-lg p-2 text-brand-300 hover:bg-white/10"><X className="h-5 w-5" /></button>
+          <aside className="anim-fade-in absolute inset-y-0 left-0 w-[262px] bg-brand-50 shadow-pop">
+            <button onClick={() => setDrawer(false)} aria-label={t("close")} className="absolute right-3 top-4 rounded-lg p-2 text-brand-700 hover:bg-linen"><X className="h-5 w-5" /></button>
             <SidebarContent onNavigate={() => setDrawer(false)} />
           </aside>
         </div>
       )}
 
-      <div className="flex min-h-screen flex-1 flex-col lg:pl-[248px]">
-        <header className="no-print sticky top-0 z-50 border-b border-brand-900/10 bg-paper/85 backdrop-blur">
-          <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            <div className="flex items-center gap-3">
-              <button onClick={() => setDrawer(true)} aria-label="Open menu" className="rounded-lg border border-brand-900/10 bg-white p-2 text-brand-800 shadow-sm lg:hidden"><Menu className="h-5 w-5" /></button>
-              <div className="hidden sm:block">
-                <p className="font-display text-[15px] font-bold tracking-tight text-brand-950">
-                  {user.role === "DISTRICT_ADMIN" ? "District Command Center" : ROLE_LABEL[user.role].toUpperCase()}
-                </p>
-                <p className="text-[11px] text-slate-500">{new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}</p>
-              </div>
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:pl-[248px]">
+        <header className="no-print sticky top-0 z-50 border-b border-brand-900/10 bg-paper/95 backdrop-blur">
+          <div className="flex min-h-[68px] items-center justify-between gap-2 px-3 sm:px-6">
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+              <button onClick={() => setDrawer(true)} aria-label="Open menu" aria-expanded={drawer} className="shrink-0 rounded-lg border border-brand-900/15 bg-white p-2.5 text-brand-800 hover:bg-brand-50 lg:hidden"><Menu className="h-5 w-5" /></button>
+              <p className="truncate text-sm font-semibold text-brand-950">
+                <span className="hidden font-medium text-slate-600 sm:inline">{ROLE_LABEL[user.role]}{currentPage && <span className="mx-2 text-brand-400">/</span>}</span>
+                <span className="sm:hidden">{!currentPage && ROLE_LABEL[user.role]}</span>
+                {currentPage && t(currentPage.key)}
+              </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <span
-                title={simOffline ? "Offline simulation ON (demo control — toggle in Sync Center)" : "Online"}
+                title={simOffline ? "Offline simulation is on" : connLabel}
                 aria-live="polite"
-                className={cx("flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold", connTone)}
+                className={cx("flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold", connTone)}
               >
                 {offline ? <CloudOff className="h-3.5 w-3.5" />
                   : syncing ? <RefreshCw className="h-3.5 w-3.5 animate-spin" />
                   : syncError || unreachable ? <AlertTriangle className="h-3.5 w-3.5" />
                   : <Wifi className="h-3.5 w-3.5" />}
-                <span className="hidden sm:inline">{connLabel}</span>
-                {counts.pending > 0 && <span className="rounded-full bg-clay-500 px-1.5 py-0.5 text-[10px] font-bold text-white">{counts.pending}</span>}
+                <span className="sr-only sm:not-sr-only">{connLabel}</span>
+                {counts.pending > 0 && <span aria-hidden="true" className="rounded-full bg-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-950 sm:hidden">{counts.pending}</span>}
               </span>
-              <div className="hidden items-center overflow-hidden rounded-full border border-brand-900/10 bg-white md:flex" role="group" aria-label={t("language")}>
-                {langs.map(l => (
-                  <button key={l.code} onClick={() => setLang(l.code)} className={cx("px-2.5 py-1.5 text-[11px] font-bold transition", lang === l.code ? "bg-brand-800 text-white" : "text-slate-500 hover:text-brand-800")}>
-                    {l.code.toUpperCase()}
-                  </button>
-                ))}
-              </div>
-              <button onClick={() => setNotif(true)} aria-label={t("notifications")} className="relative rounded-lg border border-brand-900/10 bg-white p-2 text-brand-800 shadow-sm transition hover:border-brand-300">
+              <select aria-label={t("language")} value={lang} onChange={e => setLang(e.target.value as typeof lang)} className="min-h-10 rounded-lg border border-brand-900/15 bg-white px-1.5 text-xs font-semibold text-brand-800 hover:bg-brand-50 sm:px-2.5">
+                {langs.map(l => <option key={l.code} value={l.code}>{l.label}</option>)}
+              </select>
+              <button onClick={() => setNotif(true)} aria-label={t("notifications")} className="relative rounded-lg border border-brand-900/15 bg-white p-2.5 text-brand-800 transition hover:bg-brand-50">
                 <Bell className="h-[18px] w-[18px]" />
-                {unread > 0 && <span className="absolute -right-1 -top-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-clay-500 px-1 text-[10px] font-bold text-white">{unread}</span>}
+                {unread > 0 && <span className="absolute -right-1 -top-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-brand-400 px-1 text-[10px] font-bold text-brand-950">{unread}</span>}
               </button>
             </div>
           </div>
@@ -277,13 +271,10 @@ export function AppShell() {
           )}
         </header>
 
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-9">
           <Outlet />
         </main>
 
-        <footer className="no-print border-t border-brand-900/10 px-6 py-4 text-center text-[11px] text-slate-400">
-          RAKSHA · Responsive AI-enabled Knowledge & Smart Healthcare Assistance · {t("tagline")}
-        </footer>
       </div>
 
       <NotificationsDrawer open={notif} onClose={() => setNotif(false)} />

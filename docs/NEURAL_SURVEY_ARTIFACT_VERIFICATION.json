@@ -1,0 +1,70 @@
+{
+  "checked_on": "2026-11-04",
+  "artifacts": [
+    {
+      "artifact": "triage_model.joblib",
+      "unchanged": true,
+      "prediction_ok": true,
+      "clone_ok": true,
+      "sha256": "ea4762c8eceba50cb470a78e5d29ef52a87e96ad3f58ef8dadaed127d5db35a8"
+    },
+    {
+      "artifact": "ktas_neural_network.joblib",
+      "unchanged": true,
+      "prediction_ok": true,
+      "clone_ok": true,
+      "sha256": "e814a2d957fa5653ad73b10545b4fb3cb669d3a3febdcdfd5f8487d62f83c4df"
+    },
+    {
+      "artifact": "ktas_neural_no_transfer.joblib",
+      "prediction_ok": true,
+      "hidden_activation": "logistic",
+      "optimizer": "adam",
+      "sha256": "eb233953b3f83577b2095d7352a3cc08a7697344f89282395dd35bb18b894493"
+    },
+    {
+      "artifact": "ktas_neural_yale_random_features.joblib",
+      "prediction_ok": true,
+      "hidden_activation": "tanh",
+      "optimizer": "adam",
+      "sha256": "6888e88f4b37dba42a77b10dad4f35839ecf355ba843e354ddcbec0d23767273"
+    },
+    {
+      "artifact": "ktas_neural_yale_trained_features.joblib",
+      "prediction_ok": true,
+      "hidden_activation": "tanh",
+      "optimizer": "adam",
+      "sha256": "389c559d1b94e8b9c52458d82e0672a6f669ed86e7cf7540da6c9f6c60dd5635"
+    },
+    {
+      "previous_research_artifact": "ktas_baseline.joblib",
+      "prediction_ok": true,
+      "clone_ok": true
+    },
+    {
+      "previous_research_artifact": "ktas_neural_baseline.joblib",
+      "prediction_ok": true,
+      "clone_ok": true
+    },
+    {
+      "previous_research_artifact": "ktas_neural_pretrained_hidden_features.joblib",
+      "prediction_ok": true,
+      "clone_ok": true
+    },
+    {
+      "previous_research_artifact": "ktas_neural_random_hidden_features.joblib",
+      "prediction_ok": true,
+      "clone_ok": true
+    },
+    {
+      "previous_research_artifact": "ktas_pretrained_hidden_features.joblib",
+      "prediction_ok": true,
+      "clone_ok": true
+    },
+    {
+      "previous_research_artifact": "ktas_random_hidden_features.joblib",
+      "prediction_ok": true,
+      "clone_ok": true
+    }
+  ]
+}

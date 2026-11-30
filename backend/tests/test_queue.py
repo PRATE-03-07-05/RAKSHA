@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta, timezone
 from app.models import (Appointment, AppointmentStatus, AppointmentType,
                         Assessment, Facility, Patient, Priority, Referral,
                         ReferralStatus, RiskLevel, Role)
+from app.services.queue import LOCAL_TIME
 
 from .conftest import auth_headers, make_patient, make_user, seed_facilities
 
@@ -18,9 +19,9 @@ def _assess(db, pid, level, hours_ago=1):
     return a
 
 
-def _appt(db, pid, fid, did, status=AppointmentStatus.SCHEDULED, days=0, hh="09:00"):
+def _appt(db, pid, fid, did, status=AppointmentStatus.SCHEDULED, days=0, hh="00:00"):
     a = Appointment(patient_id=pid, facility_id=fid, doctor_id=did,
-                    date=date.today() + timedelta(days=days), time=hh,
+                    date=datetime.now(LOCAL_TIME).date() + timedelta(days=days), time=hh,
                     purpose="OPD", appointment_type=AppointmentType.OPD,
                     status=status, queue_pos=1)
     db.add(a)
@@ -214,3 +215,12 @@ def test_waiting_minutes_present(client, db):
     items = client.get("/clinical/queue", headers=auth_headers(phcdr)).json()["items"]
     row = next(i for i in items if i["patient_id"] == p.id)
     assert row["waiting_minutes"] >= 100
+
+
+def test_emergency_referral_outranks_old_low_assessment(client, db):
+    phc, chc, _, phcdr, chcdr, *_ = _setup_roles(db)
+    patient = make_patient(db, phc_id=phc.id)
+    _assess(db, patient.id, RiskLevel.LOW)
+    referral = _ref(db, patient.id, phc.id, chc.id, phcdr.id, prio=Priority.EMERGENCY)
+    rows = client.get("/clinical/queue", headers=auth_headers(chcdr)).json()["items"]
+    assert next(row for row in rows if row["referral_id"] == referral.id)["priority"] == "CRITICAL"

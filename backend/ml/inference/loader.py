@@ -1,194 +1,124 @@
-"""Model loading + explained inference for the FastAPI triage endpoint.
-
-Design rules:
-* Importing this module never crashes the app — heavy deps (joblib/sklearn)
-  are imported lazily and every failure degrades to ``is_ml_available()==False``
-  so the caller can fall back to the transparent rule engine.
-* The persisted artifact contains the WHOLE fitted Pipeline, so inference uses
-  the exact preprocessing from training (no re-implementation).
-* Explanations are model indicators (global importances / coefficients plus
-  abnormal input values), framed as decision support — never a diagnosis.
-"""
+"""Cached, schema-checked native KTAS inference with transparent fallback."""
 from __future__ import annotations
-
 import logging
 import os
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any
 
 from ..paths import ARTIFACT_PATH
-
-# Set (e.g. in tests) to force the transparent rule-based fallback even when a
-# trained artifact exists, keeping the API suite deterministic.
-_DISABLE_ENV = "RAKSHA_ML_DISABLED"
-from ..preprocessing.features import (CLASS_NAMES, FEATURE_NAMES,
-                                      NUMERIC_FEATURES, build_feature_frame)
+from ..preprocessing.features import (CLASS_NAMES, FEATURE_NAMES, NUMERIC_FEATURES,
+                                      CATEGORICAL_FEATURES, TEXT_FEATURE, SCHEMA_VERSION, TARGET_NAME,
+                                      build_feature_frame)
 
 log = logging.getLogger("raksha.ml")
-
-# Transformed column order emitted by the ColumnTransformer.
-_POST_TRANSFORM = NUMERIC_FEATURES + ["severity_reported"]
-
-FEATURE_LABELS: dict[str, str] = {
-    "age": "Age",
-    "spo2": "Oxygen saturation (SpO₂)",
-    "respiratory_rate": "Respiratory rate",
-    "temperature": "Temperature",
-    "heart_rate": "Heart rate",
-    "duration_days": "Symptom duration",
-    "cough": "Cough",
-    "breathing_difficulty": "Breathing difficulty",
-    "chest_pain": "Chest pain",
-    "pregnant": "Pregnancy",
-    "has_chronic_condition": "Chronic condition",
-    "severity_reported": "Reported severity",
-}
-
-_ARTIFACT: dict | None = None
+_ARTIFACT = None
 _LOAD_FAILED = False
+FEATURE_LABELS = {"age": "Age (years)", "spo2": "SpO₂ (%)",
+                  "respiratory_rate": "Respiratory rate (/min)",
+                  "temperature": "Temperature (°C)", "heart_rate": "Heart rate (/min)"}
+FEATURE_LABELS.update({"systolic": "Systolic BP (mmHg)", "diastolic": "Diastolic BP (mmHg)",
+                      "pain_score": "Recorded pain rating", "mental_status": "Mental status",
+                      "injury": "Injury", "chief_complaint": "Chief complaint"})
 
 
 @dataclass
 class MLResult:
-    risk_level: str
+    ktas_level: int
     confidence: float
     probabilities: dict[str, float] = field(default_factory=dict)
     model_name: str = ""
     model_version: str = ""
+    model_family: str = "CLASSICAL_ML"
+    feature_names: list[str] = field(default_factory=list)
+    missing_features: list[str] = field(default_factory=list)
     contributing_features: list[dict[str, Any]] = field(default_factory=list)
-    red_flags: list[str] = field(default_factory=list)
 
 
-def _reset_cache() -> None:
-    """Test hook — forget any cached artifact so the next call re-evaluates."""
+def _reset_cache():
     global _ARTIFACT, _LOAD_FAILED
-    _ARTIFACT = None
-    _LOAD_FAILED = False
+    _ARTIFACT, _LOAD_FAILED = None, False
 
 
-def _load() -> dict | None:
+def _load():
     global _ARTIFACT, _LOAD_FAILED
-    if os.environ.get(_DISABLE_ENV):
+    if os.environ.get("RAKSHA_ML_DISABLED", "").lower() in {"1", "true", "yes"}:
         return None
     if _ARTIFACT is not None or _LOAD_FAILED:
         return _ARTIFACT
     try:
-        import joblib  # noqa: PLC0415 (lazy by design)
-        if not ARTIFACT_PATH.exists():
-            log.info("ML artifact not found at %s — rule fallback active.", ARTIFACT_PATH)
-            _LOAD_FAILED = True
-            return None
-        _ARTIFACT = joblib.load(ARTIFACT_PATH)
-        log.info("ML artifact loaded: %s@%s", _ARTIFACT.get("model_name"),
-                 _ARTIFACT.get("model_version"))
-        return _ARTIFACT
-    except Exception as exc:  # pragma: no cover - defensive
-        log.warning("Could not load ML artifact (%s) — rule fallback active.", exc)
+        import joblib
+        import sklearn
+        artifact = joblib.load(ARTIFACT_PATH)
+        if artifact.get("sklearn_version", sklearn.__version__) != sklearn.__version__:
+            raise ValueError("scikit-learn version changed; retrain inside the serving environment")
+        names = artifact.get("feature_names", [])
+        classes = [str(c) for c in artifact["pipeline"].named_steps["clf"].classes_]
+        if (artifact.get("schema_version") != SCHEMA_VERSION
+                or artifact.get("target_name") != TARGET_NAME or not names
+                or len(names) != len(set(names)) or not set(names) <= set(FEATURE_NAMES)
+                or "age" not in names or set(classes) != set(CLASS_NAMES)):
+            raise ValueError("Incompatible KTAS artifact; retrain with current schema")
+        _ARTIFACT = artifact
+    except Exception as exc:
+        log.warning("KTAS model unavailable (%s); rule fallback active", exc)
         _LOAD_FAILED = True
-        return None
+    return _ARTIFACT
 
 
-def is_ml_available() -> bool:
+def is_ml_available():
     return _load() is not None
 
 
-def model_info() -> dict[str, str] | None:
+def model_info():
     art = _load()
     if art is None:
         return None
-    return {"model_name": art.get("model_name", "unknown"),
-            "model_version": art.get("model_version", "unknown")}
+    return {"model_name": art["model_name"], "model_version": art["model_version"],
+            "model_family": art.get("model_family", "CLASSICAL_ML"),
+            "input_policy": art.get("input_policy", "all_inputs"),
+            "neural_architecture": (art.get("neural_training") or {}).get("architecture"),
+            "schema_version": SCHEMA_VERSION, "target": "ktas_expert",
+            "classes": CLASS_NAMES, "feature_names": art["feature_names"],
+            "trained_at": art.get("trained_at"), "dataset": art.get("dataset"),
+            "workflow_risk_source": "RULE_BASED", "probabilities_calibrated": False}
 
 
-def _red_flags(record: dict[str, Any]) -> list[str]:
-    flags: list[str] = []
-    spo2 = record.get("spo2")
-    if spo2 is not None and spo2 < 90:
-        flags.append(f"Severely low oxygen saturation (SpO₂ {spo2:g}%)")
-    elif spo2 is not None and spo2 < 93:
-        flags.append(f"Low oxygen saturation (SpO₂ {spo2:g}%)")
-    rr = record.get("respiratory_rate")
-    if rr is not None and rr >= 30:
-        flags.append(f"Very fast breathing ({rr:g}/min)")
-    temp = record.get("temperature")
-    if temp is not None and temp >= 39.5:
-        flags.append(f"High fever ({temp:g}°C)")
-    if record.get("chest_pain"):
-        flags.append("Chest pain reported")
-    return flags
-
-
-def _explain(artifact: dict, record: dict[str, Any], top_k: int = 5) -> list[dict[str, Any]]:
-    """Rank input features by the model's own weights (importances/coefficients)."""
-    clf = artifact["pipeline"].named_steps["clf"]
-    weights: dict[str, float] = {}
-    try:
-        if hasattr(clf, "feature_importances_"):
-            importances = clf.feature_importances_
-            for name, w in zip(_POST_TRANSFORM, importances):
-                weights[name] = float(w)
-        elif hasattr(clf, "coef_"):
-            # Linear model: use |coefficient| of the predicted class.
-            classes = list(getattr(clf, "classes_", CLASS_NAMES))
-            predicted = record.get("_predicted")
-            idx = classes.index(predicted) if predicted in classes else 0
-            coefs = clf.coef_[idx] if clf.coef_.ndim > 1 else clf.coef_
-            for name, w in zip(_POST_TRANSFORM, coefs):
-                weights[name] = abs(float(w))
-    except Exception as exc:  # pragma: no cover - explanation is best-effort
-        log.debug("explanation unavailable: %s", exc)
-        return []
-
-    ranked = sorted(weights.items(), key=lambda kv: kv[1], reverse=True)[:top_k]
-    total = sum(w for _, w in ranked) or 1.0
-    out = []
-    for name, w in ranked:
-        raw = record.get(name)
-        out.append({
-            "feature": name,
-            "label": FEATURE_LABELS.get(name, name),
-            "value": None if raw is None else (raw if isinstance(raw, str) else round(float(raw), 1)),
-            "relative_weight": round(w / total, 3),
-        })
-    return out
-
-
-def predict_record(record: dict[str, Any], top_k: int = 5) -> MLResult:
-    """Run the persisted pipeline on one record (already feature-extracted)."""
+def predict_record(record, top_k=5):
+    import numpy as np
     artifact = _load()
     if artifact is None:
-        raise RuntimeError("ML model is not available")
-
-    import numpy as np  # noqa: PLC0415 (lazy by design)
-
-    frame = build_feature_frame(record)
-    pipeline = artifact["pipeline"]
-    proba = pipeline.predict_proba(frame)[0]
-    # Source of truth for label order is the fitted classifier's classes_,
-    # NOT the stored CLASS_NAMES order (sklearn sorts classes alphabetically).
-    try:
-        clf = pipeline.named_steps["clf"]
-        classes = list(getattr(clf, "classes_", artifact.get("classes", CLASS_NAMES)))
-    except Exception:
-        classes = list(artifact.get("classes", CLASS_NAMES))
+        raise RuntimeError("KTAS model is unavailable")
+    if record.get("age") is None or record["age"] <= 15:
+        raise ValueError("KTAS research model is limited to ages >15")
+    names = artifact["feature_names"]
+    def unavailable(name):
+        value = record.get(name)
+        if name in NUMERIC_FEATURES:
+            return value is None or np.isnan(float(value))
+        if name in CATEGORICAL_FEATURES:
+            return value is None or value == "UNKNOWN"
+        return not str(value or "").strip()
+    missing = [name for name in names if unavailable(name)]
+    if all(name == "age" or name in missing for name in names):
+        raise ValueError("At least one recorded intake observation is needed for a KTAS estimate")
+    frame = build_feature_frame(record, names)
+    pipe = artifact["pipeline"]
+    proba = np.asarray(pipe.predict_proba(frame)[0], dtype=float)
+    if not np.isfinite(proba).all() or (proba < 0).any() or not np.isclose(proba.sum(), 1):
+        raise ValueError("Invalid model probabilities")
+    classes = [str(c) for c in pipe.named_steps["clf"].classes_]
     best = int(np.argmax(proba))
-    predicted = classes[best]
-
-    record = dict(record)
-    record["_predicted"] = predicted
-    explanation = _explain(artifact, record, top_k=top_k)
-
+    weights = artifact.get("global_feature_weights", {})
+    positive = {k: float(v) for k, v in weights.items() if k in names and v > 0}
+    total = sum(positive.values()) or 1.0
+    explanation = [
+        {"feature": name, "label": FEATURE_LABELS[name], "value": record.get(name),
+         "relative_weight": round(weight / total, 4)}
+        for name, weight in sorted(positive.items(), key=lambda x: x[1], reverse=True)[:top_k]
+    ]
     return MLResult(
-        risk_level=predicted,
-        confidence=round(float(proba[best]), 4),
+        ktas_level=int(classes[best]), confidence=round(float(proba[best]), 4),
         probabilities={c: round(float(p), 4) for c, p in zip(classes, proba)},
-        model_name=artifact.get("model_name", "unknown"),
-        model_version=artifact.get("model_version", "unknown"),
-        contributing_features=explanation,
-        red_flags=_red_flags(record),
-    )
-
-
-# Keep the unused import referenced for clarity of the schema contract.
-_ = (FEATURE_NAMES, Path)
+        model_name=artifact["model_name"], model_version=artifact["model_version"],
+        model_family=artifact.get("model_family", "CLASSICAL_ML"),
+        feature_names=names, missing_features=missing, contributing_features=explanation)

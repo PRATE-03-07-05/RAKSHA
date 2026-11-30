@@ -1,0 +1,17 @@
+{
+  "reviewed_on": "2026-11-10",
+  "catalogue_entries": 30,
+  "unique_catalogue_ids": true,
+  "recommendation_references_valid": true,
+  "metadata_hashes_verified": true,
+  "pecarn_documented_visit_sum": 5831284,
+  "titco_codebook_variables": 193,
+  "local_report_links_valid": true,
+  "active_models_and_canonical_ktas_unchanged": {
+    "backend/ml/models/triage_model.joblib": "ea4762c8eceba50cb470a78e5d29ef52a87e96ad3f58ef8dadaed127d5db35a8",
+    "backend/ml/models/ktas_neural_network.joblib": "e814a2d957fa5653ad73b10545b4fb3cb669d3a3febdcdfd5f8487d62f83c4df",
+    "backend/ml/data/ktas_triage.csv": "0d06341273a5906e22eabaeefdf3444ce3974e38b6dc51388a903a8f62ad2c23"
+  },
+  "scope": "Dataset research and public metadata only; no model fitting or runtime changes.",
+  "checks": "Metadata/count/hash/JSON/link verification; full backend regression not repeated for documentation-only research."
+}

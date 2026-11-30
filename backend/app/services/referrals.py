@@ -11,12 +11,17 @@ Invalid transitions → 409. Unauthorized actors → 403.
 from datetime import date, datetime, timezone
 
 from fastapi import HTTPException, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..audit import AuditAction, log_action
-from ..models import (Priority, Referral, ReferralEvent, ReferralStatus,
+from ..database import transaction_lock
+from ..models import (Facility, Patient, Priority, Referral, ReferralEvent, ReferralStatus,
                       Role, User)
+from ..schemas import FollowUpCreate, ReferralCreate
+from .followups import schedule
 from .notifications import notify
+from .patients import can_view
 
 FIELD = {Role.ASHA, Role.ANM, Role.PHC_STAFF}
 CLINICAL = {Role.PHC_DOCTOR, Role.CHC_DOCTOR, Role.SPECIALIST}
@@ -186,12 +191,83 @@ def _notify_transition(db: Session, actor: User, referral: Referral,
 
 
 def generate_code(db: Session) -> str:
-    from sqlalchemy import select as _select
+    transaction_lock(db, 52002)
+    count = db.query(Referral).count()
     for _attempt in range(1, 50):
-        n = db.query(Referral).count() + _attempt
+        n = count + _attempt
         candidate = f"REF-{date.today().year}-{n:05d}"
-        exists = db.execute(_select(Referral.id).where(Referral.code == candidate)).first()
+        exists = db.execute(select(Referral.id).where(Referral.code == candidate)).first()
         if not exists:
             return candidate
     import uuid as _uuid
     return f"REF-{date.today().year}-{_uuid.uuid4().hex[:5].upper()}"
+
+
+def dispatch(db: Session, user: User, body: ReferralCreate, *, record_id: str | None = None) -> Referral:
+    patient = db.get(Patient, body.patient_id)
+    if patient is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Patient not found")
+    if not can_view(user, patient):
+        raise HTTPException(403, "Patient record access denied")
+    assigned_field_worker = (user.role in (Role.ASHA, Role.ANM) and patient.asha_id == user.id
+                             and patient.phc_id == body.from_facility_id)
+    if user.facility_id != body.from_facility_id and not assigned_field_worker:
+        raise HTTPException(403, "Only staff of the source facility can dispatch a referral")
+    if body.submission_id:
+        record_id = str(body.submission_id)
+        transaction_lock(db, f"referral:{record_id}")
+        saved = db.get(Referral, record_id)
+        if saved is not None:
+            if saved.created_by_id != user.id or saved.patient_id != body.patient_id:
+                raise HTTPException(409, "This submission ID belongs to another referral")
+            return saved
+    for fid, label in ((body.from_facility_id, "Source"), (body.to_facility_id, "Destination")):
+        if db.get(Facility, fid) is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, f"{label} facility not found")
+    if body.from_facility_id == body.to_facility_id:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Source and destination must differ")
+
+    r = Referral(
+        id=record_id,
+        code=generate_code(db),
+        patient_id=patient.id,
+        from_facility_id=body.from_facility_id,
+        to_facility_id=body.to_facility_id,
+        created_by_id=user.id,
+        reason=body.reason,
+        priority=Priority(body.priority.upper()) if isinstance(body.priority, str) else body.priority,
+        status=ReferralStatus.SENT,
+        clinical_summary=body.clinical_summary,
+        vitals_snapshot=body.vitals_snapshot,
+        expected_date=body.expected_date,
+    )
+    db.add(r)
+    db.flush()
+    for frm, to, note in ((None, ReferralStatus.CREATED, "Referral created"),
+                          (ReferralStatus.CREATED, ReferralStatus.SENT, "Referral dispatched to destination")):
+        db.add(ReferralEvent(referral_id=r.id, from_status=frm.value if frm else None, to_status=to.value,
+                             actor_id=user.id, actor_role=user.role.value,
+                             facility_id=user.facility_id or body.from_facility_id, notes=note))
+    log_action(db, user, AuditAction.REFERRAL_CREATE, "referral", r.id, patient_id=patient.id,
+               detail={"code": r.code, "to": body.to_facility_id, "priority": body.priority})
+
+    # Notify every active user at the receiving facility — no silent truncation.
+    dest_users = db.execute(select(User).where(User.facility_id == body.to_facility_id,
+                                               User.is_active.is_(True))).scalars().all()
+    for u in dest_users:
+        notify(db, u.id, "warning" if body.priority in ("URGENT", "EMERGENCY") else "info",
+               f"Incoming referral {r.code} — {body.priority}",
+               f"{patient.name} referred from {body.from_facility_id}. Reason: {body.reason}",
+               patient_id=patient.id, ref_kind="referral", ref_id=r.id,
+               link=f"/app/referrals/{r.id}", sms=body.priority == "EMERGENCY", actor=user)
+    if patient.asha_id and patient.asha_id != user.id:
+        notify(db, patient.asha_id, "info", f"Referral {r.code} created",
+               f"{patient.name} referred — you will be updated at every step.",
+               patient_id=patient.id, ref_kind="referral", ref_id=r.id,
+               link=f"/app/referrals/{r.id}", actor=user)
+    if body.follow_up_date:
+        schedule(db, user, patient, FollowUpCreate(
+            referral_id=r.id, scheduled_date=body.follow_up_date,
+            notes="Post-referral follow-up",
+        ))
+    return r

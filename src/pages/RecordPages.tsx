@@ -1,3 +1,4 @@
+import { AssessmentModelResult } from "../components/LampangAssessment";
 /** Longitudinal Health Record + Care Journey — the continuity-of-care showcase. */
 import React, { useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
@@ -7,10 +8,10 @@ import {
   UserPlus, ChevronDown, Activity, CalendarClock, Sparkles, ArrowRight,
 } from "lucide-react";
 import { api, getDB, buildAiSummary, toFhirBundle, facilityName, followUpState, isOverdue } from "../store/backend";
-import { useAuth, useApi, useI18n } from "../store/providers";
+import { useAuth, useApi, useConn, useI18n, useToast } from "../store/providers";
 import { Card, Pill as StatusPill, RiskBadge, RefStatusBadge, Modal, Btn, Spinner, EmptyState, KV, Banner, SectionHead, Avatar } from "../components/ui";
 import { QRCode } from "../components/QRCode";
-import type { TimelineEvent, TimelineKind, Patient, Referral, FollowUp } from "../lib/types";
+import type { Assessment, TimelineEvent, TimelineKind, Patient, Referral, FollowUp } from "../lib/types";
 import { fmtD, fmtDT, fmtShort, fmtTime, cx, daysUntil } from "../lib/utils";
 
 /* ------------------------------------------------------------ record page */
@@ -29,13 +30,54 @@ const KIND_META: Record<TimelineKind, { icon: React.ReactNode; cls: string; labe
   emergency: { icon: <Siren className="h-4 w-4" />, cls: "bg-rose-100 text-rose-700", label: "Emergency" },
 };
 
+function AssessmentReview({ assessment }: { assessment: Assessment }) {
+  const { user } = useAuth();
+  const { offline } = useConn();
+  const { toast } = useToast();
+  const { t } = useI18n();
+  const [reviewed, setReviewed] = useState<Assessment | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (!assessment.id || !user) return null;
+  const cached = getDB().assessments.find(a => a.id === assessment.id);
+  const saved = reviewed ?? (cached?.confirmed ? cached : assessment);
+  const clinician = ["PHC_DOCTOR", "CHC_DOCTOR", "SPECIALIST"].includes(user.role);
+  const fieldWorker = ["ASHA", "ANM", "PHC_STAFF"].includes(user.role);
+  const confirm = async () => {
+    setBusy(true);
+    try {
+      setReviewed(await api.confirmAssessment(user, assessment.id));
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Could not confirm the assessment.", "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-xs">
+      {saved.confirmed
+        ? <StatusPill tone="green">{saved.confirmedBy ? `Confirmed by ${saved.confirmedBy}` : "Clinician confirmed"}</StatusPill>
+        : <StatusPill tone="amber">Awaiting clinician confirmation</StatusPill>}
+      {clinician && !saved.confirmed && !saved.pendingSync && (
+        <Btn size="sm" onClick={() => void confirm()} loading={busy} disabled={offline}>{t("confirmAssessment")}</Btn>
+      )}
+      {fieldWorker && !saved.pendingSync && (
+        <Link className="font-semibold text-brand-700 underline" to={`/app/assess?${new URLSearchParams({ patient: saved.patientId, assessment: saved.id })}`}>
+          {saved.confirmed ? "Continue to referral" : "Open assessment"}
+        </Link>
+      )}
+    </div>
+  );
+}
+
 function EventDetail({ ev }: { ev: TimelineEvent }) {
   const d = ev.data as Record<string, never>;
   if (ev.kind === "assessment") {
-    const a = d as never as { level?: string; factors?: { label: string; detail: string; severity: string }[]; recommendation?: string; confirmed?: boolean; confirmedBy?: string; version?: string };
+    const a = d as never as Assessment;
     const factors = Array.isArray(a.factors) ? a.factors : [];
     return (
       <div className="mt-2 space-y-2">
+        <AssessmentModelResult assessment={a} />
+        {a.inputs?.chiefComplaint && <p className="text-xs text-slate-600"><b>Chief complaint:</b> {a.inputs.chiefComplaint}</p>}
         {factors.length === 0 && <p className="text-xs text-slate-500">Assessment {a.level ?? ""} — details pending sync.</p>}
         {factors.map(f => (
           <div key={f.label} className="flex items-start gap-2 text-xs">
@@ -44,7 +86,8 @@ function EventDetail({ ev }: { ev: TimelineEvent }) {
           </div>
         ))}
         {a.recommendation && <p className="rounded-md bg-brand-50 px-2.5 py-1.5 text-xs text-brand-800">{a.recommendation}</p>}
-        <p className="text-[10px] text-slate-400">{a.version ?? ""} · {a.confirmed ? `confirmed by ${a.confirmedBy}` : "awaiting clinician confirmation"} · AI-assisted, not a diagnosis</p>
+        <AssessmentReview assessment={a} />
+        <p className="text-[10px] text-slate-400">{a.version ?? ""} · AI-assisted, not a diagnosis</p>
       </div>
     );
   }
@@ -74,7 +117,7 @@ function EventDetail({ ev }: { ev: TimelineEvent }) {
     const v = d as never as { sys?: number; dia?: number; temp?: number; spo2?: number; hr?: number; rr?: number; weight?: number; device?: string; workerName: string };
     const rows: [string, string][] = [
       ...(v.sys ? [["Blood pressure", `${v.sys}/${v.dia} mmHg`] as [string, string]] : []),
-      ...(v.temp ? [["Temperature", `${v.temp}°F`] as [string, string]] : []),
+      ...(v.temp ? [["Temperature", `${v.temp}°C`] as [string, string]] : []),
       ...(v.spo2 ? [["SpO₂", `${v.spo2}%`] as [string, string]] : []),
       ...(v.hr ? [["Heart rate", `${v.hr}/min`] as [string, string]] : []),
       ...(v.rr ? [["Respiratory rate", `${v.rr}/min`] as [string, string]] : []),
@@ -240,7 +283,7 @@ export function PatientRecordPage() {
 
       <Modal open={fhirOpen} onClose={() => setFhirOpen(false)} title="HL7 FHIR R4 export (adapter preview)" wide>
         <Banner tone="info">Integration-ready adapter — maps RAKSHA records to FHIR resources (Patient, Observation, Encounter, Condition, MedicationRequest, DiagnosticReport). Sends nowhere until ABDM/HMIS credentials are configured.</Banner>
-        <pre className="mt-4 max-h-[50vh] overflow-auto rounded-xl bg-brand-950 p-4 font-mono text-[11px] leading-relaxed text-emerald-200">
+        <pre className="mt-4 max-h-[50vh] overflow-auto rounded-xl bg-brand-950 p-4 font-mono text-[11px] leading-relaxed text-brand-200">
           {JSON.stringify(bundle, null, 2)}
         </pre>
       </Modal>
@@ -344,7 +387,7 @@ export function CareJourneyPage() {
               </span>
               <div className={cx("ml-12 w-full rounded-xl border border-brand-900/10 bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-pop sm:ml-0")}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-brand-400">{fmtDT(n.date)}</p>
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-brand-600">{fmtDT(n.date)}</p>
                   {n.badge ?? <StatusPill tone={n.tone === "done" ? "green" : n.tone === "danger" ? "red" : n.tone === "warn" ? "amber" : "sky"}>{n.status}</StatusPill>}
                 </div>
                 <h3 className="font-display mt-1 text-[15px] font-bold leading-tight text-brand-950">{n.title}</h3>

@@ -1,0 +1,29 @@
+{
+  "verified_at_utc": "2026-11-11T16:51:50.002734+00:00",
+  "source_sha256_matches": true,
+  "partition_checksums_match": true,
+  "encounter_and_input_groups_disjoint": true,
+  "all_eligible_test_records_scored": 8495,
+  "test_probabilities_valid": true,
+  "all_reported_test_metrics_recomputed": true,
+  "reloaded_predictions_bitwise_equal": true,
+  "frozen_selection_and_protocol_hashes_match": true,
+  "artifact_native_esi_and_research_only": true,
+  "canonical_artifacts_unchanged": {
+    "backend/ml/models/triage_model.joblib": "ea4762c8eceba50cb470a78e5d29ef52a87e96ad3f58ef8dadaed127d5db35a8",
+    "backend/ml/models/ktas_neural_network.joblib": "e814a2d957fa5653ad73b10545b4fb3cb669d3a3febdcdfd5f8487d62f83c4df",
+    "backend/ml/data/ktas_triage.csv": "0d06341273a5906e22eabaeefdf3444ce3974e38b6dc51388a903a8f62ad2c23"
+  },
+  "implementation_sha256": {
+    "backend/ml/data/prepare_lampang.py": "9bb140c5bb9eccfcda2dc934e4a4a0e16d104d91ba7bbde089a6c75aeb3383cf",
+    "backend/ml/training/lampang_models.py": "57bd0424badbf8549615bcf8939b5f989754e62c0d6525566cd8e7c726d94de4",
+    "backend/ml/training/lampang_benchmark.py": "29e58b17064fb2300542ed4cddb8c2a5f97225f6548aeca836a23b74d41c2cec",
+    "backend/ml/evaluation/report_lampang.py": "42e3e8d63e8ac775a27cf23cdae7d324526cc2cacecdf63df46e7b8d5e2e6b69",
+    "backend/ml/evaluation/verify_lampang.py": "db4d81b376c84dc2f6b512c0519f3f74d290085cd7eb3795f04dad67ccd6c7dd",
+    "backend/tests/test_lampang.py": "324a44a2293c5dd3b3ebedaee1782e46d08e20839cf0db59040259592f66ba2b"
+  },
+  "selected_correct": 6839,
+  "required_correct_for_95": 8071,
+  "target_95_met": false,
+  "interpretation": "Integrity/reproducibility checks, not external clinical validation"
+}

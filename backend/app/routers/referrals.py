@@ -13,16 +13,16 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..audit import AuditAction, log_action
 from ..database import get_db
-from ..models import (Facility, FollowUp, Patient, Priority, Referral,
+from ..models import (Patient, Referral,
                       ReferralEvent, ReferralStatus, Role, User)
 from ..schemas import (FollowUpCreate, FollowUpOut, Page, ReferralCreate,
                        ReferralDetail, ReferralEventOut, ReferralOut,
                        ReferralTransition)
 from ..security import CLINICAL, FIELD_WORKERS, CurrentUser, require_roles
 from ..services import referrals as svc
-from ..services.notifications import notify
+from ..services.followups import schedule
+from .patients import assert_can_view, get_patient_or_404
 
 router = APIRouter(prefix="/referrals", tags=["referrals"])
 DB = Annotated[Session, Depends(get_db)]
@@ -70,59 +70,13 @@ def _assert_visible(user: User, r: Referral, db: Session) -> None:
     raise HTTPException(status.HTTP_403_FORBIDDEN, "You are not a participant of this referral")
 
 
-@router.post("", response_model=ReferralOut, status_code=status.HTTP_201_CREATED,
+@router.post("", response_model=ReferralDetail, status_code=status.HTTP_201_CREATED,
              summary="Create a referral (starts as SENT with full audit trail)",
              dependencies=[Depends(require_roles(*CREATORS))])
 def create_referral(body: ReferralCreate, user: CurrentUser, db: DB):
-    patient = db.get(Patient, body.patient_id)
-    if patient is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Patient not found")
-    for fid, label in ((body.from_facility_id, "Source"), (body.to_facility_id, "Destination")):
-        if db.get(Facility, fid) is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, f"{label} facility not found")
-    if body.from_facility_id == body.to_facility_id:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Source and destination must differ")
-
-    r = Referral(
-        code=svc.generate_code(db),
-        patient_id=patient.id,
-        from_facility_id=body.from_facility_id,
-        to_facility_id=body.to_facility_id,
-        created_by_id=user.id,
-        reason=body.reason,
-        priority=Priority(body.priority.upper()) if isinstance(body.priority, str) else body.priority,
-        status=ReferralStatus.SENT,
-        clinical_summary=body.clinical_summary,
-        vitals_snapshot=body.vitals_snapshot,
-        expected_date=body.expected_date,
-    )
-    db.add(r)
-    db.flush()
-    for frm, to, note in ((None, ReferralStatus.CREATED, "Referral created"),
-                          (ReferralStatus.CREATED, ReferralStatus.SENT, "Referral dispatched to destination")):
-        db.add(ReferralEvent(referral_id=r.id, from_status=frm.value if frm else None, to_status=to.value,
-                             actor_id=user.id, actor_role=user.role.value,
-                             facility_id=user.facility_id or body.from_facility_id, notes=note))
-    log_action(db, user, AuditAction.REFERRAL_CREATE, "referral", r.id, patient_id=patient.id,
-               detail={"code": r.code, "to": body.to_facility_id, "priority": body.priority})
-
-    # Notify every active user at the receiving facility — no silent truncation.
-    dest_users = db.execute(select(User).where(User.facility_id == body.to_facility_id,
-                                               User.is_active.is_(True))).scalars().all()
-    for u in dest_users:
-        notify(db, u.id, "warning" if body.priority in ("URGENT", "EMERGENCY") else "info",
-               f"Incoming referral {r.code} — {body.priority}",
-               f"{patient.name} referred from {body.from_facility_id}. Reason: {body.reason}",
-               patient_id=patient.id, ref_kind="referral", ref_id=r.id,
-               link=f"/app/referrals/{r.id}", sms=body.priority == "EMERGENCY", actor=user)
-    if patient.asha_id and patient.asha_id != user.id:
-        notify(db, patient.asha_id, "info", f"Referral {r.code} created",
-               f"{patient.name} referred — you will be updated at every step.",
-               patient_id=patient.id, ref_kind="referral", ref_id=r.id,
-               link=f"/app/referrals/{r.id}", actor=user)
+    r = svc.dispatch(db, user, body)
     db.commit()
-    db.refresh(r)
-    return _out(db, r)
+    return _detail(db, r)
 
 
 @router.get("", response_model=Page[ReferralOut], summary="List referrals (role/facility scoped)")
@@ -233,18 +187,11 @@ def schedule_followup(referral_id: str, body: FollowUpCreate, user: CurrentUser,
     if body.referral_id and body.referral_id != referral_id:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY,
                             "Body referral_id must match URL referral id")
-    f = FollowUp(patient_id=r.patient_id, referral_id=r.id, scheduled_date=body.scheduled_date,
-                 notes=body.notes or "Post-referral review", assignee_role=body.assignee_role)
-    db.add(f)
-    r.follow_up_date = body.scheduled_date
-    log_action(db, user, AuditAction.FOLLOWUP_CREATE, "followup", None, patient_id=r.patient_id,
-               detail={"referral": r.code, "date": body.scheduled_date.isoformat()})
-    patient = db.get(Patient, r.patient_id)
-    if patient and patient.asha_id:
-        notify(db, patient.asha_id, "info", f"Follow-up scheduled — {patient.name}",
-               f"Due {body.scheduled_date.isoformat()}. Please visit and record observations.",
-               patient_id=patient.id, ref_kind="followup", ref_id=r.id,
-               link="/app/followups", actor=user)
+    patient = get_patient_or_404(db, r.patient_id)
+    assert_can_view(user, patient)
+    f = schedule(db, user, patient, body.model_copy(update={
+        "referral_id": r.id, "notes": body.notes or "Post-referral review",
+    }))
     db.commit()
     db.refresh(f)
     return f

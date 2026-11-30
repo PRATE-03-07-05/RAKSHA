@@ -1,0 +1,1026 @@
+{
+  "reviewed_on": "2026-11-10",
+  "purpose": "Find real intake records for missing clinical inputs and assess compatibility with RAKSHA's native expert-KTAS target.",
+  "datasets": [
+    {
+      "id": "moon_2019_expert_ktas",
+      "source_url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0216972",
+      "records": 1267,
+      "label_scale": "KTAS",
+      "label_source": "EXPERT_REVIEW",
+      "access": "Open, CC BY 4.0",
+      "decision": "Keep as current supervised expert-KTAS source; audit hospital-dependent missingness.",
+      "current_sha256": "0d06341273a5906e22eabaeefdf3444ce3974e38b6dc51388a903a8f62ad2c23"
+    },
+    {
+      "id": "lee_2019_routine_ktas",
+      "source_url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0216519",
+      "data_url": "https://doi.org/10.6084/m9.figshare.8044793",
+      "metadata_url": "https://api.figshare.com/v2/articles/8044793",
+      "download_url": "https://ndownloader.figshare.com/files/14991224",
+      "download_name": "Data sharing.xlsx",
+      "bytes": 1165252,
+      "sha256": "a6efd77c8af470785aabc192cdebcc9945bc58cca9194a7f5d749585fef2cec6",
+      "records_verified_from_release": 16716,
+      "columns_verified_from_release": 15,
+      "class_counts_verified": {
+        "1": 167,
+        "2": 2509,
+        "3": 8776,
+        "4": 4217,
+        "5": 1047
+      },
+      "age_range_verified": [
+        16,
+        102
+      ],
+      "label_scale": "KTAS",
+      "label_source": "ROUTINE_TRIAGE",
+      "access": "Open, CC BY 4.0; attribution to Lee et al. (2019) and the Figshare release",
+      "intake_columns": [
+        "Group (pain-modifier usage)",
+        "KTAS Level",
+        "Non-medical problem",
+        "Complaint category",
+        "Sex",
+        "Age",
+        "Mode of arrival"
+      ],
+      "missing_raksha_inputs": [
+        "spo2",
+        "respiratory_rate",
+        "temperature",
+        "heart_rate",
+        "systolic",
+        "diastolic",
+        "pain_score",
+        "mental_status",
+        "injury",
+        "chief_complaint (free text)"
+      ],
+      "outcomes_excluded_from_prediction": [
+        "From arrival to registration",
+        "ED LOS",
+        "Acute area registration",
+        "Emergency procedure",
+        "Emergency operation",
+        "Hospitalization",
+        "ICU admission",
+        "7-day mortality"
+      ],
+      "decision": "Downloaded and audited only. No pooling into expert-KTAS training: different label provenance, missing core vitals and selected pain-reporting cohort.",
+      "semantic_caution": "Group indicates use of pain as a KTAS modifier, not pain presence. The paper excludes patients without pain complaints and with unclear consciousness. Abstract count differs from detailed results; the workbook and detailed results both have 16,716."
+    },
+    {
+      "id": "mimic_iv_ed_2_2",
+      "source_url": "https://physionet.org/content/mimic-iv-ed/2.2/",
+      "documentation_url": "https://mimic.mit.edu/docs/iv/modules/ed/triage.html",
+      "records_documented": 425087,
+      "label_scale": "ESI",
+      "label_source": "ROUTINE_NURSE_TRIAGE",
+      "access": "Credentialed PhysioNet user, required human-participant training and signed data use agreement; linked core patient table also needs authorized access",
+      "available_raksha_inputs": [
+        "spo2",
+        "respiratory_rate",
+        "temperature (Fahrenheit)",
+        "heart_rate",
+        "systolic",
+        "diastolic",
+        "pain_score (raw text)",
+        "chief_complaint",
+        "age (join core patients; approximate/topcoded)"
+      ],
+      "missing_raksha_inputs": [
+        "mental_status",
+        "injury"
+      ],
+      "decision": "Best large feature-matched source reviewed, conditional on authorized access. Separate ESI importer implemented and verified against official open demo. Full data not acquired; no ESI-to-KTAS crosswalk.",
+      "cost_clarification": "No-cost dataset download and required CITI course through official MIT Affiliates route; credentials, training verification and DUA still required.",
+      "cost_reference": "https://physionet.org/about/faqs/"
+    },
+    {
+      "id": "mimic_iv_ed_demo_2_2",
+      "source_url": "https://physionet.org/content/mimic-iv-ed-demo/2.2/",
+      "core_source_url": "https://physionet.org/content/mimic-iv-demo/2.2/",
+      "license_url": "https://physionet.org/content/mimic-iv-ed-demo/view-license/2.2/",
+      "access": "Open, Open Data Commons Open Database License v1.0 (ODbL), including attribution and applicable share-alike obligations",
+      "label_scale": "ESI",
+      "label_source": "ROUTINE_NURSE_TRIAGE",
+      "documented_core_cohort_patients": 100,
+      "verified_ed_encounters": 222,
+      "verified_ed_patients": 64,
+      "verified_retained_labelled_adult_encounters": 207,
+      "verified_retained_patients": 56,
+      "verified_missing_labels": 15,
+      "class_counts_verified_after_import": {
+        "1": 18,
+        "2": 97,
+        "3": 90,
+        "4": 2
+      },
+      "decision": "Downloaded official triage/edstays/core patients and licenses. Adapter validation only; no class 5 after import and too few patients for a new clinical accuracy claim. See docs/MIMIC_DEMO_IMPORT_PROFILE.json for hashes and quality counts."
+    },
+    {
+      "id": "song_2026_large_ktas",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13025175/",
+      "doi": "10.3390/diagnostics16060954",
+      "records_documented": 133198,
+      "label_scale": "KTAS",
+      "label_source": "INITIAL_CERTIFIED_NURSE_OR_EMERGENCY_PHYSICIAN",
+      "access": "Not publicly released. Corresponding-author request, institutional review and IRB approval required.",
+      "decision": "Potential future KTAS collaboration; no usable download and no expert-adjudicated label guarantee. No author contacted. Do not confuse the paper's accuracy within +/-1 level with exact-match accuracy.",
+      "latest_source_review": {
+        "primary_paper": "https://www.mdpi.com/2075-4418/16/6/954",
+        "published_exact_accuracy": 0.674,
+        "published_within_one_level_accuracy": 0.947,
+        "label_provenance": "Routine initial nurse/physician KTAS, not independent experts",
+        "documented_model_inputs": [
+          "age",
+          "sex",
+          "systolic",
+          "diastolic",
+          "heart_rate",
+          "respiratory_rate",
+          "temperature",
+          "pain_score"
+        ],
+        "additional_raw_fields_unverified": [
+          "spo2",
+          "mental_status",
+          "injury",
+          "chief_complaint"
+        ],
+        "patient_separated_evaluation_established": false
+      }
+    },
+    {
+      "id": "mietic_1_0_0",
+      "source_url": "https://physionet.org/content/mietic/1.0.0/",
+      "records_documented": 9629,
+      "label_scale": "ESI",
+      "access": "Credentialed PhysioNet access and dataset agreement",
+      "decision": "Not selected: MIMIC-derived instruction corpus, not independent KTAS patients; generated case presentations and some non-intake fields require task-specific leakage review."
+    },
+    {
+      "id": "banihassan_2024_iran_ed",
+      "source_url": "https://data.mendeley.com/datasets/vhzyyktrz5/1",
+      "paper_url": "https://doi.org/10.1016/j.dib.2024.110827",
+      "records_verified_from_release": 143582,
+      "adult_imported_records": 134646,
+      "label_scale": "IRAN_SOURCE_TRIAGE_GRADE",
+      "access": "Open, CC BY 4.0",
+      "triage_sha256": "a732dea0e11139693e12724210718856f094c275f164eead443f73bacb24fa31",
+      "decision": "Downloaded and trained a separate 7-16-8-5 source network. Tested frozen 7-16-8 hidden features against baseline and random-feature control in nested KTAS validation; no label pooling or scale crosswalk. See docs/EXTERNAL_DATASET_RETRY_REPORT.md.",
+      "limitations": [
+        "Temperature 99.90% missing in adult import; other vitals roughly 74-82% missing.",
+        "Only 12 adult native grade-5 examples; no verified expert KTAS or documented ESI equivalence.",
+        "ICD-coded chief complaint is not English intake text; outcome/action flags excluded."
+      ]
+    },
+    {
+      "id": "hong_2018_yale_admissionprediction",
+      "source_url": "https://github.com/yaleemmlc/admissionprediction",
+      "paper_url": "https://doi.org/10.1371/journal.pone.0201016",
+      "records_documented": 560486,
+      "label_scale": "ESI available, original modelling task hospital admission",
+      "access": "Public de-identified RData release; repository requests paper citation; separate dataset licence not explicit in README",
+      "decision": "Acquired original author RData, verified Git blob/SHA256, imported native ESI intake only, and ran six activation/optimizer configurations plus separate-head KTAS transfer experiments. See docs/NEURAL_ACTIVATION_OPTIMIZER_REPORT.md.",
+      "reviewed_on": "2026-11-04",
+      "records_verified_from_release": 560486,
+      "adult_imported_records": 558018,
+      "source_sha256": "02f69ee4fa21d18c738de0ac10502cd8b7c716fe740fe1c00a77ad90f1b493b2",
+      "release_commit": "80185fe29b454d8636c568a0309111e20634a380",
+      "available_encoder_features": [
+        "age",
+        "spo2",
+        "respiratory_rate",
+        "temperature",
+        "heart_rate",
+        "systolic",
+        "diastolic"
+      ],
+      "limitations": [
+        "Source triage vitals average measurements up to rooming, not a single initial-triage timestamp.",
+        "Original preprocessing discards some outliers, including SpO2 >=100; unreleased readings cannot be restored.",
+        "No stable patient IDs in released dataframe; signature grouping cannot prove patient independence.",
+        "No pain rating or English complaint text imported; no historical diagnoses, labs, treatment, disposition or admission target.",
+        "Native ESI labels are not expert KTAS labels; no pooling or crosswalk.",
+        "Local research only; original public files and derived row-level data are not committed or redistributed."
+      ]
+    },
+    {
+      "id": "aihub_71433_korean_ed_conversation",
+      "source_url": "https://www.aihub.or.kr/aihubdata/data/view.do?currMenu=115&topMenu=100&aihubDataSe=data&dataSetSn=71433",
+      "paper_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12081756/",
+      "access": "Registration and AI-Hub request/permission procedures required",
+      "label_scale": "KTAS",
+      "decision": "Korean conversation task, permission-controlled; not directly downloadable for this run. No account created or permission claimed.",
+      "latest_official_card_review": {
+        "class_counts_displayed": {
+          "3": 4188,
+          "4": 823,
+          "5": 233
+        },
+        "case_total_displayed": 5244,
+        "case_total_elsewhere_on_card": 5352,
+        "pretriage_recordings_displayed": 1049,
+        "eligibility": "Only domestic Korean nationals per official card; secure zone",
+        "decision": "Not a five-class high-acuity training source; includes later-stage encounters and decade-level age."
+      }
+    },
+    {
+      "id": "hai_2026_imam_reza",
+      "source_url": "https://zenodo.org/records/21777046",
+      "records_documented": 119743,
+      "label_scale": "Triage scale unspecified in the record; primary target hospital-acquired infection",
+      "access": "Record API says MIT while dataset-specific description says CC BY-NC 4.0 plus terms",
+      "decision": "Not selected: first-day hospital data/outcome task, unclear triage measurement timing and contradictory code/data licence metadata; not a clean intake triage training replacement.",
+      "latest_release_reviewed": "https://zenodo.org/records/23641403",
+      "latest_review_note": "Additional review still ranks below Lampang: admitted/first-day data, unspecified triage scale, 87.45% documented RR missingness, dataset-specific CC BY-NC 4.0 conditions. No new files acquired."
+    },
+    {
+      "id": "kaiyow0_augmented_ktas",
+      "source_url": "https://huggingface.co/datasets/Kaiyow0/triage-ai-dataset",
+      "label_scale": "KTAS-based real subset plus rule-generated labels",
+      "access": "Dataset card says MIT; underlying source attribution needs review",
+      "decision": "Not selected: card reports 561 cleaned source records and 7,800 synthetic rows. Does not establish new independent clinical patients or a new real-patient validation set."
+    },
+    {
+      "id": "cdc_nhamcs_2019_2022",
+      "reviewed_on": "2026-11-04",
+      "source_url": "https://www.cdc.gov/nchs/nhamcs/documentation/index.html",
+      "codebook_url": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Dataset_Documentation/NHAMCS/doc22-ed-508.pdf",
+      "access": "Official CDC/NCHS public-use files",
+      "raw_records_verified": 66573,
+      "eligible_records_verified": 36031,
+      "label_scale": "NHAMCS_IMMEDR",
+      "target": "nhamcs_immediacy",
+      "decision": "Acquired four official SAS releases, trained seven source-only models, selected on 2021 and tested on 2022 after past-year refits. Highest observed accuracy 60.16%; highest neural accuracy 50.71%. Native target is not KTAS; active model unchanged.",
+      "report": "docs/NHAMCS_BENCHMARK_REPORT.md",
+      "derived_data_sha256": "3c9eec27be155fa554ad37554a2bd0197933f8b378ed8ce787a42848b20d0c62"
+    },
+    {
+      "id": "kristensen_2017_danish_ed_dryad",
+      "reviewed_on": "2026-11-09",
+      "source_url": "https://doi.org/10.5061/dryad.m2bq5",
+      "paper_url": "https://doi.org/10.1186/s13049-017-0458-x",
+      "access": "Open CC0-1.0; original RData acquired through OpenIntro and both MD5 digests matched against Dryad metadata",
+      "openintro_commit": "be3dc62dd51954975085c7520fd5967226a195b1",
+      "raw_records_verified": 12632,
+      "eligible_labelled_records": 12488,
+      "earlier_training_rows_after_overlap_purge": 6117,
+      "later_evaluation_rows": 6285,
+      "label_scale": "HAPT earlier; DEPT later; native colours, not expert KTAS",
+      "target": "danish_triage_colour",
+      "shared_predictors": [
+        "age",
+        "spo2",
+        "respiratory_rate",
+        "heart_rate",
+        "systolic"
+      ],
+      "decision": "Trained eight native models, including three neural networks. CV-selected Extra Trees achieved 30.18% later accuracy; highest observed 38.01%, highest neural 36.04%, majority baseline 39.55%. Not promoted; no KTAS transfer benefit claimed.",
+      "limitations": [
+        "Chief complaint, pain, temperature, diastolic pressure and shared consciousness measurements unavailable.",
+        "63 later blue cases have no training class; kept in headline evaluation with zero blue recall.",
+        "Triage protocol changes across cohorts; no stable patient IDs for cross-period deduplication.",
+        "Historical selected admissions from one hospital; direct RAKSHA population validation not established."
+      ],
+      "source_sha256": {
+        "primary_2009_2010": "2254d025b1cfe354229d6cee1102a40b7940cd3c152ef520c4b69a39ffee6508",
+        "later_2013": "1046369dfe896a831207397c77ad16e61e83b40d7c54e684207828b43117c758"
+      },
+      "derived_data_sha256": "b4c6c74445f41bd7fac1734442b15103e7e0b28da791dea75b6683663d538cef",
+      "report": "docs/DANISH_ED_BENCHMARK_REPORT.md"
+    },
+    {
+      "id": "cdc_nhamcs_2015_2022_expanded",
+      "reviewed_on": "2026-11-10",
+      "source_url": "https://www.cdc.gov/nchs/nhamcs/documentation/index.html",
+      "access": "Official CDC/NCHS public-use SAS archives",
+      "raw_records_verified": 144101,
+      "eligible_records_verified": 80148,
+      "label_scale": "NHAMCS_IMMEDR",
+      "target": "nhamcs_immediacy",
+      "feature_names": [
+        "age",
+        "spo2",
+        "respiratory_rate",
+        "temperature",
+        "heart_rate",
+        "systolic",
+        "diastolic",
+        "pain_score",
+        "reason_1",
+        "reason_2",
+        "reason_3",
+        "reason_4",
+        "reason_5"
+      ],
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022
+      ],
+      "expanded_final_training_visits": 71737,
+      "recent_control_final_training_visits": 27620,
+      "evaluation_visits": 8411,
+      "selected_expanded_accuracy": 0.6132445606943289,
+      "selected_recent_accuracy": 0.6103911544406135,
+      "selected_expanded_immediate_emergent_recall": 0.195,
+      "target_95_reached": false,
+      "data_sha256": "3c44c42d3a74e11744a138c230480afd2c30d21ca43734ac1f5094a735e5b6fa",
+      "decision": "Trained six base models/nine policies in each history regime. Only a small accuracy change with lower high-acuity recall; no KTAS transfer or serving promotion. Evaluation year previously inspected.",
+      "report": "docs/NHAMCS_EXPANDED_REPORT.md",
+      "limitations": [
+        "Native CDC urgency includes rescaled 3/4-level hospital systems; not expert KTAS or guaranteed ESI.",
+        "Native reason codes require coded inputs that the current RAKSHA form does not supply.",
+        "No stable patient IDs or established cross-year hospital identity.",
+        "Historical US visits and survey sampling do not validate Indian community-care performance."
+      ]
+    },
+    {
+      "id": "seiger_2014_pediatric_mts",
+      "source_url": "https://doi.org/10.1371/journal.pone.0083267",
+      "data_url": "https://doi.org/10.1371/journal.pone.0083267.s002",
+      "metadata_url": "https://api.figshare.com/v2/articles/901859",
+      "download_url": "https://ndownloader.figshare.com/files/1348308",
+      "download_name": "Data_S1.xls",
+      "access": "Open, CC BY 4.0 (current Figshare metadata)",
+      "records_verified_from_release": 60735,
+      "columns_verified_from_release": 13,
+      "bytes": 10487808,
+      "sha256": "320dfc67436d0431acf9f7869bfdb7ab5b079ee432931a9d39b37319b76cf86c",
+      "label_scale": "MTS",
+      "label_source": "Routine nurse Original MTS; MTS 1 is a separate retrospective protocol modification",
+      "native_class_counts": {
+        "Emergent": 779,
+        "Very urgent": 9623,
+        "Urgent": 14151,
+        "Standard": 35908,
+        "Non urgent": 274
+      },
+      "population": "Pediatric emergency encounters, four hospitals in Netherlands, Portugal and UK",
+      "available_fields": [
+        "age",
+        "respiratory_rate",
+        "heart_rate",
+        "temperature",
+        "spo2",
+        "presenting_problem_category"
+      ],
+      "missing_raksha_fields": [
+        "systolic",
+        "diastolic",
+        "pain_score",
+        "mental_status",
+        "injury (dedicated binary field)",
+        "chief_complaint (free text)"
+      ],
+      "decision": "Candidate for separate native pediatric MTS research. Do not pool with adult expert KTAS.",
+      "limitations": [
+        "Pediatric population and native Manchester target; cannot pool into adult expert KTAS.",
+        "Vital-sign missingness 47.8-61.3%; one hospital has no respiratory-rate measurements.",
+        "Triage-selected positive discriminator nearly determines native label; exclude from primary intake-only prediction.",
+        "No established stable patient identity; unique release numbers are not proof of independent patients.",
+        "Keep all five native levels; literature results on merged classes do not demonstrate five-class KTAS accuracy."
+      ],
+      "training_performed": false,
+      "profile": "docs/MTS_DATASET_PROFILE.json",
+      "report": "docs/NEW_DATASET_SEARCH_2026_11_10.md"
+    },
+    {
+      "id": "kulkarni_2019_upmc_trauma_transfer",
+      "source_url": "https://doi.org/10.1371/journal.pone.0212201",
+      "data_url": "https://doi.org/10.6084/m9.figshare.7359527.v1",
+      "download_url": "https://ndownloader.figshare.com/files/13599545",
+      "access": "Open, CC BY 4.0",
+      "records_verified_from_release": 2592,
+      "columns_verified_from_release": 182,
+      "sha256": "9370fca935dcf2ef6b75c52f10e193dc18ec834a6b0f373bf64f97215d934fa2",
+      "label_scale": "Trauma-center transfer; not five-level urgency",
+      "decision": "Downloaded and profiled, not trained. Trauma transfer/referral research only, not five-level intake KTAS.",
+      "limitations": [
+        "Released rows do not equal the analyzed paper cohort; do not advertise paper screening encounters as training rows.",
+        "Repeated study IDs and missing age require a reviewed cohort and grouping protocol.",
+        "transfer and codedtransfer disagree; their definitions and timing need author/codebook clarification.",
+        "Discharge diagnoses, injury-severity scores and later outcomes are not approved intake predictors.",
+        "No directly usable full set of raw intake vitals and no five-level triage target."
+      ],
+      "training_performed": false,
+      "profile": "docs/UPMC_TRAUMA_DATASET_PROFILE.json"
+    },
+    {
+      "id": "morris_2020_edendale_trauma_sats",
+      "source_url": "https://data.mendeley.com/datasets/p96frd99xb/1",
+      "label_scale": "SATS",
+      "access": "Public record, CC BY 4.0; file retrieval unsuccessful in this environment",
+      "population": "Edendale trauma triage register, April 2018, 2019, 2020",
+      "records_verified_from_release": null,
+      "decision": "New narrow trauma candidate. Source page confirms SATS and injury mechanism; actual files, record count and vitals have not been verified. Not acquired or trained."
+    },
+    {
+      "id": "eckart_2018_multinational_news",
+      "source_url": "https://datadryad.org/dataset/doi:10.5061/dryad.d22q6vh",
+      "paper_url": "https://doi.org/10.1136/bmjopen-2018-024636",
+      "metadata_url": "https://datadryad.org/api/v2/datasets/doi%3A10.5061%2Fdryad.d22q6vh",
+      "records_documented": 1303,
+      "records_verified_from_release": null,
+      "access": "Public CC0 metadata and listed NEWS_datafile.xls; file endpoint returned 401/403",
+      "label_scale": "30-day mortality / ICU outcome, not documented as a five-level triage dataset",
+      "decision": "Potential separate deterioration-risk research; not a KTAS replacement. Not acquired or trained. Published abstract counts 54 deaths; majority survival accuracy would already exceed 95%, which does not measure triage quality."
+    },
+    {
+      "id": "saraiva_2022_covid_triage",
+      "source_url": "https://data.mendeley.com/datasets/9y28sc29f6/1",
+      "records_documented": 580,
+      "records_verified_from_release": null,
+      "access": "Public record, CC BY 4.0; file retrieval unsuccessful in this environment",
+      "label_scale": "Undocumented in source description",
+      "decision": "Small COVID-specific cohort; label definition, fields and files unverified. Not acquired or trained."
+    },
+    {
+      "id": "nedis_chang_2023_cohort",
+      "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10465866/",
+      "paper_doi": "10.1016/j.heliyon.2023.e19210",
+      "records_documented_study_cohort": 11952887,
+      "records_verified_from_release": null,
+      "sites_documented": 151,
+      "years": [
+        2016,
+        2017,
+        2018
+      ],
+      "population": "Adults at least 20 years, Korean EDs",
+      "label_scale": "Initial/final routine KTAS; published modelling target was KTAS revision",
+      "label_source": "Routine triage, not independent expert adjudication",
+      "documented_intake_fields": [
+        "age",
+        "systolic",
+        "diastolic",
+        "heart_rate",
+        "respiratory_rate",
+        "spo2",
+        "temperature",
+        "AVPU",
+        "disease_or_trauma",
+        "arrival_context"
+      ],
+      "unverified_extract_features": [
+        "pain_score",
+        "chief_complaint_text",
+        "stable_patient_linkage",
+        "exportable_site/time_grouping"
+      ],
+      "access": "Approved NEDIS/NEMC or author/institutional research request; no public patient file acquired",
+      "decision": "Strongest large same-scale access lead. Requires reviewed initial expert-label subset for the present expert-KTAS target; do not use final KTAS or initial KTAS as leaked truth/input.",
+      "training_performed": false
+    },
+    {
+      "id": "mc_med_1_0_1",
+      "source_url": "https://physionet.org/content/mc-med/1.0.1/",
+      "paper_url": "https://doi.org/10.1038/s41597-025-05419-5",
+      "records_documented": 118385,
+      "patients_documented": 70545,
+      "labelled_visits_documented": 117858,
+      "records_verified_from_release": null,
+      "class_counts_documented": {
+        "1": 1066,
+        "2": 27880,
+        "3": 77259,
+        "4": 10973,
+        "5": 680,
+        "unknown": 527
+      },
+      "label_scale": "ESI",
+      "label_source": "Routine triage",
+      "population": "Stanford adult monitored-bed ED visits, 2020-2022, single center",
+      "available_intake_features": [
+        "age",
+        "spo2",
+        "respiratory_rate",
+        "temperature (Celsius)",
+        "heart_rate",
+        "systolic",
+        "diastolic",
+        "chief_complaint"
+      ],
+      "missing_intake_features": [
+        "pain_score (later numeric observations are not intake)",
+        "mental_status",
+        "injury"
+      ],
+      "access": "PhysioNet credentialing, required training and project DUA",
+      "grouping": "Stable patient and encounter identifiers; provided patient-disjoint random and chronological splits",
+      "limitations": [
+        "Monitored-bed selection and pandemic-era single-US-hospital data.",
+        "Age perturbed by plus/minus two years and capped at 90.",
+        "Keep later numerics/outcomes separate from explicitly initial triage values."
+      ],
+      "decision": "Best new independent adult ESI external evaluation partner to MIMIC-IV-ED, after authorized access; not expert KTAS.",
+      "training_performed": false
+    },
+    {
+      "id": "pecarn_registry_2012_2021",
+      "source_url": "https://pecarn.org/datasets/",
+      "dictionary_url": "https://pecarn.org/wp-content/uploads/2026/02/PECARN-Registry-v1-PUD-Dataset-Specifications.xlsx",
+      "records_documented": 5831284,
+      "records_verified_from_release": null,
+      "documented_site_count": 12,
+      "dictionary_sha256": "16b58a3494b55f30e57ab877628bb8e912bb2277dbafe0d955b4e20a285bc720",
+      "label_scale": "ESI",
+      "population": "Pediatric/community ED registry, US, 2012-2021",
+      "available_dictionary_fields": [
+        "age_years/days",
+        "systolic",
+        "diastolic",
+        "heart_rate",
+        "respiratory_rate",
+        "temperature",
+        "repeated_pain_score",
+        "repeated_GCS",
+        "PersonID",
+        "VisitID",
+        "EDYear",
+        "EDMonth"
+      ],
+      "missing_fields": [
+        "spo2",
+        "chief_complaint_text",
+        "AVPU",
+        "dedicated_injury_indicator",
+        "hospital_id in public EDVISITS schema"
+      ],
+      "access": "Research data use agreement, investigator contact details and institutional IRB approval/exemption; no agreement executed",
+      "decision": "Strong large pediatric ESI research candidate after authorized access, with major intake feature/timing gaps; not adult expert-KTAS expansion.",
+      "limitations": [
+        "Vitals, pain and GCS have repeated time-from-door measurements; EDVISITS does not expose a triage-decision timestamp. Do not assume later assessments were available for initial triage.",
+        "PersonID and encounter/year keys documented; cross-year stability and site grouping in final approved files need review. No hospital/site ID is present in the public EDVISITS dictionary."
+      ],
+      "metadata_profile": "docs/PECARN_REGISTRY_METADATA_REVIEW.json",
+      "patient_data_acquired": false,
+      "training_performed": false
+    },
+    {
+      "id": "titco_i_v1",
+      "source_url": "https://github.com/titco/titco-I",
+      "data_url": "https://doi.org/10.5281/zenodo.7832819",
+      "records_documented": 16000,
+      "columns_documented": 193,
+      "records_verified_from_release": null,
+      "codebook_variable_rows_verified": 193,
+      "source_commit": "c76393e745eb098d10989500c03116f97383dced",
+      "access": "Public consortium full/sample CSVs; CC BY 4.0 plus source data-sharing policy",
+      "label_scale": "Trauma outcomes, no general five-level intake target identified",
+      "population": "Admitted trauma patients or deaths before admission, four urban Indian hospitals, 2013-2015",
+      "documented_initial_fields": [
+        "age",
+        "sbp_1",
+        "spo2_1",
+        "spo2_o2_1",
+        "rr_1",
+        "hr_1",
+        "gcs_t_1",
+        "gcs_e_1",
+        "gcs_v_1",
+        "gcs_m_1",
+        "injury_context",
+        "transport_context"
+      ],
+      "decision": "Useful Indian trauma auxiliary source for a separately defined target; no five-level KTAS replacement.",
+      "limitations": [
+        "Admitted trauma patients and deaths before admission at four urban Indian public hospitals; excludes isolated limb injury and dead-on-arrival.",
+        "First recorded after hospital arrival is not guaranteed pre-intervention or at community assessment.",
+        "Later lab, procedure, injury severity and outcome variables cannot be intake predictors.",
+        "Some vital zeros have explicit severe-physiology meanings in codebook; must not be silently replaced with normal or missing values.",
+        "GCS components are not an automatically interchangeable AVPU mental_status field.",
+        "Use whole cohort per source policy; additional permission for separate centre-specific use, especially outcomes/mortality."
+      ],
+      "metadata_profile": "docs/TITCO_I_METADATA_REVIEW.json",
+      "patient_data_acquired": false,
+      "training_performed": false
+    },
+    {
+      "id": "tnhsp_taei_research",
+      "source_url": "https://tnhsp.org/pages/view/TAEI_Application",
+      "records_verified_from_release": null,
+      "label_scale": "No explicit five-level urgency target documented",
+      "population": "Modified Tamil Nadu trauma registry research records",
+      "documented_fields": [
+        "age",
+        "injury_type",
+        "chief_complaint",
+        "triage_time",
+        "temperature",
+        "systolic",
+        "diastolic",
+        "respiratory_rate",
+        "spo2",
+        "GCS",
+        "referral_details"
+      ],
+      "access": "Dataset links lead to request forms; row count, exact transformation and licence unverified; research/non-operational purposes stated",
+      "decision": "Strong Indian referral-schema collaboration lead, not a verified KTAS training replacement.",
+      "patient_data_acquired": false,
+      "training_performed": false
+    },
+    {
+      "id": "tnhsp_108_research",
+      "source_url": "https://tnhsp.org/pages/view/108_Application",
+      "records_verified_from_release": null,
+      "label_scale": "Native triage priority/critical flag, taxonomy unverified",
+      "documented_fields": [
+        "age",
+        "sex",
+        "emergency_type",
+        "triage_priority",
+        "critical_flag",
+        "referral_hospitals",
+        "referral_reason",
+        "dispatch_transport_times"
+      ],
+      "access": "Request form; row count/licence/transformations unverified",
+      "decision": "Indian transport/referral research lead; listed fields lack full intake vitals.",
+      "patient_data_acquired": false,
+      "training_performed": false
+    },
+    {
+      "id": "rajasthan_assisted_telemedicine_2026",
+      "source_url": "https://doi.org/10.1016/j.pmedr.2026.103645",
+      "full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13659328/",
+      "records_documented": 8374,
+      "intervention_teleconsultations_documented": 4401,
+      "records_verified_from_release": null,
+      "label_scale": "Physician referral decisions, not established five-level acuity",
+      "population": "Rajasthan ASHA/ANM assisted community telemedicine",
+      "access": "Reasonable request plus ICMR-NIIRNCD institutional approval",
+      "decision": "Closest newly identified workflow collaboration lead; native referral/outcome evaluation rather than KTAS expansion.",
+      "limitations": [
+        "Repeated follow-up visits and few referrals.",
+        "Reported training-buffer technical accuracy is not independent clinical validation."
+      ],
+      "patient_data_acquired": false,
+      "training_performed": false
+    },
+    {
+      "id": "k_mimic_nationwide_2026",
+      "source_url": "https://khdp.net/database/data-search-detail/K-MIMIC-NATIONWIDE",
+      "icu_admissions_documented": 287274,
+      "patients_documented": 241805,
+      "records_verified_from_release": null,
+      "sites_documented": 10,
+      "label_scale": "ACUITY described as severity; KTAS equivalence unverified",
+      "population": "Korean ICU-selected cohort, 2001-2023; ED module covers linked critical-care arrivals",
+      "access": "Credentialed, IRB/DRB, signed DUA and secure platform",
+      "decision": "ICU research candidate; not a general ED cohort or established KTAS expansion. ICU admission count must not be presented as labelled ED rows.",
+      "patient_data_acquired": false,
+      "training_performed": false
+    },
+    {
+      "id": "safeicu_aiims",
+      "source_url": "https://safeicu.aiims.edu.in/project/safeicu/",
+      "patients_documented_lower_bound": 2500,
+      "records_verified_from_release": null,
+      "label_scale": "Pediatric ICU course/outcomes, not initial general urgency",
+      "access": "Credentialing, human-participant training and DUA",
+      "decision": "Indian pediatric deterioration research only; post-admission setting does not fit current community/intake triage.",
+      "patient_data_acquired": false,
+      "training_performed": false
+    },
+    {
+      "id": "icmr_covid_national_registry",
+      "source_url": "https://nhrdr.icmr.org.in/datasets/icmr-covid-19-national-clinical-registry-dataset",
+      "records_documented": 51781,
+      "sites_documented": 42,
+      "records_verified_from_release": null,
+      "label_scale": "COVID inpatient clinical outcomes",
+      "access": "Official repository provides query outputs rather than raw dataset",
+      "decision": "Disease-specific and raw patient training data unavailable; not current triage replacement.",
+      "patient_data_acquired": false,
+      "training_performed": false
+    },
+    {
+      "id": "pmr_bench_2026",
+      "source_url": "https://arxiv.org/abs/2601.13178",
+      "records_documented_unique_messages": 1569,
+      "records_verified_from_release": null,
+      "label_scale": "Six-level message urgency and pairwise comparisons",
+      "access": "Public Reddit/synthetic components described; real portal records proprietary; underlying released data licence not verified",
+      "decision": "Separate message-ranking task, no current vital-sign target match; do not mistake synthetic messages or model-derived labels for new independently adjudicated clinical encounters.",
+      "patient_data_acquired": false,
+      "training_performed": false
+    },
+    {
+      "id": "seesuwan_2024_lampang_esi",
+      "source_url": "https://doi.org/10.6084/m9.figshare.26232080.v1",
+      "paper_url": "https://www.preprints.org/manuscript/202408.0428/v1",
+      "metadata_url": "https://api.figshare.com/v2/articles/26232080",
+      "download_url": "https://ndownloader.figshare.com/files/47540435",
+      "download_name": "DatasetPredictTriage.xlsx",
+      "sha256": "eb5181a745e426cb28019824022565dc259115b691f20d7f82ffb45cfca82f4d",
+      "bytes": 4050395,
+      "records_verified_from_release": 45245,
+      "columns_verified_from_release": 19,
+      "age_16_plus_records": 42474,
+      "age_18_plus_records": 41638,
+      "class_counts_verified": {
+        "1": 4784,
+        "2": 25200,
+        "3": 10739,
+        "4": 3593,
+        "5": 929
+      },
+      "age_16_plus_class_counts": {
+        "1": 4688,
+        "2": 23540,
+        "3": 10200,
+        "4": 3213,
+        "5": 833
+      },
+      "label_scale": "ESI",
+      "label_source": "ROUTINE_NURSE_TRIAGE",
+      "access": "Direct public original workbook, CC BY 4.0; attribution and modification notice required",
+      "available_raksha_inputs": [
+        "age",
+        "spo2",
+        "respiratory_rate",
+        "temperature (source units must be documented)",
+        "heart_rate (pulse)",
+        "systolic",
+        "diastolic",
+        "pain_score (recording semantics need review)"
+      ],
+      "related_but_different_inputs": [
+        "GCS instead of AVPU",
+        "CBD complaint categories instead of free text"
+      ],
+      "absent_fields": [
+        "free-text chief complaint",
+        "AVPU",
+        "injury",
+        "patient identifier",
+        "encounter dates",
+        "site identifier"
+      ],
+      "exclude_before_timing_review": [
+        "ett",
+        "tt"
+      ],
+      "never_predictors": [
+        "order",
+        "triagelevel"
+      ],
+      "quality_flags": {
+        "pulse_equal_zero": 2,
+        "systolic_below_diastolic": 6,
+        "spo2_outside_0_to_100": 0,
+        "gcs_outside_3_to_15": 0,
+        "pain_outside_0_to_10": 0
+      },
+      "provenance_caution": "Figshare description claims collection 2026-01-01 to 2027-04-30 despite publication on 2024-08-05. Primary preprint methods state 2023-01-01 to 2024-04-30. Prefer paper methods but retain the source discrepancy; no dates were released to verify a temporal split.",
+      "count_caution": "The workbook contains 45,245 records, matching the primary preprint results. The repository description and abstract report 45,246, a difference of one.",
+      "population": "Single Thai ED, described as non-traumatic complete-case visits, mixed ages; restrict population explicitly",
+      "decision": "Downloaded, audited and trained 27 native-ESI configurations plus 41 candidate policies. Validation-selected ensemble reached 80.51% exact accuracy on 8,495 held-out adult encounters; 95% unmet. ESI5 recall is zero. Not pooled with expert KTAS or deployed.",
+      "profile": "docs/LAMPANG_DATASET_PROFILE.json",
+      "training_report": "docs/LAMPANG_BENCHMARK_REPORT.md",
+      "training_completed_on": "2026-11-11",
+      "native_test_metrics": {
+        "rows": 8495,
+        "accuracy": 0.8050618010594467,
+        "macro_f1": 0.5918189165228029,
+        "high_acuity_recall": 0.9227771873893021,
+        "within_one_level_accuracy": 0.9935256032960565
+      },
+      "best_neural_native_test_accuracy": 0.7899941141848146,
+      "exact_accuracy_95_met": false,
+      "serving_artifact_replaced": false
+    },
+    {
+      "id": "hansoti_2019_frere_sats",
+      "source_url": "https://datadryad.org/dataset/doi:10.5061/dryad.76854",
+      "paper_url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0193858",
+      "download_url": "https://datadryad.org/downloads/file_stream/35604",
+      "records_verified_from_release": null,
+      "access": "Public Dryad CC0 listing; official file endpoint returned HTTP 403 during this search",
+      "label_scale": "SATS documented by paper; released column not verified",
+      "label_source": "ROUTINE_TRIAGE",
+      "population": "Clinically stable conscious adult ED selection; trauma predominant",
+      "decision": "Potential auxiliary SATS audit only. Not downloaded; do not substitute published study participant counts for released rows. Patient identifiers and dates removed."
+    },
+    {
+      "id": "eicu_crd_demo_2_0_1",
+      "source_url": "https://physionet.org/content/eicu-crd-demo/2.0.1/",
+      "documented_size": "More than 2,500 ICU stays",
+      "records_verified_from_release": null,
+      "access": "Direct open demo, ODbL 1.0",
+      "label_scale": "No established general ED urgency target",
+      "decision": "Not selected for triage training: ICU population and missing target. No patient file acquired."
+    },
+    {
+      "id": "er_reason_1_1_0",
+      "source_url": "https://physionet.org/content/er-reason/1.1.0/",
+      "records_documented": 3984,
+      "patients_documented": 3437,
+      "notes_documented": 25174,
+      "records_verified_from_release": null,
+      "label_scale": "Arrival ESI documented; notes may contain later information",
+      "access": "Credentialing, CITI, data-use agreement and individual project review",
+      "decision": "New real clinical access lead, not immediate anonymous download. Smaller than MIMIC; complete structured intake-vital schema not established. Not acquired."
+    },
+    {
+      "id": "cardio_ml_2026",
+      "source_url": "https://data.mendeley.com/datasets/zfszfmpb82/1",
+      "records_documented": 574,
+      "records_verified_from_release": null,
+      "label_scale": "Triage scale not verified; principal annotations concern ECG",
+      "access": "Repository states CC BY 4.0; files hosted in linked external Drive folder, not acquired",
+      "decision": "Small cardiology-focused auxiliary lead; actual intake label and table schema unverified. Not selected over Lampang."
+    },
+    {
+      "id": "fedmml_ed_triage_synthetic",
+      "source_url": "https://huggingface.co/datasets/olaflaitinen/fedmml-ed-triage/blob/main/README.md",
+      "records_documented": 87234,
+      "real_patient_records": 0,
+      "label_scale": "Synthetic ESI-conditioned generation",
+      "access": "Dataset card states CC BY 4.0",
+      "decision": "Excluded as independent clinical training/evaluation evidence: entirely synthetic, physiology generated conditional on label. Not acquired."
+    }
+  ],
+  "not_training_records": [
+    {
+      "source_url": "https://www.who.int/publications/m/item/who-dataset-for-emergency-care",
+      "decision": "Useful collection dictionary; does not supply patient examples for training."
+    }
+  ],
+  "rules": [
+    "Do not mix ESI and KTAS because both use the numbers 1 to 5.",
+    "Do not replace missing observations with values from different people or infer undocumented clinical fields.",
+    "No outcomes, post-triage vitals, final diagnosis, treatment or resource use as intake predictors.",
+    "New population performance requires separate patient/site validation; a larger row count alone does not establish accuracy."
+  ],
+  "second_search_experiment_report": "docs/EXTERNAL_DATASET_RETRY_REPORT.md",
+  "neural_survey_report": "docs/NEURAL_ACTIVATION_OPTIMIZER_REPORT.md",
+  "latest_native_dataset_report": "docs/NHAMCS_EXPANDED_REPORT.md",
+  "additional_search_2026_11_09": [
+    {
+      "source_url": "https://doi.org/10.1371/journal.pone.0211769",
+      "candidate": "Copenhagen Triage Algorithm cohort",
+      "decision": "Not acquired: article requires Danish Data Protection Agency acceptance for patient-level records; linked Figshare files are supporting material."
+    },
+    {
+      "source_url": "https://doi.org/10.7910/DVN/7SOYC7",
+      "candidate": "Harvard prognostic emergency cohort",
+      "decision": "Metadata says CC0 but local API returned 403. Predictor timing and intake suitability not fully verified; not used."
+    },
+    {
+      "source_url": "https://huggingface.co/datasets/olaflaitinen/fedmml-ed-triage",
+      "candidate": "FedMML ED triage",
+      "decision": "Dataset card explicitly identifies synthetic clinical data; not chosen for real-patient accuracy evidence."
+    }
+  ],
+  "latest_accuracy_experiment": {
+    "reviewed_on": "2026-11-09",
+    "report": "docs/KTAS_ALTERNATIVE_REPORT.md",
+    "target": "ktas_expert",
+    "records": 1267,
+    "base_configurations": 11,
+    "completed_policies": 14,
+    "new_families": [
+      "additive spline logistic",
+      "mixed-distance neighbours",
+      "urgent-first hierarchical classifier",
+      "binned-vital and text Naive Bayes"
+    ],
+    "highest_observed_development_accuracy": 0.7204724409448819,
+    "training_selected_development_accuracy": 0.7007874015748031,
+    "complete_nested_selection_accuracy": 0.6819258089976322,
+    "target_95_reached": false,
+    "serving_model_promoted": false,
+    "interpretation": "Exploratory reused data; nested total improves by one correct case versus prior boosting procedure; no meaningful gain established."
+  },
+  "accuracy_experiment_history": [
+    {
+      "reviewed_on": "2026-11-09",
+      "report": "docs/KTAS_BOOSTING_REPORT.md",
+      "target": "ktas_expert",
+      "records": 1267,
+      "completed_policies": 8,
+      "families": [
+        "regularized XGBoost",
+        "neural network",
+        "fixed probability ensembles"
+      ],
+      "highest_observed_development_accuracy": 0.7362204724409449,
+      "training_selected_development_accuracy": 0.7204724409448819,
+      "complete_nested_selection_accuracy": 0.681136543014996,
+      "target_95_reached": false,
+      "serving_model_promoted": false,
+      "catboost_attempt": "Initial 74.02% development blend excluded after repeat Windows access violations when reloading its native checkpoint; cause unconfirmed."
+    }
+  ],
+  "latest_larger_dataset_experiment": {
+    "id": "cdc_nhamcs_2015_2022_expanded",
+    "reviewed_on": "2026-11-10",
+    "source_url": "https://www.cdc.gov/nchs/nhamcs/documentation/index.html",
+    "access": "Official CDC/NCHS public-use SAS archives",
+    "raw_records_verified": 144101,
+    "eligible_records_verified": 80148,
+    "label_scale": "NHAMCS_IMMEDR",
+    "target": "nhamcs_immediacy",
+    "feature_names": [
+      "age",
+      "spo2",
+      "respiratory_rate",
+      "temperature",
+      "heart_rate",
+      "systolic",
+      "diastolic",
+      "pain_score",
+      "reason_1",
+      "reason_2",
+      "reason_3",
+      "reason_4",
+      "reason_5"
+    ],
+    "years": [
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022
+    ],
+    "expanded_final_training_visits": 71737,
+    "recent_control_final_training_visits": 27620,
+    "evaluation_visits": 8411,
+    "selected_expanded_accuracy": 0.6132445606943289,
+    "selected_recent_accuracy": 0.6103911544406135,
+    "selected_expanded_immediate_emergent_recall": 0.195,
+    "target_95_reached": false,
+    "data_sha256": "3c44c42d3a74e11744a138c230480afd2c30d21ca43734ac1f5094a735e5b6fa",
+    "decision": "Trained six base models/nine policies in each history regime. Only a small accuracy change with lower high-acuity recall; no KTAS transfer or serving promotion. Evaluation year previously inspected.",
+    "report": "docs/NHAMCS_EXPANDED_REPORT.md",
+    "limitations": [
+      "Native CDC urgency includes rescaled 3/4-level hospital systems; not expert KTAS or guaranteed ESI.",
+      "Native reason codes require coded inputs that the current RAKSHA form does not supply.",
+      "No stable patient IDs or established cross-year hospital identity.",
+      "Historical US visits and survey sampling do not validate Indian community-care performance."
+    ]
+  },
+  "additional_search_2026_11_10": [
+    {
+      "candidate": "Gu et al. Chinese emergency triage cohort",
+      "source_url": "https://doi.org/10.1186/s12873-026-01489-9",
+      "records_documented_cleaned": 113302,
+      "decision": "Author reasonable request; public patient-level download not established. Not acquired."
+    },
+    {
+      "candidate": "Hinson et al. Brazilian ESI cohort",
+      "source_url": "https://doi.org/10.1186/s12245-017-0161-8",
+      "records_documented": 96071,
+      "decision": "Limited deidentified records require written request and participating institutional review boards. Reference classification uses retrospective encounter knowledge. Not acquired."
+    },
+    {
+      "candidate": "Malaysian multimodal emergency triage study",
+      "source_url": "https://arxiv.org/abs/2607.16662",
+      "records_documented": 11102,
+      "decision": "Located primary paper, but a public patient-level data release was not established; no training records acquired."
+    }
+  ],
+  "latest_search_report": "docs/BEST_DATASET_RECOMMENDATION.md",
+  "best_dataset_review": {
+    "reviewed_on": "2026-11-10",
+    "criteria": [
+      "target_and_label_provenance",
+      "population_and_setting",
+      "prediction_time_availability",
+      "eleven_input_coverage",
+      "missingness_and_rare_classes",
+      "patient_site_time_grouping",
+      "access_and_reuse",
+      "real_independent_records",
+      "evaluation_design"
+    ],
+    "current_expert_ktas": "moon_2019_expert_ktas",
+    "large_ktas_access_lead": "nedis_chang_2023_cohort",
+    "adult_native_esi_training": "mimic_iv_ed_2_2",
+    "adult_external_esi_evaluation": "mc_med_1_0_1",
+    "large_pediatric_access_lead": "pecarn_registry_2012_2021",
+    "public_indian_trauma_auxiliary": "titco_i_v1",
+    "indian_community_collaboration": [
+      "rajasthan_assisted_telemedicine_2026",
+      "tnhsp_taei_research"
+    ],
+    "new_patient_records_acquired": false,
+    "training_performed": false,
+    "accuracy_improvement_established": false
+  },
+  "latest_followup_report": "docs/FREE_DATASET_SEARCH_2026_11_10.md"
+}

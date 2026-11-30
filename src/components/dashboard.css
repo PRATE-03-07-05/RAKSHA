@@ -1,0 +1,169 @@
+.dashboard-header {
+  --dashboard-surface: #ffedcf;
+  --dashboard-border: #ebc287;
+  --dashboard-ink: var(--color-brand-950);
+  --dashboard-muted: var(--color-brand-800);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
+  overflow: hidden;
+  border: 1px solid var(--dashboard-border);
+  border-radius: 1.25rem;
+  background: var(--dashboard-surface);
+  color: var(--dashboard-ink);
+}
+
+.dashboard-header[data-role="ANM"] {
+  --dashboard-surface: #f7e7e4;
+  --dashboard-border: #e0bdb4;
+  --dashboard-muted: #6f483f;
+}
+
+.dashboard-header[data-role="PHC_STAFF"] {
+  --dashboard-surface: #f7e7d2;
+  --dashboard-border: #e5c4a1;
+  --dashboard-muted: #705133;
+}
+
+.dashboard-header[data-role="PHC_DOCTOR"] {
+  --dashboard-surface: #f8efe2;
+  --dashboard-border: #e7d1b8;
+  --dashboard-muted: #6d513c;
+}
+
+.dashboard-header[data-role="CHC_DOCTOR"] {
+  --dashboard-surface: #f7e5d8;
+  --dashboard-border: #e5c2a8;
+  --dashboard-muted: #714b35;
+}
+
+.dashboard-header[data-role="SPECIALIST"] {
+  --dashboard-surface: #efe8ed;
+  --dashboard-border: #dbbecd;
+  --dashboard-muted: #64485a;
+}
+
+.dashboard-header[data-role="DISTRICT_ADMIN"] {
+  --dashboard-surface: var(--color-brand-950);
+  --dashboard-border: var(--color-brand-800);
+  --dashboard-ink: var(--color-paper);
+  --dashboard-muted: var(--color-brand-200);
+
+  grid-template-columns: minmax(0, 1fr) minmax(0, 34%);
+}
+
+.dashboard-header[data-role="PATIENT"] {
+  --dashboard-surface: #fae8dd;
+  --dashboard-border: #ecc4af;
+  --dashboard-muted: #754937;
+}
+
+.dashboard-header__copy {
+  align-self: center;
+  padding: clamp(1.125rem, 3vw, 2rem);
+}
+
+.dashboard-header__context {
+  color: var(--dashboard-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.dashboard-header__title {
+  margin-top: 0.375rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.6vw, 2.625rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-header[data-role="PATIENT"] .dashboard-header__title {
+  font-family: var(--font-editorial);
+  font-size: clamp(2.375rem, 4.4vw, 3.625rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.dashboard-header__art {
+  position: relative;
+  min-height: 11rem;
+  overflow: hidden;
+  background: var(--dashboard-border);
+}
+
+.dashboard-header__art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+}
+
+.dashboard-header[data-role="ANM"] .dashboard-header__art img {
+  object-position: center 25%;
+}
+
+.dashboard-header[data-role="CHC_DOCTOR"] .dashboard-header__art img {
+  object-position: center 32%;
+}
+
+.dashboard-header[data-compact] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 30%);
+  border-inline-start: 4px solid var(--color-brand-500);
+}
+
+.dashboard-header[data-compact] .dashboard-header__copy {
+  padding-block: 1.25rem;
+}
+
+.dashboard-header[data-compact] .dashboard-header__art {
+  min-height: 0;
+  margin: 0.625rem;
+  border-radius: 0.75rem;
+}
+
+.dashboard-header__detail {
+  color: var(--dashboard-muted);
+}
+
+.dashboard-action {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 0.625rem;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  transition: background-color 150ms;
+}
+
+.dashboard-action:focus-visible {
+  outline-color: var(--dashboard-ink);
+}
+
+@media (max-width: 639px) {
+  .dashboard-header,
+  .dashboard-header[data-role="DISTRICT_ADMIN"],
+  .dashboard-header[data-compact] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-header__art {
+    min-height: 0;
+    aspect-ratio: 2.8;
+  }
+
+  .dashboard-header[data-role="ANM"] .dashboard-header__art {
+    aspect-ratio: 2.35;
+  }
+
+  .dashboard-header[data-compact] .dashboard-header__art {
+    aspect-ratio: 3.5;
+    margin: 0 0.625rem 0.625rem;
+  }
+}

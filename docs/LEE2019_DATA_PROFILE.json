@@ -1,0 +1,37 @@
+{
+  "reviewed_on": "2026-11-03",
+  "source_url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0216519",
+  "data_url": "https://doi.org/10.6084/m9.figshare.8044793",
+  "license": "CC BY 4.0",
+  "sha256": "a6efd77c8af470785aabc192cdebcc9945bc58cca9194a7f5d749585fef2cec6",
+  "rows": 16716,
+  "columns": [
+    "Group",
+    "KTAS Level",
+    "Non-medical \nproblem",
+    "Complaint \ncategory",
+    "Sex",
+    "Age",
+    "Mode of arrival",
+    "From arrival \nto registration",
+    "ED LOS",
+    "Acute area\nregistration",
+    "Emergency \nprocedure",
+    "Emergency \noperation",
+    "Hospitalization",
+    "ICU admission",
+    "7-day mortality"
+  ],
+  "class_counts": {
+    "1": 167,
+    "2": 2509,
+    "3": 8776,
+    "4": 4217,
+    "5": 1047
+  },
+  "age_range": [
+    16,
+    102
+  ],
+  "pooled_into_training": false
+}

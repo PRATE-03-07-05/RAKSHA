@@ -41,18 +41,49 @@ export interface Vitals {
   device?: string;
 }
 
-export interface TriageFactor { label: string; detail: string; severity: "info" | "warn" | "high" | "critical"; }
+export interface TriageFactor { code?: string; label: string; detail: string; severity: "info" | "warn" | "high" | "critical"; }
+export type MentalStatus = "ALERT" | "VOICE" | "PAIN" | "UNRESPONSIVE" | "UNKNOWN";
+export type Presence = "YES" | "NO" | "UNKNOWN";
+export interface LampangIntake {
+  gcs?: number;
+  sex?: string;
+  complaint_code?: string;
+  carrier?: string;
+  transport?: string;
+  shift?: string;
+}
+
+export interface LampangDecision {
+  status: "RESEARCH_ESTIMATE" | "CLINICIAN_REVIEW";
+  level: number | null;
+  confidence: number | null;
+  reason?: string | null;
+  version: string;
+}
+
 export interface Assessment {
   id: string; patientId: string; workerId: string; workerName: string; role: Role; ts: number;
-  inputs: { symptoms: string[]; sys?: number; dia?: number; temp?: number; spo2?: number; hr?: number; rr?: number; age: number; pregnant?: boolean; conditions: string[]; severity: string };
+  inputs: { symptoms: string[]; sys?: number; dia?: number; temp?: number; spo2?: number; hr?: number; rr?: number; age: number; pregnant?: boolean; conditions: string[]; severity?: string; chiefComplaint?: string; painScore?: number; painPresent?: Presence; mentalStatus?: MentalStatus; injury?: Presence; researchModel?: "KTAS" | "LAMPANG_ESI"; esiIntake?: LampangIntake };
   level: RiskLevel; factors: TriageFactor[]; recommendation: string; version: string;
   confirmed: boolean; confirmedBy?: string; confirmedAt?: number;
   /** Decision-support engine that produced this result (server-reported). */
   mode?: "ML_MODEL" | "RULE_BASED_FALLBACK" | "OFFLINE_PROVISIONAL";
   /** P(predicted class) when an ML model served the request. */
   confidence?: number;
+  ktasLevel?: number;
+  ktasProbabilities?: Record<string, number>;
+  esi?: LampangDecision;
+  modelName?: string;
+  modelFamily?: "CLASSICAL_ML" | "NEURAL_NETWORK";
+  modelVersion?: string;
+  modelFeatures?: string[];
+  missingFeatures?: string[];
+  modelFactors?: TriageFactor[];
+  fallbackReason?: string;
   /** True while captured offline — the server re-evaluates on sync. */
   pendingSync?: boolean;
+  /** Links a server assessment to its replaced, provisional local result. */
+  replacesLocalId?: string;
 }
 
 export interface Consultation {
@@ -160,6 +191,8 @@ export interface SyncOp {
   /** Sync-batch fields (mirrors backend SyncOpIn) — set for queueable ops. */
   operation?: "create" | "update";
   payload?: Record<string, unknown>;
+  ownerId?: string;
+  retryable?: boolean;
 }
 
 export interface DB {

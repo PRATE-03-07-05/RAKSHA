@@ -1,0 +1,6 @@
+# Optional isolated research environment; no backend serving dependency changes.
+-r requirements-optimization.txt
+catboost==1.2.10
+xgboost==3.4.1
+graphviz==0.21
+plotly==7.1.0
