@@ -1,0 +1,823 @@
+{
+  "schema_version": "ktas-v1",
+  "target_name": "ktas_expert",
+  "classes": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+  ],
+  "feature_names": [
+    "age",
+    "respiratory_rate",
+    "temperature",
+    "heart_rate"
+  ],
+  "model_name": "logistic_regression",
+  "model_version": "2.0.0",
+  "trained_at": "2026-11-03T14:15:30.007380+00:00",
+  "sklearn_version": "1.8.0",
+  "dataset": {
+    "source": "Moon et al. (2019), PLOS ONE, doi:10.1371/journal.pone.0216972",
+    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0216972",
+    "license": "CC BY 4.0",
+    "sha256": "0ba41e72d35bc5652c68f431a2db7881ebd879439650374a9fce04485c05d111",
+    "rows": 1267,
+    "seed": 42,
+    "class_counts": {
+      "1": 26,
+      "2": 220,
+      "3": 487,
+      "4": 459,
+      "5": 75
+    },
+    "missing_counts": {
+      "age": 0,
+      "spo2": 697,
+      "respiratory_rate": 22,
+      "temperature": 18,
+      "heart_rate": 20
+    },
+    "temperature_unit": "Celsius interpretation; released codebook does not explicitly state unit"
+  },
+  "python_version": "3.14.0",
+  "majority_baseline": {
+    "accuracy": 0.3858,
+    "macro_f1": 0.1114,
+    "urgent_recall_levels_1_2": 0.0,
+    "undertriage_rate": 0.1929,
+    "ordinal_mae": 0.6929,
+    "quadratic_weighted_kappa": 0.0,
+    "per_class": {
+      "1": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "recall_95_ci": [
+          -0.0,
+          0.4345
+        ],
+        "f1": 0.0,
+        "support": 5
+      },
+      "2": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "recall_95_ci": [
+          0.0,
+          0.0803
+        ],
+        "f1": 0.0,
+        "support": 44
+      },
+      "3": {
+        "precision": 0.3858,
+        "recall": 1.0,
+        "recall_95_ci": [
+          0.9623,
+          1.0
+        ],
+        "f1": 0.5568,
+        "support": 98
+      },
+      "4": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "recall_95_ci": [
+          -0.0,
+          0.0401
+        ],
+        "f1": 0.0,
+        "support": 92
+      },
+      "5": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "recall_95_ci": [
+          -0.0,
+          0.2039
+        ],
+        "f1": 0.0,
+        "support": 15
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "matrix": [
+        [
+          0,
+          0,
+          5,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          44,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          98,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          92,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          15,
+          0,
+          0
+        ]
+      ]
+    },
+    "multiclass_brier_score": 1.2283,
+    "log_loss": 22.137,
+    "probabilities_calibrated": false
+  },
+  "feature_set": "without_spo2",
+  "cv_results": {
+    "logistic_regression/five_vitals": {
+      "mean": 0.3812,
+      "std": 0.0213,
+      "features": [
+        "age",
+        "spo2",
+        "respiratory_rate",
+        "temperature",
+        "heart_rate"
+      ]
+    },
+    "random_forest/five_vitals": {
+      "mean": 0.2768,
+      "std": 0.0254,
+      "features": [
+        "age",
+        "spo2",
+        "respiratory_rate",
+        "temperature",
+        "heart_rate"
+      ]
+    },
+    "hist_gradient_boosting/five_vitals": {
+      "mean": 0.3224,
+      "std": 0.0441,
+      "features": [
+        "age",
+        "spo2",
+        "respiratory_rate",
+        "temperature",
+        "heart_rate"
+      ]
+    },
+    "logistic_regression/without_spo2": {
+      "mean": 0.3883,
+      "std": 0.0386,
+      "features": [
+        "age",
+        "respiratory_rate",
+        "temperature",
+        "heart_rate"
+      ]
+    },
+    "random_forest/without_spo2": {
+      "mean": 0.2715,
+      "std": 0.0426,
+      "features": [
+        "age",
+        "respiratory_rate",
+        "temperature",
+        "heart_rate"
+      ]
+    },
+    "hist_gradient_boosting/without_spo2": {
+      "mean": 0.3315,
+      "std": 0.0364,
+      "features": [
+        "age",
+        "respiratory_rate",
+        "temperature",
+        "heart_rate"
+      ]
+    }
+  },
+  "test_metrics": {
+    "accuracy": 0.2283,
+    "macro_f1": 0.2005,
+    "urgent_recall_levels_1_2": 0.6531,
+    "undertriage_rate": 0.3268,
+    "ordinal_mae": 1.2874,
+    "quadratic_weighted_kappa": 0.201,
+    "per_class": {
+      "1": {
+        "precision": 0.0462,
+        "recall": 0.6,
+        "recall_95_ci": [
+          0.2307,
+          0.8824
+        ],
+        "f1": 0.0857,
+        "support": 5
+      },
+      "2": {
+        "precision": 0.2549,
+        "recall": 0.2955,
+        "recall_95_ci": [
+          0.1816,
+          0.4422
+        ],
+        "f1": 0.2737,
+        "support": 44
+      },
+      "3": {
+        "precision": 0.2917,
+        "recall": 0.0714,
+        "recall_95_ci": [
+          0.035,
+          0.1402
+        ],
+        "f1": 0.1148,
+        "support": 98
+      },
+      "4": {
+        "precision": 0.5536,
+        "recall": 0.337,
+        "recall_95_ci": [
+          0.2486,
+          0.4383
+        ],
+        "f1": 0.4189,
+        "support": 92
+      },
+      "5": {
+        "precision": 0.069,
+        "recall": 0.2667,
+        "recall_95_ci": [
+          0.109,
+          0.5195
+        ],
+        "f1": 0.1096,
+        "support": 15
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "matrix": [
+        [
+          3,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          14,
+          13,
+          5,
+          6,
+          6
+        ],
+        [
+          31,
+          20,
+          7,
+          16,
+          24
+        ],
+        [
+          14,
+          12,
+          11,
+          31,
+          24
+        ],
+        [
+          3,
+          4,
+          1,
+          3,
+          4
+        ]
+      ]
+    },
+    "multiclass_brier_score": 0.8074,
+    "log_loss": 1.5654,
+    "probabilities_calibrated": false
+  },
+  "site_holdout_metrics": {
+    "1": {
+      "accuracy": 0.1875,
+      "macro_f1": 0.1719,
+      "urgent_recall_levels_1_2": 0.3605,
+      "undertriage_rate": 0.625,
+      "ordinal_mae": 1.2515,
+      "quadratic_weighted_kappa": 0.1714,
+      "per_class": {
+        "1": {
+          "precision": 0.0784,
+          "recall": 0.2857,
+          "recall_95_ci": [
+            0.1172,
+            0.5465
+          ],
+          "f1": 0.1231,
+          "support": 14
+        },
+        "2": {
+          "precision": 0.1948,
+          "recall": 0.2083,
+          "recall_95_ci": [
+            0.1305,
+            0.3157
+          ],
+          "f1": 0.2013,
+          "support": 72
+        },
+        "3": {
+          "precision": 0.3333,
+          "recall": 0.0481,
+          "recall_95_ci": [
+            0.0284,
+            0.0806
+          ],
+          "f1": 0.0841,
+          "support": 270
+        },
+        "4": {
+          "precision": 0.4074,
+          "recall": 0.2391,
+          "recall_95_ci": [
+            0.1926,
+            0.2928
+          ],
+          "f1": 0.3014,
+          "support": 276
+        },
+        "5": {
+          "precision": 0.0864,
+          "recall": 0.5536,
+          "recall_95_ci": [
+            0.4241,
+            0.6761
+          ],
+          "f1": 0.1494,
+          "support": 56
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "matrix": [
+          [
+            4,
+            6,
+            1,
+            2,
+            1
+          ],
+          [
+            6,
+            15,
+            11,
+            15,
+            25
+          ],
+          [
+            20,
+            36,
+            13,
+            67,
+            134
+          ],
+          [
+            18,
+            14,
+            10,
+            66,
+            168
+          ],
+          [
+            3,
+            6,
+            4,
+            12,
+            31
+          ]
+        ]
+      },
+      "multiclass_brier_score": 0.9541,
+      "log_loss": 1.8381,
+      "probabilities_calibrated": false
+    },
+    "2": {
+      "accuracy": 0.1399,
+      "macro_f1": 0.1201,
+      "urgent_recall_levels_1_2": 0.675,
+      "undertriage_rate": 0.3178,
+      "ordinal_mae": 1.5026,
+      "quadratic_weighted_kappa": 0.1442,
+      "per_class": {
+        "1": {
+          "precision": 0.0252,
+          "recall": 0.5,
+          "recall_95_ci": [
+            0.2538,
+            0.7462
+          ],
+          "f1": 0.048,
+          "support": 12
+        },
+        "2": {
+          "precision": 0.1807,
+          "recall": 0.1014,
+          "recall_95_ci": [
+            0.0624,
+            0.1605
+          ],
+          "f1": 0.1299,
+          "support": 148
+        },
+        "3": {
+          "precision": 0.1818,
+          "recall": 0.0092,
+          "recall_95_ci": [
+            0.0025,
+            0.033
+          ],
+          "f1": 0.0175,
+          "support": 217
+        },
+        "4": {
+          "precision": 0.4219,
+          "recall": 0.2951,
+          "recall_95_ci": [
+            0.2338,
+            0.3648
+          ],
+          "f1": 0.3473,
+          "support": 183
+        },
+        "5": {
+          "precision": 0.0336,
+          "recall": 0.2105,
+          "recall_95_ci": [
+            0.0851,
+            0.4333
+          ],
+          "f1": 0.058,
+          "support": 19
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "matrix": [
+          [
+            6,
+            2,
+            0,
+            0,
+            4
+          ],
+          [
+            85,
+            15,
+            2,
+            17,
+            29
+          ],
+          [
+            92,
+            32,
+            2,
+            48,
+            43
+          ],
+          [
+            53,
+            31,
+            6,
+            54,
+            39
+          ],
+          [
+            2,
+            3,
+            1,
+            9,
+            4
+          ]
+        ]
+      },
+      "multiclass_brier_score": 0.8396,
+      "log_loss": 1.6616,
+      "probabilities_calibrated": false
+    }
+  },
+  "site_holdout_note": "Exploratory site transfer after random-split selection; not fully independent external validation.",
+  "global_feature_weights": {
+    "age": 0.09128663633119882,
+    "respiratory_rate": 0.06820454364341053,
+    "temperature": 0.011019979779868572,
+    "heart_rate": 0.026506752612242945
+  },
+  "split": {
+    "train_rows": 1013,
+    "test_rows": 254,
+    "test_source_rows": [
+      137,
+      1189,
+      1089,
+      790,
+      1268,
+      651,
+      308,
+      921,
+      15,
+      440,
+      131,
+      369,
+      827,
+      814,
+      533,
+      449,
+      116,
+      874,
+      1113,
+      534,
+      1260,
+      829,
+      1206,
+      648,
+      427,
+      476,
+      91,
+      701,
+      233,
+      1167,
+      148,
+      1233,
+      1180,
+      779,
+      613,
+      1214,
+      1041,
+      844,
+      611,
+      81,
+      689,
+      691,
+      776,
+      794,
+      1207,
+      1124,
+      1238,
+      1002,
+      1200,
+      144,
+      155,
+      732,
+      92,
+      110,
+      538,
+      697,
+      1007,
+      1141,
+      136,
+      250,
+      434,
+      94,
+      633,
+      348,
+      875,
+      213,
+      439,
+      787,
+      573,
+      325,
+      1230,
+      1199,
+      1071,
+      493,
+      232,
+      489,
+      996,
+      1013,
+      304,
+      501,
+      181,
+      288,
+      837,
+      1082,
+      529,
+      1030,
+      617,
+      539,
+      660,
+      1250,
+      569,
+      626,
+      1014,
+      570,
+      567,
+      832,
+      420,
+      1177,
+      9,
+      577,
+      868,
+      1254,
+      256,
+      1025,
+      1112,
+      279,
+      686,
+      702,
+      525,
+      1215,
+      1183,
+      471,
+      363,
+      54,
+      445,
+      1224,
+      584,
+      381,
+      775,
+      975,
+      127,
+      552,
+      789,
+      1035,
+      795,
+      526,
+      674,
+      574,
+      450,
+      209,
+      1098,
+      718,
+      557,
+      1256,
+      271,
+      961,
+      215,
+      69,
+      995,
+      1022,
+      467,
+      77,
+      151,
+      792,
+      550,
+      297,
+      698,
+      897,
+      32,
+      1182,
+      378,
+      390,
+      239,
+      368,
+      1265,
+      473,
+      631,
+      822,
+      107,
+      383,
+      370,
+      866,
+      1208,
+      1003,
+      1235,
+      16,
+      421,
+      152,
+      754,
+      298,
+      464,
+      1045,
+      551,
+      1088,
+      1052,
+      1159,
+      1149,
+      1067,
+      774,
+      503,
+      963,
+      1211,
+      1092,
+      443,
+      392,
+      2,
+      150,
+      969,
+      865,
+      512,
+      268,
+      804,
+      665,
+      629,
+      3,
+      90,
+      1108,
+      596,
+      338,
+      901,
+      329,
+      336,
+      72,
+      166,
+      815,
+      350,
+      816,
+      1079,
+      337,
+      1157,
+      1221,
+      480,
+      245,
+      277,
+      959,
+      44,
+      498,
+      371,
+      319,
+      1244,
+      1184,
+      540,
+      554,
+      191,
+      928,
+      1266,
+      362,
+      229,
+      885,
+      242,
+      1115,
+      1131,
+      1051,
+      253,
+      486,
+      711,
+      1118,
+      518,
+      1012,
+      830,
+      86,
+      1056,
+      981,
+      763,
+      1179,
+      849,
+      680,
+      515,
+      544,
+      1023,
+      761,
+      892,
+      272,
+      182
+    ]
+  },
+  "limitations": [
+    "Research only; no Indian community-care validation.",
+    "No stable patient ID; random split cannot prove patient independence.",
+    "Probabilities are uncalibrated model scores.",
+    "KTAS levels are not mapped to RAKSHA workflow risk.",
+    "Pregnancy-specific performance is not established."
+  ]
+}

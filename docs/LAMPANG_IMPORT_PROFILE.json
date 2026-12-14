@@ -1,0 +1,132 @@
+{
+  "source_rows": 45245,
+  "eligible_rows": 42474,
+  "excluded_under_16_or_invalid_age": 2771,
+  "quality_counts": {
+    "age_invalid_to_missing": 0,
+    "spo2_invalid_to_missing": 0,
+    "respiratory_rate_invalid_to_missing": 0,
+    "temperature_invalid_to_missing": 0,
+    "heart_rate_invalid_to_missing": 0,
+    "systolic_invalid_to_missing": 0,
+    "diastolic_invalid_to_missing": 0,
+    "pain_score_invalid_to_missing": 0,
+    "gcs_invalid_to_missing": 0,
+    "contradictory_bp_pairs_to_missing": 4
+  },
+  "class_counts": {
+    "1": 4688,
+    "2": 23540,
+    "3": 10200,
+    "4": 3213,
+    "5": 833
+  },
+  "input_groups": 42473,
+  "zero_pulse_preserved": 2,
+  "created_utc": "2026-11-11T16:42:12.270736+00:00",
+  "source_url": "https://doi.org/10.6084/m9.figshare.26232080.v1",
+  "source_sha256": "eb5181a745e426cb28019824022565dc259115b691f20d7f82ffb45cfca82f4d",
+  "native_csv_sha256": "8f0a73728983efccdb0e40c786ca5cdd0dbda9ac5957aef6d5e8237dc17e824b",
+  "target": "lampang_esi",
+  "label_scale": "ESI",
+  "label_source": "ROUTINE_NURSE_TRIAGE",
+  "license": "CC BY 4.0",
+  "schema_version": "lampang-native-esi-v1",
+  "feature_sets": {
+    "core": [
+      "age",
+      "spo2",
+      "respiratory_rate",
+      "temperature",
+      "heart_rate",
+      "systolic",
+      "diastolic",
+      "pain_score"
+    ],
+    "clinical": [
+      "age",
+      "spo2",
+      "respiratory_rate",
+      "temperature",
+      "heart_rate",
+      "systolic",
+      "diastolic",
+      "pain_score",
+      "gcs",
+      "sex",
+      "complaint_code"
+    ],
+    "workflow": [
+      "age",
+      "spo2",
+      "respiratory_rate",
+      "temperature",
+      "heart_rate",
+      "systolic",
+      "diastolic",
+      "pain_score",
+      "gcs",
+      "sex",
+      "complaint_code",
+      "carrier",
+      "transport",
+      "shift"
+    ]
+  },
+  "split_seed": 20261111,
+  "partitions": {
+    "train": {
+      "rows": 25484,
+      "sha256": "0a28bb0c21ff8d52d99d7534b0fc41fce521514b4cda19113091e39ba8c3ed1f",
+      "groups": 25484,
+      "class_counts": {
+        "1": 2812,
+        "2": 14124,
+        "3": 6120,
+        "4": 1928,
+        "5": 500
+      }
+    },
+    "validation": {
+      "rows": 8495,
+      "sha256": "9453f0a5464919b599ac3e2b7397b950f488e0565e44349d9e509203ff3f3637",
+      "groups": 8494,
+      "class_counts": {
+        "1": 938,
+        "2": 4708,
+        "3": 2040,
+        "4": 642,
+        "5": 167
+      }
+    },
+    "test": {
+      "rows": 8495,
+      "sha256": "e3cab458a15a9d83b5c50946f5548520074db63e03a2db548e405ba68e1ccffb",
+      "groups": 8495,
+      "class_counts": {
+        "1": 938,
+        "2": 4708,
+        "3": 2040,
+        "4": 643,
+        "5": 166
+      }
+    }
+  },
+  "partition_policy": "Approximately 60/20/20 train/validation/test, stratified by native ESI and grouped by core intake signature",
+  "excluded_source_columns": [
+    "order (metadata only)",
+    "triagelevel (target only)",
+    "map (recompute from cleaned BP)",
+    "ett",
+    "tt"
+  ],
+  "decisions": [
+    "Age 16+ cohort matches existing RAKSHA research boundary; no unique-patient claim.",
+    "All eligible rows retained, including anomalous/missing measurements and duplicate encounters.",
+    "Complete-case source selection precedes this import; zero empty cells does not prove representative missingness.",
+    "GCS and CBD remain native fields; no GCS-to-AVPU or ESI-to-KTAS conversion.",
+    "Temperature interpreted as Celsius from source values and paper; no Fahrenheit conversion.",
+    "No dates or patient identifiers: random grouped internal evaluation is not independent clinical validation.",
+    "Paper methods say 2023-2024, repository says 2026-2027; collection-date discrepancy retained."
+  ]
+}

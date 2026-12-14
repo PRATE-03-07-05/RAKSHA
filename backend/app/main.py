@@ -12,7 +12,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, TimeoutError as PoolTimeout
 
 from . import __version__
 from .config import get_settings
@@ -54,13 +54,20 @@ async def integrity_handler(_: Request, exc: IntegrityError):
     return JSONResponse(status_code=409, content={"detail": "Conflict: unique constraint violation"})
 
 
+@app.exception_handler(PoolTimeout)
+async def database_busy(_: Request, exc: PoolTimeout):
+    return JSONResponse(status_code=503, content={"detail": "Database busy. Try again shortly."},
+                        headers={"Retry-After": "2"})
+
+
 @app.exception_handler(RequestValidationError)
 async def validation_handler(request: Request, exc: RequestValidationError):
     """Standard 422 response — plus server-side field-level detail so
     contract mismatches are diagnosable from the logs alone."""
     logging.getLogger("raksha.api").warning(
         "Request validation failed: %s %s -> %s",
-        request.method, request.url.path, exc.errors(),
+        request.method, getattr(request.scope.get("route"), "path", "(unmatched)"),
+        [(e["loc"], e["type"]) for e in exc.errors()],
     )
     return JSONResponse(status_code=422, content={"detail": jsonable_encoder(exc.errors())})
 

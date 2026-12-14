@@ -3,49 +3,60 @@ import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Users, Signpost, HeartPulse, Siren, CheckCircle2, ClipboardList, Building2,
-  AlertTriangle, Timer, ArrowRight, Search, RotateCcw, Server, ShieldCheck,
+  AlertTriangle, Timer, ArrowRight, Search, Server, ShieldCheck,
   BedDouble, Wind, FlaskConical, Pill as PillIcon, Stethoscope, MapPin,
 } from "lucide-react";
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
   BarChart, Bar, PieChart, Pie, Cell, Legend,
 } from "recharts";
-import { api, resetDB, facilityName } from "../store/backend";
+import { api, facilityName } from "../store/backend";
 import { useAuth, useApi, useI18n, useToast } from "../store/providers";
 import { Card, StatCard, Pill, Btn, Spinner, EmptyState, SectionHead, AvailBadge, Input, Select, KV, RefStatusBadge, Banner } from "../components/ui";
 import { isOverdue } from "../store/backend";
 import { fmtDT, relTime, cx } from "../lib/utils";
 import type { Referral, User, Role } from "../lib/types";
 import { Avatar, Modal, Field } from "../components/ui";
+import { DashboardHeader } from "../components/DashboardHeader";
 
-const CHART_TOOLTIP = { contentStyle: { borderRadius: 10, border: "1px solid #d8eae3", fontSize: 12, fontFamily: "IBM Plex Sans" }, labelStyle: { fontWeight: 700 } };
+const CHART_TOOLTIP = { contentStyle: { borderRadius: 10, border: "1px solid var(--color-brand-200)", backgroundColor: "var(--color-paper)", fontSize: 12, fontFamily: "IBM Plex Sans" }, labelStyle: { fontWeight: 700 } };
 
 /* -------------------------------------------------------------- dashboard */
 
 export function AdminDashboard() {
   const { t } = useI18n();
   const { user } = useAuth();
-  const aQ = useApi(() => api.adminAnalytics(user as never), [user?.id]);
+  const aQ = useApi(() => api.adminAnalytics(user as never), [user?.id], true);
+  const staffingQ = useApi(() => api.listFacilities(user as never), [user?.id], true);
   if (aQ.loading) return <Spinner label={t("loading")} />;
   if (aQ.error) return <EmptyState title="Analytics unavailable" hint={aQ.error} />;
   const a = aQ.data!;
   const T = a.totals;
 
-  const pieColors: Record<string, string> = { CREATED: "#94a3b8", SENT: "#38bdf8", ACKNOWLEDGED: "#0ea5e9", ACCEPTED: "#2c7a65", ARRIVED: "#1b6352", IN_CONSULTATION: "#f59e0b", TREATMENT: "#e08a1e", COMPLETED: "#10b981", CANCELLED: "#f43f5e" };
+  const pieColors: Record<string, string> = {
+    CREATED: "#94a3b8",
+    SENT: "#38bdf8",
+    ACKNOWLEDGED: "#0ea5e9",
+    ACCEPTED: "#a78bfa",
+    ARRIVED: "#7154a2",
+    IN_CONSULTATION: "var(--color-brand-400)",
+    TREATMENT: "var(--color-clay-500)",
+    COMPLETED: "#15805b",
+    CANCELLED: "#e11d48",
+  };
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-clay-600">District Command Center · {user!.district ?? "District"}</p>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-brand-950 sm:text-3xl">Where does care get stuck?</h1>
-        </div>
-        <div className="flex items-center gap-2">
+      <DashboardHeader role="DISTRICT_ADMIN" eyebrow={user!.district} title={t("districtOverview")}>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Link to="/app/bottlenecks" className="dashboard-action saffron-action">
+            {t("viewBottlenecks")} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </Link>
           <Pill tone="amber">{t("demoData")}</Pill>
-          <Link to="/app/bottlenecks"><Btn size="sm" variant="dark">Bottleneck view <ArrowRight className="h-3.5 w-3.5" /></Btn></Link>
         </div>
-      </div>
+      </DashboardHeader>
 
+      <Card title="Network coverage" action={<Link to="/app/facilities"><Btn size="sm" variant="secondary">View staffing</Btn></Link>}><div className="flex flex-wrap gap-3">{(staffingQ.data ?? []).filter(f=>f.type!=="SUBCENTRE").map(f=><div className="min-w-[150px] flex-1 border-l-2 border-slate-200 px-3 py-1" key={f.id}><p className="text-xs text-slate-600">{f.name}</p><p className="mt-1 text-sm font-semibold">{f.doctorsOnDuty === undefined ? "Coverage unknown" : `${f.doctorsOnDuty} on duty`}</p>{f.doctorsOnDuty===0 && <Link className="text-xs font-semibold text-rose-700 underline" to="/app/users">Review staffing</Link>}</div>)}</div>{staffingQ.loading&&<Spinner/>}{staffingQ.error&&<p className="text-xs text-slate-500">Staffing unavailable: {staffingQ.error}</p>}</Card>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <StatCard label={t("totalPatients")} value={T.patients} icon={<Users className="h-4 w-4" />} />
         <StatCard label="Active referrals" value={T.activeReferrals} sub={`${T.pending} awaiting action`} icon={<Signpost className="h-4 w-4" />} tone="sky" />
@@ -61,31 +72,31 @@ export function AdminDashboard() {
         <StatCard label="Resource shortages" value={T.shortages} sub={`${T.facilities} facilities monitored`} icon={<AlertTriangle className="h-4 w-4" />} tone={T.shortages > 4 ? "amber" : "brand"} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
         <Card title="Patient & visit volume — last 8 weeks">
-          <div className="h-64">
+          <div className="h-64 overflow-hidden">
             <ResponsiveContainer>
               <AreaChart data={a.weeks}>
                 <defs>
                   <linearGradient id="gv" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="220">
-                    <stop offset="0%" stopColor="#2c7a65" stopOpacity={0.35} /><stop offset="100%" stopColor="#2c7a65" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor="var(--color-brand-400)" stopOpacity={0.42} /><stop offset="100%" stopColor="var(--color-brand-400)" stopOpacity={0.02} />
                   </linearGradient>
                   <linearGradient id="gp" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="220">
-                    <stop offset="0%" stopColor="#e08a1e" stopOpacity={0.3} /><stop offset="100%" stopColor="#e08a1e" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor="#7154a2" stopOpacity={0.18} /><stop offset="100%" stopColor="#7154a2" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#d8eae3" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-linen)" vertical={false} />
                 <XAxis dataKey="label" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} width={28} />
                 <Tooltip {...CHART_TOOLTIP} />
-                <Area type="monotone" dataKey="visits" name="Visits" stroke="#1b6352" strokeWidth={2.5} fill="url(#gv)" />
-                <Area type="monotone" dataKey="patients" name="New patients" stroke="#e08a1e" strokeWidth={2} fill="url(#gp)" />
+                <Area type="monotone" dataKey="visits" name="Visits" stroke="var(--color-brand-600)" strokeWidth={2.5} fill="url(#gv)" />
+                <Area type="monotone" dataKey="patients" name="New patients" stroke="#7154a2" strokeDasharray="5 3" strokeWidth={2} fill="url(#gp)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </Card>
         <Card title="Referral status distribution">
-          <div className="h-64">
+          <div className="h-64 overflow-hidden">
             <ResponsiveContainer>
               <PieChart>
                 <Pie data={a.statusDist} dataKey="count" nameKey="status" innerRadius={48} outerRadius={80} paddingAngle={3} stroke="#fff">
@@ -99,30 +110,30 @@ export function AdminDashboard() {
         </Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card title="Facility workload — referrals">
-          <div className="h-60">
+          <div className="h-60 overflow-hidden">
             <ResponsiveContainer>
               <BarChart data={a.workload} layout="vertical" margin={{ left: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#d8eae3" horizontal={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-linen)" horizontal={false} />
                 <XAxis type="number" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis type="category" dataKey="name" width={86} tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
                 <Tooltip {...CHART_TOOLTIP} />
-                <Bar dataKey="open" name="Open" fill="#e08a1e" radius={[0, 4, 4, 0]} barSize={14} />
-                <Bar dataKey="completed" name="Completed" fill="#2c7a65" radius={[0, 4, 4, 0]} barSize={14} />
+                <Bar dataKey="open" name="Open" fill="var(--color-brand-500)" radius={[0, 4, 4, 0]} barSize={14} />
+                <Bar dataKey="completed" name="Completed" fill="#15805b" radius={[0, 4, 4, 0]} barSize={14} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </Card>
         <Card title="High-risk flags by facility">
-          <div className="h-60">
+          <div className="h-60 overflow-hidden">
             <ResponsiveContainer>
               <BarChart data={a.riskByFacility}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#d8eae3" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-linen)" vertical={false} />
                 <XAxis dataKey="name" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} width={24} allowDecimals={false} />
                 <Tooltip {...CHART_TOOLTIP} />
-                <Bar dataKey="high" name="HIGH" fill="#e08a1e" radius={[4, 4, 0, 0]} barSize={22} />
+                <Bar dataKey="high" name="HIGH" fill="var(--color-clay-500)" radius={[4, 4, 0, 0]} barSize={22} />
                 <Bar dataKey="critical" name="CRITICAL" fill="#e11d48" radius={[4, 4, 0, 0]} barSize={22} />
               </BarChart>
             </ResponsiveContainer>
@@ -171,21 +182,22 @@ export function FacilitiesPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <SectionHead kicker="Resource visibility" title={t("facilities")} right={<Pill tone="amber">{t("demoData")} · live in production via HMIS</Pill>} />
 
+      <Card title="Workforce coverage" action={<Link to="/app/users"><Btn size="sm" variant="secondary">Manage staff</Btn></Link>}><p className="mb-3 text-xs text-slate-600">Recorded duty status, not real-time medical availability.</p><div className="overflow-x-auto"><table className="w-full text-sm"><thead className="text-left text-xs text-slate-500"><tr><th>Facility</th><th>Assigned</th><th>On duty</th><th>Coverage</th></tr></thead><tbody>{list.filter(f=>f.type!=="SUBCENTRE").map(f=><tr key={f.id} className="border-t border-slate-200"><td className="py-3 pr-3 font-semibold">{f.name}</td><td>{f.doctorsAssigned??"—"}</td><td>{f.doctorsOnDuty??"—"}</td><td><Pill tone={f.doctorsOnDuty===undefined?"slate":f.doctorsOnDuty>0?"green":"red"}>{f.doctorsOnDuty===undefined?"Unknown":f.doctorsOnDuty>0?"Recorded coverage":"Needs cover"}</Pill></td></tr>)}</tbody></table></div></Card>
       <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
         <Card title="District map — schematic" pad={false}>
           <div className="relative h-[340px] overflow-hidden rounded-b-xl bg-brand-900">
             <svg className="absolute inset-0 h-full w-full opacity-25" aria-hidden="true">
-              <defs><pattern id="gridp" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0v26" fill="none" stroke="#4e9783" strokeWidth="0.6" /></pattern></defs>
+              <defs><pattern id="gridp" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0v26" fill="none" stroke="var(--color-brand-400)" strokeWidth="0.6" /></pattern></defs>
               <rect width="100%" height="100%" fill="url(#gridp)" />
-              <path d="M16 30 Q 30 50 38 58 T 62 38 T 84 24" fill="none" stroke="#4ade80" strokeWidth="1.6" className="dash-flow" />
-              <path d="M28 80 Q 45 70 56 76 T 84 24" fill="none" stroke="#4ade80" strokeWidth="1.2" className="dash-flow" />
+              <path d="M16 30 Q 30 50 38 58 T 62 38 T 84 24" fill="none" stroke="var(--color-brand-300)" strokeWidth="1.6" className="dash-flow" />
+              <path d="M28 80 Q 45 70 56 76 T 84 24" fill="none" stroke="var(--color-brand-300)" strokeWidth="1.2" className="dash-flow" />
             </svg>
             {list.map(f => (
               <button key={f.id} onClick={() => setSel(f.id)} className="group absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${f.mapX}%`, top: `${f.mapY}%` }} aria-label={f.name}>
-                <span className={cx("flex h-9 w-9 items-center justify-center rounded-full border-2 shadow-pop transition group-hover:scale-110", sel === f.id ? "border-emerald-300 bg-emerald-500 text-white" : f.type === "DH" ? "border-emerald-400/60 bg-brand-700 text-emerald-200" : "border-brand-400/50 bg-brand-800 text-brand-200")}>
+                <span className={cx("flex h-9 w-9 items-center justify-center rounded-full border-2 shadow-pop transition group-hover:scale-110", sel === f.id ? "border-brand-200 bg-brand-400 text-brand-950" : f.type === "DH" ? "border-brand-400 bg-brand-700 text-brand-100" : "border-brand-400/50 bg-brand-800 text-brand-200")}>
                   <Building2 className="h-4 w-4" />
                 </span>
-                <span className="absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap rounded bg-brand-950/90 px-1.5 py-0.5 font-mono text-[9px] font-bold text-emerald-200">{f.type}</span>
+                <span className="absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap rounded bg-brand-950/90 px-1.5 py-0.5 font-mono text-[9px] font-bold text-brand-200">{f.type}</span>
               </button>
             ))}
             <span className="absolute bottom-2 left-3 font-mono text-[9px] font-bold uppercase tracking-widest text-brand-400">Demo coordinates — not to scale</span>
@@ -255,7 +267,7 @@ export function BottleneckPage() {
   const { t } = useI18n();
   const { user } = useAuth();
   const aQ = useApi(() => api.adminAnalytics(user as never), [user?.id]);
-  const refQ = useApi(() => api.listReferrals(user as never), [user?.id]);
+  const refQ = useApi(() => api.listReferrals(user as never), [user?.id], true);
   
   if (aQ.loading || refQ.loading) return <Spinner label={t("loading")} />;
   if (aQ.error || refQ.error) {
@@ -293,9 +305,9 @@ export function BottleneckPage() {
       <SectionHead kicker="Referral flow" title="Where are referrals getting stuck?" right={<Pill tone="amber">{t("demoData")}</Pill>} />
       <div className="grid items-start gap-4 sm:grid-cols-[1fr_40px_1fr_40px_1fr]">
         <Col title="PHCs — origin" items={phcs.map(x => ({ name: x.facility.name, created: x.created, completed: x.completed, pending: x.pending, overdue: x.overdue }))} />
-        <div className="hidden justify-center pt-16 sm:flex"><svg width="24" height="60"><line x1="12" y1="0" x2="12" y2="60" className="dash-flow" stroke="#2c7a65" strokeWidth="3" strokeLinecap="round" /></svg></div>
+        <div className="hidden justify-center pt-16 sm:flex"><svg width="24" height="60"><line x1="12" y1="0" x2="12" y2="60" className="dash-flow" stroke="var(--color-brand-500)" strokeWidth="3" strokeLinecap="round" /></svg></div>
         <Col title="CHCs — receiving" items={chcs.map(x => ({ name: x.facility.name, created: x.created, completed: x.completed, pending: x.inFlow, overdue: x.overdue }))} />
-        <div className="hidden justify-center pt-16 sm:flex"><svg width="24" height="60"><line x1="12" y1="0" x2="12" y2="60" className="dash-flow" stroke="#2c7a65" strokeWidth="3" strokeLinecap="round" /></svg></div>
+        <div className="hidden justify-center pt-16 sm:flex"><svg width="24" height="60"><line x1="12" y1="0" x2="12" y2="60" className="dash-flow" stroke="var(--color-brand-500)" strokeWidth="3" strokeLinecap="round" /></svg></div>
         <div className="space-y-3">
           <p className="text-center text-xs font-extrabold uppercase tracking-[0.16em] text-brand-500">District Hospital</p>
           <div className="rounded-xl border border-brand-900/10 bg-brand-950 p-4 text-white shadow-pop">
@@ -364,27 +376,16 @@ export function AuditPage() {
 
 export function SettingsPage() {
   const { t } = useI18n();
-  const { toast } = useToast();
   const [health, setHealth] = useState<Record<string, string> | null>(null);
-  const [confirming, setConfirming] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [healthError, setHealthError] = useState("");
+  async function checkHealth(){setChecking(true);setHealthError("");try{setHealth(await api.health() as Record<string,string>);}catch(e){setHealthError(e instanceof Error ? e.message : "Health check failed");}finally{setChecking(false);}}
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <SectionHead kicker="System" title={t("settings")} />
-      <Card title="Service health — GET /health">
-        {health ? (
-          <div className="grid gap-x-6 sm:grid-cols-2">
-            {Object.entries(health).map(([k, v]) => <KV key={k} k={k} v={String(v)} mono />)}
-          </div>
-        ) : <Btn variant="secondary" size="sm" onClick={() => void api.health().then(h => setHealth(h as never))}><Server className="h-4 w-4" /> Run health check</Btn>}
-      </Card>
-      <Card title="Demo data">
-        <p className="text-sm text-slate-600">Restore the seeded district (patients, referrals, analytics). Useful between demonstration rounds.</p>
-        {confirming ? (
-          <div className="mt-3 flex gap-2">
-            <Btn variant="danger" onClick={() => { resetDB(); toast("Demo data reset to seed state.", "success"); setConfirming(false); }}><RotateCcw className="h-4 w-4" /> Yes, reset everything</Btn>
-            <Btn variant="secondary" onClick={() => setConfirming(false)}>{t("cancel")}</Btn>
-          </div>
-        ) : <Btn variant="warning" className="mt-3" onClick={() => setConfirming(true)}><RotateCcw className="h-4 w-4" /> Reset demo data</Btn>}
+      <Card title="Service health" action={<Btn variant="secondary" size="sm" loading={checking} onClick={()=>void checkHealth()}><Server className="h-4 w-4"/> Check connection</Btn>}>
+        {healthError && <Banner tone="danger">{healthError}</Banner>}
+        {health ? <div className="grid gap-x-6 sm:grid-cols-2">{Object.entries(health).map(([k,v])=><KV key={k} k={k} v={String(v)} mono/>)}</div> : <p className="text-sm text-slate-600">Check the connection to the application server.</p>}
       </Card>
       <Card title="Security posture (production design)">
         <KV k="Secrets" v="JWT signing key, DB password via .env — never committed (.env.example provided)" />
@@ -404,7 +405,7 @@ export function SettingsPage() {
 export function AdminReferralsPage() {
   const { t } = useI18n();
   const { user } = useAuth();
-  const refQ = useApi(() => api.listReferrals(user as never), [user?.id]);
+  const refQ = useApi(() => api.listReferrals(user as never), [user?.id], true);
   if (refQ.loading) return <Spinner label={t("loading")} />;
   const list = (refQ.data ?? []) as Referral[];
   return (
@@ -635,7 +636,7 @@ function EditUserModal({ user: u, onClose, onUpdated }: { user: User; onClose: (
   const [form, setForm] = useState({
     name: u.name, role: u.role, facility_id: u.facilityId ?? "", phone: u.phone ?? "",
     specialty: u.specialty ?? "", district: u.district ?? "", village: u.village ?? "",
-    is_active: (u as unknown as { isActive?: boolean }).isActive ?? true,
+    is_active: u.isActive ?? true, on_duty: u.onDuty ?? true,
   });
   const [newPassword, setNewPassword] = useState("");
   const [saving, setSaving] = useState(false);
@@ -697,6 +698,7 @@ function EditUserModal({ user: u, onClose, onUpdated }: { user: User; onClose: (
             </Select>
           )}
         </Field>
+        <Field label="Recorded clinician duty status"><Select value={form.on_duty ? "on" : "off"} onChange={e => setForm(f => ({ ...f, on_duty: e.target.value === "on" }))}><option value="on">On duty</option><option value="off">Off duty</option></Select></Field>
         <Field label="Account status">
           <Select value={form.is_active ? "active" : "inactive"} onChange={e => setForm(f => ({ ...f, is_active: e.target.value === "active" }))}>
             <option value="active">Active</option>

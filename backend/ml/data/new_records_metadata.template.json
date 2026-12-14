@@ -1,0 +1,9 @@
+{
+  "source_id": "REPLACE_WITH_SOURCE_IDENTIFIER",
+  "label_scale": "KTAS",
+  "label_source": "CLINICIAN_EXPERT",
+  "temperature_unit": "C",
+  "usage_authorization": "REPLACE_WITH_DOCUMENTED_CONSENT_OR_PUBLIC_DATA_LICENSE",
+  "population_description": "REPLACE_WITH_POPULATION_AND_SETTING",
+  "reviewer": "REPLACE_WITH_REVIEWER_IDENTIFIER"
+}

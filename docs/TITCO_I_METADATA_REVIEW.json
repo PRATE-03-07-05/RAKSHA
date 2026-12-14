@@ -1,0 +1,242 @@
+{
+  "reviewed_on": "2026-11-10",
+  "source_url": "https://github.com/titco/titco-I",
+  "doi": "https://doi.org/10.5281/zenodo.7832819",
+  "source_commit": "c76393e745eb098d10989500c03116f97383dced",
+  "metadata_files": [
+    {
+      "name": "README.md",
+      "url": "https://raw.githubusercontent.com/titco/titco-I/c76393e745eb098d10989500c03116f97383dced/README.md",
+      "bytes": 10012,
+      "sha256": "fb5eb519afcf1f7e4b7003d457636d71d514c0780f292bffb26bd50d4b87fd92"
+    },
+    {
+      "name": "POLICY.md",
+      "url": "https://raw.githubusercontent.com/titco/titco-I/c76393e745eb098d10989500c03116f97383dced/POLICY.md",
+      "bytes": 6689,
+      "sha256": "5e65250d014e6c1b13609ad6b24d59514f4b6be4554a90c1bf23ed5e40002353"
+    },
+    {
+      "name": "LICENSE.md",
+      "url": "https://raw.githubusercontent.com/titco/titco-I/c76393e745eb098d10989500c03116f97383dced/LICENSE.md",
+      "bytes": 18658,
+      "sha256": "f5b745ef98087f531e719ee8ca6a96809444573ecc7173c6fa68eaad39b3cc3f"
+    },
+    {
+      "name": "codebook-titco-I-v1.csv",
+      "url": "https://raw.githubusercontent.com/titco/titco-I/c76393e745eb098d10989500c03116f97383dced/codebook-titco-I-v1.csv",
+      "bytes": 39454,
+      "sha256": "a06c5ffad5183f28eea348183bc7c4f615f9d06e786e6f00201044930e10ae13"
+    }
+  ],
+  "documented_patient_rows": 16000,
+  "documented_patient_columns": 193,
+  "codebook_variable_rows_verified": 193,
+  "selected_variable_definitions": [
+    {
+      "name": "age",
+      "label": "Age in years",
+      "description": "Patient's age rounded up to closest whole year",
+      "source": "Recorded by project officer from patient record, health care staff, or by asking the patient or any of his/her relatives",
+      "note": "",
+      "type": "quantitative",
+      "values": "",
+      "value_labels": ""
+    },
+    {
+      "name": "sex",
+      "label": "Sex",
+      "description": "Patient's sex",
+      "source": "Recorded by project officer from patient record, health care staff, or by asking the patient or any of his/her relatives",
+      "note": "",
+      "type": "qualitative",
+      "values": "\"Female\" \"Male\"",
+      "value_labels": ""
+    },
+    {
+      "name": "tran",
+      "label": "Transferred from other health facility",
+      "description": "Describes whether the patient was transferred from another health facility before being admitted to the participating hospital",
+      "source": "Recorded by project officer from patient record, health care staff, or by asking the patient or any of his/her relatives",
+      "note": "",
+      "type": "qualitative",
+      "values": "\"No\" \"Yes\"",
+      "value_labels": ""
+    },
+    {
+      "name": "moi",
+      "label": "Mechanism of injury",
+      "description": "The mechanism of injury",
+      "source": "Recorded by project officer from patient record, health care staff, or by asking the patient or any of his/her relatives",
+      "note": "The subcategories of Road traffic injury was applied differently across hospitals why we highly recommended to carefully inspect the data before placing to much emphasis on the subcategories. An alternative approach may be to collate the subcategories into a single Road traffic injury category",
+      "type": "qualitative",
+      "values": "\"Assault\" \"Burn\" \"Fall\" \"Other\" \"Railway injury\" \"Road traffic injury (bicyclist)\" \"Road traffic injury (driver)\" \"Road traffic injury (motorcyclist)\" \"Road traffic injury (passenger)\" \"Road traffic injury (pedestrian)\" \"Road traffic injury (unspecified)\"",
+      "value_labels": ""
+    },
+    {
+      "name": "mot",
+      "label": "Mode of transport",
+      "description": "Describes how the patient was transported to participating hospital",
+      "source": "Recorded by project officer from patient record, health care staff, or by asking the patient or any of his/her relatives",
+      "note": "",
+      "type": "qualitative",
+      "values": "\"Ambulance\" \"Carried by man\" \"Other\" \"Police\" \"Private car\" \"Taxi, motor rickshaw\"",
+      "value_labels": ""
+    },
+    {
+      "name": "ti",
+      "label": "Type of injury",
+      "description": "Describes whether the injury was blund or penetrating",
+      "source": "Recorded by project officer from patient record or by asking the health care staff",
+      "note": "",
+      "type": "qualitative",
+      "values": "\"Blunt\" \"Penetrating\"",
+      "value_labels": ""
+    },
+    {
+      "name": "sbp_1",
+      "label": "Systolic blood pressure, first recording",
+      "description": "The first recording of the patient's systolic blood pressure after arrival to participating hospital",
+      "source": "Recorded by project officer from patient record or by asking the health care staff to record and report",
+      "note": "0 if too low to be recordable",
+      "type": "quantitative",
+      "values": "",
+      "value_labels": ""
+    },
+    {
+      "name": "spo2_1",
+      "label": "Blood oxygen saturation, first recording",
+      "description": "The first recording of the patient's blood oxygen saturation after arrival to participating hospital",
+      "source": "Recorded by project officer from patient record or by asking the health care staff to record and report",
+      "note": "0 if too low to be recordable",
+      "type": "quantitative",
+      "values": "",
+      "value_labels": ""
+    },
+    {
+      "name": "spo2_o2_1",
+      "label": "Patient on supplemental oxygen when the first blood oxygen saturation was recorded",
+      "description": "Describes whether the patient received supplemental oxygen when the first blood oxygen saturation was recorded after arrival",
+      "source": "Recorded by project officer from patient record or by asking the health care staff to record and report",
+      "note": "",
+      "type": "quantitative",
+      "values": "",
+      "value_labels": ""
+    },
+    {
+      "name": "rr_1",
+      "label": "Respiratory rate, first recording",
+      "description": "The first recording of the patient's respiratory rate after arrival to participating hospital",
+      "source": "Recorded by project officer from patient record or by asking the health care staff to record and report",
+      "note": "0 if patient was gasping",
+      "type": "quantitative",
+      "values": "",
+      "value_labels": ""
+    },
+    {
+      "name": "hr_1",
+      "label": "Heart rate, first recording",
+      "description": "The first recording of the patient's heart rate after arrival to participating hospital",
+      "source": "Recorded by project officer from patient record or by asking the health care staff to record and report",
+      "note": "0 if feeble or not palpable.",
+      "type": "quantitative",
+      "values": "",
+      "value_labels": ""
+    },
+    {
+      "name": "gcs_t_1",
+      "label": "Glasgow coma scale, total, first recording",
+      "description": "The first recording of the patient's summed Glasgow coma scale after arrival to participating hospital",
+      "source": "Recorded by project officer from patient record or by asking the health care staff to record and report",
+      "note": "",
+      "type": "quantitative",
+      "values": "",
+      "value_labels": ""
+    },
+    {
+      "name": "gcs_e_1",
+      "label": "Glasgow coma scale, eye component, first recording",
+      "description": "The first recording of the patient's eye component of the Glasgow coma scale after arrival to participating hospital",
+      "source": "Recorded by project officer from patient record or by asking the health care staff to record and report",
+      "note": "1c if 1 due to swelling/paralysis",
+      "type": "qualitative",
+      "values": "\"1\" \"1c\" \"2\" \"3\" \"4\"",
+      "value_labels": ""
+    },
+    {
+      "name": "gcs_v_1",
+      "label": "Glasgow coma scale, verbal component, first recording",
+      "description": "The first recording of the patient's verbal component of the Glasgow coma scale after arrival to participating hospital",
+      "source": "Recorded by project officer from patient record or by asking the health care staff to record and report",
+      "note": "1t if 1 due to intubation",
+      "type": "qualitative",
+      "values": "\"1\" \"1v\" \"2\" \"3\" \"4\" \"5\"",
+      "value_labels": ""
+    },
+    {
+      "name": "gcs_m_1",
+      "label": "Glasgow coma scale, motor component, first recording",
+      "description": "The first recording of the patient's motor component of the Glasgow coma scale after arrival to participating hospital",
+      "source": "Recorded by project officer from patient record or by asking the health care staff to record and report",
+      "note": "",
+      "type": "qualitative",
+      "values": "\"1\" \"2\" \"3\" \"4\" \"5\" \"6\"",
+      "value_labels": ""
+    },
+    {
+      "name": "dom_1",
+      "label": "Date of first recording",
+      "description": "The date in Y-M-D format when the first recording of vital signs after the patient arrived to participating hospital was done",
+      "source": "Recorded by project officer from patient record or by direct observation",
+      "note": "",
+      "type": "date",
+      "values": "",
+      "value_labels": ""
+    },
+    {
+      "name": "tom_1",
+      "label": "Time of first recording",
+      "description": "The time in HH:MM format, rounded to closest 10 minutes, when the first recording of vital signs after the patient arrived to participating hospital was done",
+      "source": "Recorded by project officer from patient record or by direct observation",
+      "note": "",
+      "type": "time",
+      "values": "",
+      "value_labels": ""
+    },
+    {
+      "name": "died",
+      "label": "Patient died",
+      "description": "Describes whether the patient died in hospital",
+      "source": "Recorded by project officer from patient record",
+      "note": "",
+      "type": "qualitative",
+      "values": "\"No\" \"Yes\"",
+      "value_labels": ""
+    },
+    {
+      "name": "seqn",
+      "label": "Sequential number",
+      "description": "",
+      "source": "Assigned during de-identification based on the original date and time of arrival",
+      "note": "quantitative",
+      "type": "",
+      "values": "",
+      "value_labels": ""
+    }
+  ],
+  "general_triage_target_found_in_codebook": false,
+  "raw_patient_file_downloaded": false,
+  "class_counts_and_missingness_verified": false,
+  "model_training_performed": false,
+  "licence": "CC BY 4.0 plus repository POLICY.md requirements",
+  "policy_url": "https://raw.githubusercontent.com/titco/titco-I/master/POLICY.md",
+  "cohort_cautions": [
+    "Admitted trauma patients and deaths before admission at four urban Indian public hospitals; excludes isolated limb injury and dead-on-arrival.",
+    "First recorded after hospital arrival is not guaranteed pre-intervention or at community assessment.",
+    "Later lab, procedure, injury severity and outcome variables cannot be intake predictors.",
+    "Some vital zeros have explicit severe-physiology meanings in codebook; must not be silently replaced with normal or missing values.",
+    "GCS components are not an automatically interchangeable AVPU mental_status field.",
+    "Use whole cohort per source policy; additional permission for separate centre-specific use, especially outcomes/mortality."
+  ],
+  "decision": "Useful Indian trauma auxiliary source for a separately defined target; no five-level KTAS replacement."
+}

@@ -1,0 +1,4 @@
+# Optional source-data readers for research; not serving dependencies.
+pyreadr==0.5.7
+narwhals==2.28.0
+xlrd==2.0.2

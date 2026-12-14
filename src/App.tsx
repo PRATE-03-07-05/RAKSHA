@@ -1,6 +1,6 @@
 /** RAKSHA — application router with role-gated routes. */
 import React from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Providers, useAuth } from "./store/providers";
 import { AppShell } from "./components/shell";
 import { Spinner } from "./components/ui";
@@ -17,18 +17,23 @@ import type { Role } from "./lib/types";
 const FIELD: Role[] = ["ASHA", "ANM", "PHC_STAFF"];
 const CLINICAL: Role[] = ["PHC_DOCTOR", "CHC_DOCTOR", "SPECIALIST"];
 
+import { AccountSettings } from "./components/AccountSettings";
+
 function Gate({ roles, children }: { roles?: Role[]; children: React.ReactElement }) {
   const { user, booting } = useAuth();
   if (booting) return <div className="grid min-h-screen place-items-center"><Spinner label="RAKSHA…" /></div>;
   if (!user) return <Navigate to="/login" replace />;
+  if (user.mustChangePassword) return <AccountSettings forced />;
   if (roles && !roles.includes(user.role)) return <Navigate to={ROLE_HOME[user.role]} replace />;
   return children;
 }
 
 function LoginGate() {
   const { user, booting } = useAuth();
+  const { search } = useLocation();
+  const target = new URLSearchParams(search).get("next");
   if (booting) return <div className="grid min-h-screen place-items-center"><Spinner label="RAKSHA…" /></div>;
-  if (user) return <Navigate to={ROLE_HOME[user.role]} replace />;
+  if (user) return <Navigate to={target && /^\/qr\/patient\/[a-zA-Z0-9_-]+$/.test(target) ? target : ROLE_HOME[user.role]} replace />;
   return <Login />;
 }
 
@@ -71,7 +76,7 @@ export default function App() {
             <Route path="record" element={<Gate roles={["PATIENT"]}><PatientRecordPage /></Gate>} />
             <Route path="journey" element={<CareJourneyPage />} />
             <Route path="journey/:id" element={<Gate roles={[...FIELD, ...CLINICAL, "DISTRICT_ADMIN"]}><CareJourneyPage /></Gate>} />
-            <Route path="register" element={<Gate roles={FIELD}><RegisterPage /></Gate>} />
+            <Route path="register" element={<Gate roles={[...FIELD, "DISTRICT_ADMIN"]}><RegisterPage /></Gate>} />
             <Route path="assess" element={<Gate roles={FIELD}><AssessFlow /></Gate>} />
             <Route path="queue" element={<Gate roles={CLINICAL}><QueuePage /></Gate>} />
             <Route path="referrals" element={<ReferralsRouter />} />
@@ -89,7 +94,6 @@ export default function App() {
             <Route path="settings" element={<Gate roles={["DISTRICT_ADMIN"]}><SettingsPage /></Gate>} />
             <Route path="profile" element={<Gate><ProfilePage /></Gate>} />
           </Route>
-          {/* Public QR code route - no authentication required */}
           <Route path="/qr/patient/:patientId" element={<QRPatientPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

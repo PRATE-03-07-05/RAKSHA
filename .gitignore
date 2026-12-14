@@ -26,10 +26,20 @@ backend/ml/models/*.pkl
 backend/ml/models/model_metrics.json
 backend/ml/models/classification_report.txt
 backend/ml/models/confusion_matrix.json
+backend/ml/models/neural_network_metrics.json
+backend/ml/models/neural_network_comparison.json
+backend/ml/models/improvement_report.json
 
 # --- Datasets (synthetic sets are regenerable; never commit real patient data) ---
 backend/ml/data/*.csv
+!backend/ml/data/ktas_triage.csv
+!backend/ml/data/new_records_template.csv
 backend/ml/data/*.meta.json
+
+# Original/derived external research data stay local; commit only provenance/reports.
+/output/datasets/
+/output/dataset_readers/
+/private_datasets/
 
 # --- Docker volumes ---
 pgdata/

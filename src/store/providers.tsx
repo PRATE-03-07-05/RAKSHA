@@ -1,8 +1,7 @@
 /** App-wide providers: Toasts → Auth → i18n → Connectivity/Sync. Plus the useApi hook. */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { api, setOfflineProbe, registerSyncBridge, subscribe, SESSION_KEY } from "./backend";
+import { api, setOfflineProbe, subscribe, SESSION_KEY } from "./backend";
 import { translate, LANGS, type Lang, type TKey } from "../lib/i18n";
-import { syncOpsAll, syncOpsPut, syncOpsRemove } from "../lib/idb";
 import type { User, SyncOp } from "../lib/types";
 
 /* ------------------------------------------------------------------ toasts */
@@ -46,16 +45,15 @@ interface AuthShape {
   user: SafeUser | null; booting: boolean;
   login: (email: string, password: string) => Promise<SafeUser>;
   logout: () => void;
+  updateAccount: (data: Parameters<typeof api.updateAccount>[0]) => Promise<void>;
 }
-const AuthCtx = createContext<AuthShape>({ user: null, booting: true, login: async () => { throw new Error("no provider"); }, logout: () => {} });
+const AuthCtx = createContext<AuthShape>({ user: null, booting: true, login: async () => { throw new Error("no provider"); }, logout: () => {}, updateAccount: async () => { throw new Error("no provider"); } });
 export const useAuth = () => useContext(AuthCtx);
 
 function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<SafeUser | null>(null);
   const [booting, setBooting] = useState(true);
   const { toast } = useToast();
-  const userRefLogout = useRef<SafeUser | null>(null);
-  userRefLogout.current = user;
 
   useEffect(() => {
     let alive = true;
@@ -81,13 +79,24 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [toast]);
 
   const logout = useCallback(() => {
-    const u = userRefLogout.current;
-    if (u) api.logout(u as User);
-    localStorage.removeItem(SESSION_KEY);
+    api.logout();
     setUser(null);
   }, []);
 
-  return <AuthCtx.Provider value={{ user, booting, login, logout }}>{children}</AuthCtx.Provider>;
+  useEffect(() => {
+    const changed = (event: StorageEvent) => {
+      if (event.key === SESSION_KEY) window.location.reload();
+    };
+    window.addEventListener("raksha-session-expired", logout);
+    window.addEventListener("storage", changed);
+    return () => {
+      window.removeEventListener("raksha-session-expired", logout);
+      window.removeEventListener("storage", changed);
+    };
+  }, [logout]);
+
+  const updateAccount = useCallback(async (data: Parameters<typeof api.updateAccount>[0]) => { setUser(await api.updateAccount(data)); }, []);
+  return <AuthCtx.Provider value={{ user, booting, login, logout, updateAccount }}>{children}</AuthCtx.Provider>;
 }
 
 /* -------------------------------------------------------------------- i18n */
@@ -106,7 +115,7 @@ function I18nProvider({ children }: { children: React.ReactNode }) {
 
 /* ------------------------------------------------------- connectivity+sync */
 
-interface SyncCounts { pending: number; synced: number; failed: number; lastSyncAt: number | null; ops: SyncOp[]; }
+interface SyncCounts { pending: number; synced: number; failed: number; lastSyncAt: number | null; ops: SyncOp[]; unassigned: number }
 interface ConnShape {
   netOnline: boolean; simOffline: boolean; setSimOffline: (v: boolean) => void;
   offline: boolean; syncing: boolean; counts: SyncCounts; idbCount: number;
@@ -116,7 +125,7 @@ interface ConnShape {
 }
 const ConnCtx = createContext<ConnShape>({
   netOnline: true, simOffline: false, setSimOffline: () => {}, offline: false, syncing: false,
-  counts: { pending: 0, synced: 0, failed: 0, lastSyncAt: null, ops: [] }, idbCount: 0,
+  counts: { pending: 0, synced: 0, failed: 0, lastSyncAt: null, ops: [], unassigned: 0 }, idbCount: 0,
   serverReachable: true,
   syncNow: async () => {}, retryFailed: async () => {},
 });
@@ -126,30 +135,28 @@ function ConnProvider({ children }: { children: React.ReactNode }) {
   const [netOnline, setNetOnline] = useState<boolean>(typeof navigator === "undefined" ? true : navigator.onLine);
   const [simOffline, setSimOfflineState] = useState<boolean>(() => localStorage.getItem("raksha.simOffline") === "1");
   const [syncing, setSyncing] = useState(false);
-  const [counts, setCounts] = useState<SyncCounts>({ pending: 0, synced: 0, failed: 0, lastSyncAt: null, ops: [] });
+  const [counts, setCounts] = useState<SyncCounts>({ pending: 0, synced: 0, failed: 0, lastSyncAt: null, ops: [], unassigned: 0 });
   const [idbCount, setIdbCount] = useState(0);
   const [serverReachable, setServerReachable] = useState(true);
   const { user } = useAuth();
   const { toast } = useToast();
   const { t } = useI18n();
-  const offline = !netOnline || simOffline;
+  const offline = !netOnline || simOffline || !serverReachable;
   const offlineRef = useRef(offline);
   offlineRef.current = offline;
   const userRef = useRef(user); userRef.current = user;
+  const running = useRef(false);
 
   const refresh = useCallback(async () => {
+    const userId = userRef.current?.id;
     const s = await api.syncState();
+    if (userId !== userRef.current?.id) return;
     setCounts(s);
-    const ops = await syncOpsAll();
-    setIdbCount(ops.filter(o => o.status !== "SYNCED").length);
+    setIdbCount(s.pending + s.failed);
   }, []);
 
   useEffect(() => {
     setOfflineProbe(() => offlineRef.current);
-    registerSyncBridge({
-      persist: op => { void syncOpsPut(op); },
-      drain: ids => { ids.forEach(id => void syncOpsRemove(id)); },
-    });
     void refresh();
     const unsub = subscribe(() => void refresh());
     const on = () => setNetOnline(true);
@@ -158,46 +165,44 @@ function ConnProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener("offline", off);
     return () => { unsub(); window.removeEventListener("online", on); window.removeEventListener("offline", off); };
   }, [refresh]);
+  useEffect(() => { void refresh(); }, [user?.id, refresh]);
 
   const setSimOffline = useCallback((v: boolean) => {
     setSimOfflineState(v);
     localStorage.setItem("raksha.simOffline", v ? "1" : "0");
   }, []);
 
-  const syncNow = useCallback(async () => {
+  const synchronize = useCallback(async (retry: boolean) => {
     const u = userRef.current;
     if (!u) { toast("Sign in to synchronize.", "warning"); return; }
     if (offlineRef.current) { toast(t("changesWillSync"), "warning"); return; }
+    if (running.current) return;
+    running.current = true;
     setSyncing(true);
     try {
-      await api.syncNow(u as User);
-      toast(`${t("synced")}: ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`, "success");
+      const result = await api.syncNow(u as User, retry);
+      if (userRef.current?.id === u.id) {
+        toast(result.failed ? `${result.applied} synced. ${result.failed} need attention in Sync Center.`
+          : result.applied ? `${result.applied} synced.` : "No pending operations.",
+        result.failed ? "warning" : "success");
+      }
     } catch (e) {
       toast(e instanceof Error ? e.message : "Sync failed", "error");
     } finally {
+      running.current = false;
       setSyncing(false);
       void refresh();
     }
   }, [toast, t, refresh]);
+  const syncNow = useCallback(() => synchronize(false), [synchronize]);
+  const retryFailed = useCallback(() => synchronize(true), [synchronize]);
 
-  const retryFailed = useCallback(async () => {
-    // Reset attempts for FAILED ops so they become sendable again, then sync.
-    const { syncOpsAll, syncOpsPut } = await import("../lib/idb");
-    const ops = await syncOpsAll().catch(() => []);
-    for (const o of ops.filter(x => x.status === "FAILED")) {
-      await syncOpsPut({ ...o, status: "PENDING", attempts: 0, error: undefined });
-    }
-    await syncNow();
-  }, [syncNow]);
-
-  // Auto-sync when connectivity returns
-  const prevOffline = useRef(offline);
+  const needsSync = counts.pending > 0 || counts.ops.some(op => op.retryable && op.attempts < 2);
   useEffect(() => {
-    if (prevOffline.current && !offline && counts.pending + counts.failed > 0) {
+    if (user && !offline && needsSync) {
       void syncNow();
     }
-    prevOffline.current = offline;
-  }, [offline, counts.pending, counts.failed, syncNow]);
+  }, [user, offline, needsSync, syncNow]);
 
   // Backend reachability probe — the browser can report "online" while the
   // RAKSHA server is unreachable; the status indicator must reflect reality.
@@ -210,7 +215,8 @@ function ConnProvider({ children }: { children: React.ReactNode }) {
     };
     ping();
     const iv = window.setInterval(ping, 40000);
-    return () => { alive = false; window.clearInterval(iv); };
+    window.addEventListener("online", ping);
+    return () => { alive = false; window.clearInterval(iv); window.removeEventListener("online", ping); };
   }, []);
 
   const value = useMemo(() => ({
@@ -222,28 +228,62 @@ function ConnProvider({ children }: { children: React.ReactNode }) {
 
 /* ------------------------------------------------------------------ useApi */
 
-export function useApi<T>(fn: () => Promise<T>, deps: unknown[]): { data: T | null; loading: boolean; error: string | null; reload: () => void } {
+export function useApi<T>(fn: () => Promise<T>, deps: unknown[], live = false): {
+  data: T | null; loading: boolean; error: string | null;
+  reload: () => void; update: (fn: (old: T | null) => T | null) => void;
+} {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [tick, setTick] = useState(0);
   const fnRef = useRef(fn);
-  useEffect(() => { fnRef.current = fn; });
-
+  fnRef.current = fn;
+  const seq = useRef(0);
+  const runRef = useRef<(silent?: boolean) => void>(() => {});
+  const { offline } = useConn();
+  const onlineRef = useRef(!offline);
+  onlineRef.current = !offline;
   const depsKey = JSON.stringify(deps);
   useEffect(() => {
     let alive = true;
-    setLoading(true);
-    fnRef.current()
-      .then(d => { if (alive) { setData(d); setError(null); } })
-      .catch(e => { if (alive) setError(e instanceof Error ? e.message : "Something went wrong"); })
-      .finally(() => { if (alive) setLoading(false); });
-    return () => { alive = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [depsKey, tick]);
-
-  // No global subscribe-then-refetch storm: screens reload via explicit reload().
-  return { data, loading, error, reload: () => setTick(x => x + 1) };
+    let inFlight = false;
+    let timer: number | undefined;
+    const run = (silent = false, force = false) => {
+      if (!alive || (silent && inFlight && !force)) return;
+      const request = ++seq.current;
+      inFlight = true;
+      if (!silent) setLoading(true);
+      const current = () => alive && request === seq.current;
+      Promise.resolve().then(() => fnRef.current())
+        .then(d => { if (current()) { setData(d); setError(null); } })
+        .catch(e => { if (current()) setError(e instanceof Error ? e.message : "Something went wrong"); })
+        .finally(() => { if (current()) { inFlight = false; setLoading(false); } });
+    };
+    runRef.current = (silent = false) => run(silent, true);
+    setData(null); setError(null);
+    run();
+    const schedule = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => { if (onlineRef.current) run(true, true); }, 250);
+    };
+    const unsub = live ? subscribe(schedule) : () => {};
+    const poll = live ? window.setInterval(() => {
+      if (onlineRef.current && document.visibilityState === "visible") run(true);
+    }, 15000) : undefined;
+    const onFocus = () => { if (onlineRef.current && document.visibilityState === "visible") run(true); };
+    if (live) { window.addEventListener("focus", onFocus); window.addEventListener("online", onFocus); }
+    return () => {
+      alive = false; ++seq.current; unsub(); window.clearTimeout(timer); window.clearInterval(poll);
+      window.removeEventListener("focus", onFocus); window.removeEventListener("online", onFocus);
+    };
+  }, [depsKey, live]);
+  const reload = useCallback(() => runRef.current(false), []);
+  const update = useCallback((transform: (old: T | null) => T | null) => {
+    // A successful server mutation is authoritative. Invalidate earlier reads,
+    // apply its response now, and let the scheduled revalidation reconcile later.
+    ++seq.current; setData(transform); setError(null); setLoading(false);
+    runRef.current(true);
+  }, []);
+  return { data, loading, error, reload, update };
 }
 
 /** IntersectionObserver reveal-on-scroll. */

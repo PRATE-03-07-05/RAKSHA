@@ -4,7 +4,7 @@
   "description": "Responsive AI-enabled Knowledge & Smart Healthcare Assistance",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0F3D33",
+  "background_color": "#F1F5F5",
+  "theme_color": "#115E59",
   "icons": []
 }

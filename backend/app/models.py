@@ -147,6 +147,9 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(120))
     phone: Mapped[str | None] = mapped_column(String(20))
     password_hash: Mapped[str] = mapped_column(String(100))
+    must_change_password: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    on_duty: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    session_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     role: Mapped[Role] = mapped_column(Enum(Role, native_enum=False, length=24), index=True)
     specialty: Mapped[str | None] = mapped_column(String(80))
     facility_id: Mapped[str | None] = mapped_column(ForeignKey("facilities.id"), index=True)
@@ -179,6 +182,9 @@ class Patient(Base):
     allergies: Mapped[list] = mapped_column(JSON, default=list)
     pregnant: Mapped[bool] = mapped_column(Boolean, default=False)
     user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), index=True)  # linked PATIENT login
+    archived: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    portal_invite_hash: Mapped[str | None] = mapped_column(String(64))
+    portal_invite_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     asha_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
     phc_id: Mapped[str | None] = mapped_column(ForeignKey("facilities.id"))
     consent_granted: Mapped[bool] = mapped_column(Boolean, default=True)
@@ -285,6 +291,7 @@ class Assessment(Base):
     recommendation: Mapped[str] = mapped_column(String(60))
     rule_version: Mapped[str] = mapped_column(String(32))
     input_snapshot: Mapped[dict] = mapped_column(JSON, default=dict)
+    decision_support: Mapped[dict] = mapped_column(JSON, default=dict)
     confirmed: Mapped[bool] = mapped_column(Boolean, default=False)
     confirmed_by_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -340,6 +347,7 @@ class Referral(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uid)
     code: Mapped[str] = mapped_column(String(24), unique=True, index=True)  # REF-2026-XXXXX
+    parent_referral_id: Mapped[str | None] = mapped_column(ForeignKey("referrals.id"), unique=True, nullable=True)
     patient_id: Mapped[str] = mapped_column(ForeignKey("patients.id"), index=True)
     from_facility_id: Mapped[str] = mapped_column(ForeignKey("facilities.id"))
     to_facility_id: Mapped[str] = mapped_column(ForeignKey("facilities.id"))

@@ -8,6 +8,37 @@ def _asha(db):
     return make_user(db, Role.ASHA, email="triage-asha@test.raksha")
 
 
+def test_clinician_review_handoff_preserves_exact_assessment(client, db):
+    asha = _asha(db)
+    doctor = make_user(db, Role.PHC_DOCTOR)
+    patient = make_patient(db, asha_id=asha.id)
+    field_headers, clinician_headers = auth_headers(asha), auth_headers(doctor)
+    first = client.post("/triage/assess", headers=field_headers,
+                        json={"patient_id": patient.id, "age": 40, "spo2": 89})
+    assert first.status_code == 200
+    path = f"/triage/assessments/{first.json()['assessment_id']}"
+    assert client.get(path, headers=field_headers).json()["confirmed"] is False
+    assert client.post(path + "/confirm", headers=field_headers).status_code == 403
+
+    patient.consent_granted = False
+    db.commit()
+    assert client.get(path, headers=field_headers).status_code == 403
+    assert client.post(path + "/confirm", headers=clinician_headers).status_code == 403
+    patient.consent_granted = True
+    db.commit()
+
+    second = client.post("/triage/assess", headers=field_headers,
+                         json={"patient_id": patient.id, "age": 40, "spo2": 98})
+    assert second.status_code == 200
+    assert client.post(path + "/confirm", headers=clinician_headers).status_code == 200
+    assert client.post(path + "/confirm", headers=clinician_headers).status_code == 409
+    status = client.get(path, headers=field_headers).json()
+    assert status["confirmed"] and status["confirmed_by_name"] == doctor.name
+    assert status["confirmed_at"] and status["level"] == first.json()["risk_level"]
+    assert client.get("/triage/assessments/" + second.json()["assessment_id"],
+                      headers=field_headers).json()["confirmed"] is False
+
+
 def test_critical_low_spo2(client, db):
     asha = _asha(db)
     r = client.post("/triage/assess", headers=auth_headers(asha),
@@ -62,3 +93,13 @@ def test_thresholds_exposed(client, db):
     r = client.get("/triage/config", headers=auth_headers(asha))
     assert r.status_code == 200
     assert "spo2_critical" in r.json()["thresholds"]
+
+
+def test_temperature_uses_celsius_and_accepts_dataset_spo2_range(client, db):
+    headers = auth_headers(_asha(db))
+    assert client.post("/triage/assess", headers=headers,
+                       json={"age": 67.5, "temperature": 101.3}).status_code == 422
+    response = client.post("/triage/assess", headers=headers,
+                           json={"age": 67.5, "temperature": 38.5, "spo2": 20})
+    assert response.status_code == 200
+    assert response.json()["risk_level"] == "CRITICAL"

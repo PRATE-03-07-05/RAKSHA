@@ -39,12 +39,13 @@ interface RqOpts {
   headers?: Record<string, string>;
   /** Public endpoints (QR) must not clear the session on 401. */
   public?: boolean;
+  timeoutMs?: number;
 }
 
 export async function rq<T = unknown>(method: string, path: string, opts?: RqOpts): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json", ...(opts?.headers ?? {}) };
   if (opts?.body !== undefined) headers["Content-Type"] = "application/json";
-  const token = getToken();
+  const token = opts?.public ? null : getToken();
   if (token) headers["Authorization"] = `Bearer ${token}`;
 
   let res: Response;
@@ -53,6 +54,7 @@ export async function rq<T = unknown>(method: string, path: string, opts?: RqOpt
       method,
       headers,
       body: opts?.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      signal: AbortSignal.timeout(opts?.timeoutMs ?? 20000),
     });
   } catch {
     // fetch rejects on DNS/connection failure — this is the offline signal.
@@ -72,7 +74,10 @@ export async function rq<T = unknown>(method: string, path: string, opts?: RqOpt
         .map(e => `${(e.loc ?? []).slice(1).join(".") || "body"}: ${e.msg ?? "invalid"}`)
         .join("; ");
     }
-    if (res.status === 401 && !opts?.public) setToken(null);
+    if (res.status === 401 && token && token === getToken()) {
+      setToken(null);
+      window.dispatchEvent(new Event("raksha-session-expired"));
+    }
     throw new ApiError(res.status, msg);
   }
   return data as T;

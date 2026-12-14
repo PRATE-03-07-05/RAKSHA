@@ -1,0 +1,59 @@
+{
+  "checked_on": "2026-11-04",
+  "artifacts": [
+    {
+      "artifact": "balanced_hist_gradient_boosting.joblib",
+      "native_predict_ok": true,
+      "clone_ok": true,
+      "sha256": "d09c8ec8e110c66624a3e7bd314cb8644cb837f6a3d6e169ab2bdf6b64c5690e"
+    },
+    {
+      "artifact": "balanced_logistic_regression.joblib",
+      "native_predict_ok": true,
+      "clone_ok": true,
+      "sha256": "f8f030d5e1b2281c567091c3265c66796d0dd1d62c519c15d208384ad85a2fbb"
+    },
+    {
+      "artifact": "balanced_random_forest.joblib",
+      "native_predict_ok": true,
+      "clone_ok": true,
+      "sha256": "e79eb2fac7b74d95f7e369c893365233a34d199980f2811636a2a7eac5530054"
+    },
+    {
+      "artifact": "hist_gradient_boosting.joblib",
+      "native_predict_ok": true,
+      "clone_ok": true,
+      "sha256": "abad9af04e52591c1a26e1f832264dbc28f162c42a953b661be3853d4cbf3694"
+    },
+    {
+      "artifact": "logistic_regression.joblib",
+      "native_predict_ok": true,
+      "clone_ok": true,
+      "sha256": "13819783db7258064a4e9b98ce5d7576f08dc3e2f426b071fbd3205f9a09cfad"
+    },
+    {
+      "artifact": "neural_relu_adam.joblib",
+      "native_predict_ok": true,
+      "clone_ok": true,
+      "sha256": "fdff16a950c95b8e77c7fb816e0b13f24921c28e78a987adc06a7a89eeb0c962"
+    },
+    {
+      "artifact": "neural_tanh_adam.joblib",
+      "native_predict_ok": true,
+      "clone_ok": true,
+      "sha256": "5ca4bf2aa8edd20d707f50140e56c3de772fed3dd7a4c14b29f2108a1a73ae3a"
+    },
+    {
+      "active_or_prior_artifact": "triage_model.joblib",
+      "unchanged": true,
+      "prediction_ok": true,
+      "sha256": "ea4762c8eceba50cb470a78e5d29ef52a87e96ad3f58ef8dadaed127d5db35a8"
+    },
+    {
+      "active_or_prior_artifact": "ktas_neural_network.joblib",
+      "unchanged": true,
+      "prediction_ok": true,
+      "sha256": "e814a2d957fa5653ad73b10545b4fb3cb669d3a3febdcdfd5f8487d62f83c4df"
+    }
+  ]
+}

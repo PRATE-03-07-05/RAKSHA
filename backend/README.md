@@ -108,21 +108,47 @@ COMPLETED requires an `outcome` (loop is not closed without a recorded outcome).
 ### Triage (decision support — not diagnosis)
 | Method | Path | Roles | Notes |
 |---|---|---|---|
-| POST | `/triage/assess` | field workers + clinicians | ML model when a trained artifact exists (`mode=ML_MODEL` + `confidence`), transparent rule engine otherwise (`mode=RULE_BASED_FALLBACK`). Returns `risk_level`, `recommended_action`, `red_flags`, `contributing_factors`, disclaimer. With `patient_id`, result is persisted in the record. |
+| POST | `/triage/assess` | field workers + clinicians | `research_model=LAMPANG_ESI` uses the local worker to return a native ESI estimate or clinician review. Requests without a model selection use KTAS for compatibility. Workflow risk and actions come from the rule engine. |
 | POST | `/triage/respiratory-risk` | same | compatibility alias |
 | GET | `/triage/config` | any | current thresholds (env-configurable) |
-| GET | `/triage/model` | any authenticated | active engine status (ML vs rule fallback, model name/version) |
+| GET | `/triage/model` | any authenticated | Lampang worker readiness and separate legacy KTAS artifact metadata |
 
-### ML pipeline (prototype decision support)
-```bash
+### ML pipeline (native KTAS research estimate)
+
+Current version 3.0.0 uses complaint text, BP, pain rating, AVPU mental status and
+injury alongside the original vitals. Training runs staged comparisons, balancing,
+a bounded 11-configuration search, group-aware nested CV and source-only hospital
+transfer selection. See `docs/ACCURACY_IMPROVEMENT_REPORT.md` for measured results.
+The generic active artifact uses the training-CV winner; a standalone trained
+neural artifact is also saved. Earlier baseline details below are historical.
+
+The [dataset search/action report](../docs/DATASET_SEARCH_REPORT.md) documents
+reviewed external data and the separate MIMIC ESI import path. Run
+`python -m ml.training.dataset_robustness` for the reproducible missingness audit;
+it writes research results and never replaces the active model. ESI labels cannot
+enter expert-KTAS training or serving.
+
+```powershell
 cd backend
-python -m ml.data.generate --rows 4000 --seed 42   # SYNTHETIC dev dataset (labelled)
-python -m ml.training.train --synthetic            # 5-fold stratified CV → joblib artifact
-python -m ml.evaluation.evaluate                   # held-out test metrics
+alembic upgrade head
+python -m ml.training.train --jobs 1
+python -m ml.evaluation.evaluate
 ```
-Artifact: `ml/models/triage_model.joblib` (gitignored). Docker's first boot
-trains automatically if absent; any failure transparently falls back to the
-rule engine. See `docs/ML_TRIAGE.md` and `docs/ML_VIVA.md`.
+The attributed bundled public dataset contains 1,267 records with original expert
+KTAS levels 1–5. The trainer compares three classical classifiers and a small
+balanced MLP neural network, each with/without SpO2, and
+persists a versioned pipeline under `ml/models/`. The KTAS estimate, uncalibrated
+probability and model metadata are separate from rule-based workflow risk.
+No automatic five-to-four-class mapping is applied. Children aged 15 or younger,
+known pregnancies and encounters without a model vital use rules only.
+
+The earlier five-input neural model had development accuracy 26.38% and macro-F1
+0.2411, below the majority baseline in accuracy. It remains research functionality.
+See `docs/NEURAL_NETWORK_IMPLEMENTATION.md`, `docs/ML_TRIAGE.md` and
+`docs/KTAS_NEURAL_NETWORK_RESULTS.json`. The original classical baseline is retained
+in `docs/KTAS_BASELINE.json`. Docker training requires explicit
+`RAKSHA_TRAIN_KTAS=true`, or run training inside the backend container and restart.
+Train with the same sklearn version used to serve the artifact.
 
 ### Facilities
 | Method | Path | Roles |
@@ -184,7 +210,7 @@ See `backend/.env.example`: `DATABASE_URL`, `JWT_SECRET`, `JWT_ALGORITHM`,
 |---|---|
 | Auth / RBAC / patients / records / referral lifecycle / triage / appointments / facilities / admin analytics / audit / sync ledger | **Implemented** (tested) |
 | Facility resources, workload, map coordinates | **Demo data** (seeded) |
-| AI triage | **Prototype decision support**: trained ML model (synthetic, labelled dataset) with a transparent rule-based fallback — not a medical device, no diagnosis claims |
+| AI triage | **Prototype decision support**: native five-level KTAS research model with separately maintained rule-based workflow risk — not a medical device, no diagnosis claims |
 | SMS / EMAIL / FCM notifications | **Integration-ready** — dev-null providers write to the outbox; swap in real credentials at one point |
 | Teleconsultation | **Metadata only** — signaling is an isolated extension point, no fake video |
 | ABDM / FHIR / eSanjeevani / HMIS | **Integration-ready** — env placeholders; no live claims |

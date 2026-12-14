@@ -9,7 +9,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(<App />);
 // Same-origin static caching only — API traffic is never intercepted (see public/sw.js).
 if ("serviceWorker" in navigator && (import.meta.env.PROD || window.location.hostname === "localhost")) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => {
+    navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {
       /* offline shell is progressive enhancement; the app works without it */
     });
   });

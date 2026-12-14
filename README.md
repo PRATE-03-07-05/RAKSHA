@@ -1,4 +1,10 @@
-# RAKSHA
+# FINAL RAKSHA — Workspace release 8
+
+This presentation-focused revision retains the FINAL_RAKSHA backend and database schema at revision 0007. See `RELEASE_8_UPGRADE.md` and `TESTING_REPORT.md`.
+
+# FINAL RAKSHA
+
+**Local prototype upgrade:** read [FINAL_RAKSHA_UPGRADE.md](FINAL_RAKSHA_UPGRADE.md) before starting against an existing database. See [CHANGELOG.md](CHANGELOG.md) and [TESTING_REPORT.md](TESTING_REPORT.md) for this release’s changes and verification limits. Older documentation describes earlier versions.
 
 **Responsive AI-enabled Knowledge & Smart Healthcare Assistance**
 
@@ -22,8 +28,17 @@ Patient → ASHA / ANM → PHC → CHC → Specialist → District Hospital
 2. **Closed-loop referrals** — a referral is not done when created; it is
    done when the patient arrives, is treated, and the outcome reaches the
    originator. Every transition is authorized, validated and audited.
-3. **AI as decision support** — a transparent, rule-based preliminary risk
-   assessment explains every flag. Clinicians decide; the system assists.
+3. **AI as decision support** — the assessment screen can request a native
+   five-level Lampang ESI research estimate from structured intake observations.
+   Cases outside the model’s scope or below the confidence cutoff go to clinician review.
+   A separate transparent
+   rule engine governs workflow risk and referral actions. Clinicians decide.
+   See [the accuracy-improvement report](docs/ACCURACY_IMPROVEMENT_REPORT.md)
+   for measured results, validation limits and changes.
+   The [dataset search report](docs/DATASET_SEARCH_REPORT.md) covers external
+   sources, the separate ESI importer and hospital/missingness experiments.
+   See the [neural activation and optimizer results](docs/NEURAL_ACTIVATION_OPTIMIZER_REPORT.md)
+   for the Yale dataset experiments and trained research candidates.
 
 ## Repository layout
 
@@ -41,6 +56,18 @@ Patient → ASHA / ANM → PHC → CHC → Specialist → District Hospital
 
 ## Run it
 
+On the Windows development machine with the local Lampang environment installed,
+start the model and Docker app together:
+
+```powershell
+.\scripts\start-raksha-lampang.ps1
+```
+
+See the [Lampang workflow guide](docs/LAMPANG_SELECTIVE_REVIEW.md) for the
+intake fields, review behavior and model files.
+
+To start the Docker app on its own:
+
 ```bash
 docker compose up --build
 # frontend   http://localhost:5173
@@ -52,23 +79,11 @@ Backend-only development, migrations, seeding and tests are documented in
 
 ## SIH demo walkthrough (end-to-end)
 
-1. **ASHA** (`asha@raksha.demo`, password `raksha123`) searches Sita Devi,
-   records symptoms + vitals (SpO₂ 91%, temp 38.9°C).
-2. RAKSHA produces a **HIGH** risk assessment *with reasons*.
-3. ASHA creates a **PHC → CHC referral**; the CHC doctor is notified.
-4. **CHC doctor** (`chc.doctor@raksha.demo`) acknowledges → accepts → marks
-   arrival → consults. The longitudinal record (previous visits, vitals,
-   prescriptions) is visible throughout.
-5. Doctor raises an **emergency event** (`EMG-RAK-2026-XXXXX`) — in-app alert
-   + one-time SMS command token.
-6. Referral completes **with a recorded outcome**, follow-up is scheduled and
-   assigned back to the ASHA — the loop closes.
-7. **District admin** (`admin@raksha.demo`) sees updated KPIs, referral
-   bottlenecks and the full audit trail.
-
-Toggle the offline switch in the top bar to demonstrate offline entry and
-Sync Center recovery — the same flows queue and replay through
-`POST /sync/batch`.
+Follow [FINAL_RAKSHA_UPGRADE.md](FINAL_RAKSHA_UPGRADE.md) for the recommended
+ASHA → Demapur PHC → Shirur CHC → Pune District Hospital demonstration.
+The facility picker highlights staffed standard demo destinations without
+claiming they are clinical recommendations. New patients use their generated
+email/password. Each onward transfer creates a distinct linked referral.
 
 ## Status: implemented vs mocked vs integration-ready
 
@@ -79,6 +94,4 @@ Sync Center recovery — the same flows queue and replay through
 | **Integration-ready** | ABDM/ABHA, FHIR R4 mapping, eSanjeevani, HMIS, real SMS/EMAIL/FCM providers, WebRTC signaling — isolated adapters, no fake claims |
 | **Prototype** | emergency SMS command with one-time token + replay protection |
 
-The shipped frontend runs on an embedded demo store mirroring this exact API
-contract (see *Frontend integration* in `backend/README.md`), so it can be
-pointed at the live API with a thin client layer.
+The frontend connects to the FastAPI backend and uses a local replica for supported offline work.

@@ -1,0 +1,79 @@
+{
+  "reviewed_on": "2026-11-09",
+  "backend_tests": {
+    "command": "python -u -B -m pytest -q -p no:cacheprovider tests",
+    "result": "255 passed, 138 warnings in 44.37s",
+    "new_danish_tests": 14,
+    "warnings": "Existing JWT test-key length and HTTP422 deprecation warnings"
+  },
+  "research_artifacts": [
+    {
+      "model": "extra_trees",
+      "sha256": "eb88366003c42b18910c78a918e43587961ac091fbb3bff569286bda65d3ad44",
+      "all_6285_probabilities_bitwise_reproduced": true,
+      "saved_metrics_recomputed": true,
+      "rejected_by_ktas_serving_loader": true
+    },
+    {
+      "model": "balanced_hist_gradient_boosting",
+      "sha256": "f60f72aedd110d67d2e62ca32767ee9de4d8ca55a462346b8f6dfc5a8267e4c7",
+      "all_6285_probabilities_bitwise_reproduced": true,
+      "saved_metrics_recomputed": true,
+      "rejected_by_ktas_serving_loader": true
+    },
+    {
+      "model": "neural_tanh_64_32_weighted",
+      "sha256": "b681feca707a4cd74b2dfda0922772e3732c1a6b828829c5204668812da91f5f",
+      "all_6285_probabilities_bitwise_reproduced": true,
+      "saved_metrics_recomputed": true,
+      "rejected_by_ktas_serving_loader": true
+    },
+    {
+      "model": "neural_he_128_64_32_weighted",
+      "sha256": "d3f937618de51284311615b7464dbfac06ee5a36e0cd2ea808994d51719f2029",
+      "all_6285_probabilities_bitwise_reproduced": true,
+      "saved_metrics_recomputed": true,
+      "rejected_by_ktas_serving_loader": true
+    },
+    {
+      "model": "hist_gradient_boosting",
+      "sha256": "f472c9b7cab6cf65b5286f8fee1bbf3043a0f8e709766a4a10bddbf7fb3caccf",
+      "all_6285_probabilities_bitwise_reproduced": true,
+      "saved_metrics_recomputed": true,
+      "rejected_by_ktas_serving_loader": true
+    },
+    {
+      "model": "balanced_logistic",
+      "sha256": "9358ec473cfbb64c4bc158733d7913ff92da638752f1e2c0ea00ea5066c2765d",
+      "all_6285_probabilities_bitwise_reproduced": true,
+      "saved_metrics_recomputed": true,
+      "rejected_by_ktas_serving_loader": true
+    },
+    {
+      "model": "neural_relu_64_32",
+      "sha256": "352e043a83ce10f184f260ef40dabce752d3e3315163d5c52745e350ea9c4b60",
+      "all_6285_probabilities_bitwise_reproduced": true,
+      "saved_metrics_recomputed": true,
+      "rejected_by_ktas_serving_loader": true
+    },
+    {
+      "model": "logistic",
+      "sha256": "8d154e366ae068c480a0dd6a4ece6795804d50ed3757c15c90a60f10ce96269d",
+      "all_6285_probabilities_bitwise_reproduced": true,
+      "saved_metrics_recomputed": true,
+      "rejected_by_ktas_serving_loader": true
+    }
+  ],
+  "source_rows_exposed_in_reports": false,
+  "native_label_separation_verified": true,
+  "input_signature_overlap": 0,
+  "patient_independence_established": false,
+  "active_artifact_hashes": {
+    "triage_model.joblib": "ea4762c8eceba50cb470a78e5d29ef52a87e96ad3f58ef8dadaed127d5db35a8",
+    "ktas_neural_network.joblib": "e814a2d957fa5653ad73b10545b4fb3cb669d3a3febdcdfd5f8487d62f83c4df"
+  },
+  "active_artifacts_unchanged": true,
+  "figure_visually_reviewed": true,
+  "training_fit_warnings": 0,
+  "prediction_archives_load_without_pickle": true
+}

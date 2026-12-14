@@ -1,0 +1,55 @@
+{
+  "title": "Triage accuracy and causes of mistriage using the Korean Triage and Acuity Scale",
+  "authors": [
+    "Sun-Hee Moon",
+    "Jae Lan Shim",
+    "Keun-Sook Park",
+    "Chon-Suk Park"
+  ],
+  "publication_year": 2019,
+  "article_url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0216972",
+  "data_url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0216972.s001&type=supplementary",
+  "codebook_url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0216972.s002&type=supplementary",
+  "license": "CC BY 4.0, as linked by the original PLOS article",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "retrieved_on": "2026-11-01",
+  "changes": {
+    "original_xlsx": "Original downloaded bytes retained.",
+    "full_csv": "Worksheet values exported to UTF-8 CSV with BOM. Blank cells become blank fields. All 1267 rows and 24 columns retained.",
+    "research_csv": "Five numeric intake fields and chief complaint selected. Headers renamed; non-numeric numeric-field markers become blank; source Excel row added. Original expert target unchanged. No imputation, outlier removal, symptom inference, augmentation or four-class mapping.",
+    "bundled_csv": "Research CSV plus original Group renamed site; row order and original five-level labels preserved. Site, source_row and chief_complaint are excluded from predictors.",
+    "enriched_csv": "Original intake BP, complaint, pain score, mental status and injury added; codebook categories mapped; Pain=0 remains UNKNOWN. No invented measurements or target mappings."
+  },
+  "sha256": {
+    "KTAS_original_data.xlsx": "f631c951178799179d0fbd74fe979464b955ea1b426222bf015b163b8a24beb0",
+    "KTAS_original_codebook.xlsx": "675def1177af26d41140896252227252bbd91425d096336ce1ba527a32dc7e2f",
+    "KTAS_full_dataset.csv": "9a090df9755f272ed27c5d0b10c67d11f498a0f436b463ce265889b2264c3f74",
+    "KTAS_triage_research.csv": "3e2c321c859eca5c0db47292de86f9bb35d4270b26327706f4d5a38042ee2ff5",
+    "ktas_triage.csv": "0d06341273a5906e22eabaeefdf3444ce3974e38b6dc51388a903a8f62ad2c23"
+  },
+  "enriched_profile": {
+    "rows": 1267,
+    "class_counts": {
+      "1": 26,
+      "2": 220,
+      "3": 487,
+      "4": 459,
+      "5": 75
+    },
+    "missing_numeric": {
+      "age": 0,
+      "spo2": 697,
+      "respiratory_rate": 22,
+      "temperature": 18,
+      "heart_rate": 20,
+      "systolic": 25,
+      "diastolic": 29,
+      "pain_score": 556
+    },
+    "quality_flags": [
+      "Source Pain=0 is undocumented in the codebook; preserved as UNKNOWN and excluded as a predictor.",
+      "Source temperature unit is interpreted as Celsius; codebook does not state the unit.",
+      "No stable patient identifier; patient-independent evaluation cannot be established."
+    ]
+  }
+}

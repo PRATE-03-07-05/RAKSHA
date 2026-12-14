@@ -21,6 +21,19 @@ router = APIRouter(prefix="/facilities", tags=["facilities"])
 DB = Annotated[Session, Depends(get_db)]
 
 
+def _with_staffing(db, f):
+    from ..services.staffing import roster
+    out = FacilityOut.model_validate(f)
+    doctors = roster(db, f.id)
+    out.doctors_assigned = len(doctors)
+    out.doctors_on_duty = sum(bool(d.on_duty) for d in doctors)
+    demo_ids = {"u-phcdr": "phc.doctor@raksha.demo", "u-chcdr": "chc.doctor@raksha.demo", "u-specialist": "specialist@raksha.demo", "u-live-ranjani": "ranjani.cover@raksha.demo"}
+    out.clinicians = [{"name": d.name, "on_duty": bool(d.on_duty), "specialty": d.specialty,
+                       "demo_login": demo_ids[d.id] if demo_ids.get(d.id) == d.email else None}
+                      for d in sorted(doctors, key=lambda d: (d.id not in demo_ids, not d.on_duty, d.name))]
+    return out
+
+
 def _haversine_km(a: Facility, b: Facility) -> float:
     if None in (a.latitude, a.longitude, b.latitude, b.longitude):
         return 15.0  # neutral default when coordinates are unknown
@@ -43,7 +56,7 @@ def list_facilities(_: CurrentUser, db: DB,
         except ValueError:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY,
                                 f"Unknown facility type '{facility_type}'")
-    return [FacilityOut.model_validate(f) for f in db.execute(q).scalars()]
+    return [_with_staffing(db, f) for f in db.execute(q).scalars()]
 
 
 @router.get("/{facility_id}", response_model=FacilityOut, summary="Facility details")
@@ -51,7 +64,7 @@ def get_facility(facility_id: str, _: CurrentUser, db: DB):
     f = db.get(Facility, facility_id)
     if f is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Facility not found")
-    return f
+    return _with_staffing(db, f)
 
 
 @router.get("/{facility_id}/resources", response_model=FacilityResourceOut,
@@ -72,7 +85,7 @@ def get_resources(facility_id: str, _: CurrentUser, db: DB):
 def update_resources(facility_id: str, body: FacilityResourceUpdate, user: CurrentUser, db: DB):
     if user.role != Role.DISTRICT_ADMIN and user.facility_id != facility_id:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "You can only update resources of your own facility")
-    r = db.get(FacilityResource, facility_id)
+    r = db.get(FacilityResource, facility_id, with_for_update=True)
     if r is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No resource record — run seed.py")
     from ..models import ResourceAvailability as _RA
@@ -81,6 +94,8 @@ def update_resources(facility_id: str, body: FacilityResourceUpdate, user: Curre
         value = getattr(body, field)
         if value is not None:
             setattr(r, field, value)
+    if r.available_beds > r.total_beds or r.icu_beds > r.total_beds:
+        raise HTTPException(422, "Available beds and ICU beds cannot exceed the total bed count")
     for field in ("cbc", "xray", "ultrasound"):
         value = getattr(body, field)
         if value is not None:
@@ -124,10 +139,15 @@ def recommend(body: RecommendRequest, _: CurrentUser, db: DB):
                                                Facility.id != source.id)).scalars():
         if body.destination_types and f.facility_type.value not in body.destination_types:
             continue
+        if f.facility_type == FacilityType.SUB_CENTER:
+            continue
+        staffed = _with_staffing(db, f)
         res = db.get(FacilityResource, f.id)
         distance = _haversine_km(source, f)
         score = max(0, int(100 - distance * 1.2))
-        reasons = [f"{distance} km from {source.name}"]
+        reasons = [f"{staffed.doctors_on_duty} / {staffed.doctors_assigned} clinicians marked on duty", f"{distance} km from {source.name}"]
+        if not staffed.doctors_on_duty:
+            score -= 150
 
         def need(flag: bool, ok: bool, ok_label: str, miss_label: str, gain: int, loss: int):
             nonlocal score
@@ -169,12 +189,24 @@ def recommend(body: RecommendRequest, _: CurrentUser, db: DB):
             elif load == "HIGH":
                 score -= 15
                 reasons.append("High current workload")
-            results.append(RecommendationOut(facility=FacilityOut.model_validate(f), distance_km=distance,
+            results.append(RecommendationOut(facility=staffed, distance_km=distance,
                                              score=score, reasons=reasons, load=load))
         else:
-            results.append(RecommendationOut(facility=FacilityOut.model_validate(f), distance_km=distance,
+            results.append(RecommendationOut(facility=staffed, distance_km=distance,
                                              score=score - 20, reasons=reasons + ["No resource data on file"],
                                              load="UNKNOWN"))
 
-    results.sort(key=lambda r: r.score, reverse=True)
+    results.sort(key=lambda r: (bool(r.facility.doctors_on_duty), r.score), reverse=True)
     return results[:5]
+
+
+@router.post("/{facility_id}/staffing-check", dependencies=[Depends(require_roles(Role.ASHA, Role.ANM, Role.PHC_STAFF, Role.PHC_DOCTOR, Role.CHC_DOCTOR, Role.SPECIALIST, Role.DISTRICT_ADMIN))])
+def check_staffing(facility_id: str, user: CurrentUser, db: DB, priority: str = Query("PRIORITY"), oxygen: bool = Query(False), emergency: bool = Query(False)):
+    from ..services.staffing import alert, resource_alert
+    f = db.get(Facility, facility_id)
+    if not f or not f.is_active: raise HTTPException(404, "Facility not active")
+    out = _with_staffing(db, f)
+    alert(db, user, f, priority)
+    missing = resource_alert(db, user, f, [x for x, requested in (("oxygen", oxygen), ("emergency", emergency)) if requested], priority)
+    db.commit()
+    return {**out.model_dump(), "resource_warnings": missing}

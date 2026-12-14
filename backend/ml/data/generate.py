@@ -21,7 +21,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ..preprocessing.features import CLASS_NAMES, FEATURE_NAMES, SEVERITY_VALUES
+# Legacy synthetic four-class demo, separate from the native KTAS task.
+CLASS_NAMES = ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+SEVERITY_VALUES = ["MILD", "MODERATE", "SEVERE"]
+FEATURE_NAMES = ["age", "spo2", "respiratory_rate", "temperature", "heart_rate",
+                 "cough", "breathing_difficulty", "chest_pain", "duration_days",
+                 "pregnant", "has_chronic_condition", "severity_reported"]
 
 # Target class balance (fractions). CRITICAL is deliberately rare.
 _CLASS_FRACTIONS = {"LOW": 0.45, "MEDIUM": 0.30, "HIGH": 0.17, "CRITICAL": 0.08}
@@ -80,9 +85,8 @@ def generate_dataset(rows: int = 4000, seed: int = 42) -> pd.DataFrame:
     acuity = _acuity(df, rng)
 
     # Quantile thresholds => exact, reproducible class imbalance.
-    cuts = np.quantile(acuity, [1 - _CLASS_FRACTIONS["LOW"] - _CLASS_FRACTIONS["MEDIUM"]
-                                - _CLASS_FRACTIONS["HIGH"],
-                                1 - _CLASS_FRACTIONS["HIGH"] - _CLASS_FRACTIONS["CRITICAL"],
+    cuts = np.quantile(acuity, [_CLASS_FRACTIONS["LOW"],
+                                _CLASS_FRACTIONS["LOW"] + _CLASS_FRACTIONS["MEDIUM"],
                                 1 - _CLASS_FRACTIONS["CRITICAL"]])
     level = np.select(
         [acuity <= cuts[0], acuity <= cuts[1], acuity <= cuts[2]],

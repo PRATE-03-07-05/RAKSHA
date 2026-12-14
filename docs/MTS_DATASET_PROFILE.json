@@ -1,0 +1,228 @@
+{
+  "reviewed_on": "2026-11-10",
+  "dataset": "seiger_2014_pediatric_mts",
+  "paper_url": "https://doi.org/10.1371/journal.pone.0083267",
+  "source_url": "https://doi.org/10.1371/journal.pone.0083267.s002",
+  "metadata_url": "https://api.figshare.com/v2/articles/901859",
+  "download_url": "https://ndownloader.figshare.com/files/1348308",
+  "file": "Data_S1.xls",
+  "bytes": 10487808,
+  "sha256": "320dfc67436d0431acf9f7869bfdb7ab5b079ee432931a9d39b37319b76cf86c",
+  "figshare_md5": "def923e3f0c3faa5455ad91f63ef01f9",
+  "license": "CC BY 4.0 (current Figshare release metadata)",
+  "attribution": "Seiger et al. (2014), PLOS ONE 9(1): e83267",
+  "records_verified": 60735,
+  "columns_verified": 13,
+  "columns": [
+    "Patientnumber",
+    "Hospital",
+    "Arrival date",
+    "Age",
+    "Respiratory rate",
+    "Heart rate",
+    "Temperature",
+    "Oxygen saturation",
+    "Original MTS",
+    "MTS 1",
+    "Positive discriminator",
+    "Presenting problem",
+    "Hospitalisation"
+  ],
+  "native_targets": {
+    "Original MTS": {
+      "Emergent": 779,
+      "Very urgent": 9623,
+      "Urgent": 14151,
+      "Standard": 35908,
+      "Non urgent": 274
+    },
+    "MTS 1": {
+      "Emergent": 779,
+      "Very urgent": 6562,
+      "Urgent": 16817,
+      "Standard": 36184,
+      "Non urgent": 393
+    }
+  },
+  "population": "Pediatric emergency encounters, four hospitals in Netherlands, Portugal and UK",
+  "population_cautions": {
+    "documented_age_scope": "under 16 years",
+    "observed_age_range_years": [
+      0.0,
+      16.0
+    ],
+    "missing_age": 22,
+    "age_equal_16": 6,
+    "age_above_15": 1763,
+    "article_abstract_rows": 60375,
+    "article_detailed_results_rows": 60735
+  },
+  "numeric_fields": {
+    "Age": {
+      "missing": 22,
+      "missing_percent": 0.036222935704289125,
+      "zero_count": 61,
+      "minimum_observed": 0.0,
+      "maximum_observed": 16.0
+    },
+    "Respiratory rate": {
+      "missing": 37222,
+      "missing_percent": 61.28591421750227,
+      "zero_count": 2,
+      "minimum_observed": 0.0,
+      "maximum_observed": 124.0
+    },
+    "Heart rate": {
+      "missing": 29028,
+      "missing_percent": 47.79451716473203,
+      "zero_count": 10,
+      "minimum_observed": 0.0,
+      "maximum_observed": 260.0
+    },
+    "Temperature": {
+      "missing": 29014,
+      "missing_percent": 47.771466205647485,
+      "zero_count": 1,
+      "minimum_observed": 0.0,
+      "maximum_observed": 41.5
+    },
+    "Oxygen saturation": {
+      "missing": 32669,
+      "missing_percent": 53.78941302379189,
+      "zero_count": 0,
+      "minimum_observed": 40.0,
+      "maximum_observed": 100.0
+    }
+  },
+  "sites": {
+    "Fernando Fonseca Hospital": {
+      "rows": 11405,
+      "missing_counts": {
+        "Age": 0,
+        "Respiratory rate": 11405,
+        "Heart rate": 9140,
+        "Temperature": 9078,
+        "Oxygen saturation": 9130
+      },
+      "native_class_counts": {
+        "Standard": 6733,
+        "Very urgent": 2288,
+        "Urgent": 2277,
+        "Non urgent": 56,
+        "Emergent": 51
+      }
+    },
+    "Juliana Childrens Hospital": {
+      "rows": 5299,
+      "missing_counts": {
+        "Age": 16,
+        "Respiratory rate": 4776,
+        "Heart rate": 3711,
+        "Temperature": 1951,
+        "Oxygen saturation": 3748
+      },
+      "native_class_counts": {
+        "Standard": 2869,
+        "Urgent": 1283,
+        "Very urgent": 942,
+        "Non urgent": 103,
+        "Emergent": 102
+      }
+    },
+    "Sophia Childrens Hospital": {
+      "rows": 14507,
+      "missing_counts": {
+        "Age": 0,
+        "Respiratory rate": 9743,
+        "Heart rate": 8007,
+        "Temperature": 6431,
+        "Oxygen saturation": 11200
+      },
+      "native_class_counts": {
+        "Urgent": 6253,
+        "Standard": 4955,
+        "Very urgent": 2855,
+        "Emergent": 329,
+        "Non urgent": 115
+      }
+    },
+    "St Mary": {
+      "rows": 29524,
+      "missing_counts": {
+        "Age": 6,
+        "Respiratory rate": 11298,
+        "Heart rate": 8170,
+        "Temperature": 11554,
+        "Oxygen saturation": 8591
+      },
+      "native_class_counts": {
+        "Standard": 21351,
+        "Urgent": 4338,
+        "Very urgent": 3538,
+        "Emergent": 297
+      }
+    }
+  },
+  "complete_age_and_four_vitals": 17643,
+  "all_four_vitals_missing": 23674,
+  "presenting_problem_counts": {
+    "Other problems": 13527,
+    "Trauma": 10883,
+    "Gastro-intestinal": 9601,
+    "Dyspnea": 8465,
+    "Ear, nose, throat": 4212,
+    "Rash": 3772,
+    "Neurological": 3180,
+    "Wounds": 3107,
+    "Fever without source": 2320,
+    "Urinary tract problems": 976,
+    "local infection/abscess": 692
+  },
+  "unique_release_row_keys": 60735,
+  "stable_patient_identity_established": false,
+  "discriminator_shortcut_audit": {
+    "distinct_discriminators": 160,
+    "modal_label_matches_within_same_release": 60104,
+    "modal_label_match_fraction_within_same_release": 0.9896106034411789,
+    "interpretation": "Descriptive same-release association, NOT fitted or held-out prediction accuracy. The triage-selected discriminator is a decision element of the labelled protocol."
+  },
+  "missing_raksha_fields": [
+    "systolic",
+    "diastolic",
+    "pain_score",
+    "mental_status",
+    "injury (dedicated binary field)",
+    "chief_complaint (free text)"
+  ],
+  "zero_policy": "Originals untouched; zeros counted, not silently treated as normal or missing.",
+  "training_or_deployment_performed": false,
+  "active_artifact_sha256_at_review": {
+    "backend/ml/models/triage_model.joblib": "ea4762c8eceba50cb470a78e5d29ef52a87e96ad3f58ef8dadaed127d5db35a8",
+    "backend/ml/models/ktas_neural_network.joblib": "e814a2d957fa5653ad73b10545b4fb3cb669d3a3febdcdfd5f8487d62f83c4df"
+  },
+  "decision": "Candidate for separate native pediatric MTS research. Do not pool with adult expert KTAS.",
+  "proposed_predictors": [
+    "Age",
+    "Respiratory rate",
+    "Heart rate",
+    "Temperature",
+    "Oxygen saturation",
+    "Presenting problem (native category)"
+  ],
+  "exclude_from_primary_prediction": [
+    "Patientnumber",
+    "Hospital",
+    "Arrival date",
+    "MTS 1",
+    "Positive discriminator",
+    "Hospitalisation"
+  ],
+  "evaluation_requirements": [
+    "Retain all five native classes; use Original MTS as the target, not as a predictor.",
+    "Keep a completely uninspected evaluation cohort; fit preprocessing and select models on training only.",
+    "Evaluate each hospital separately and use hospital-held-out comparisons.",
+    "Treat release row numbers as encounter keys; repeat patients cannot be reliably separated.",
+    "Report per-class recall, high-acuity misses, macro-F1 and calibration alongside accuracy.",
+    "Use pediatric preprocessing; review zero measurements and age boundaries before training."
+  ]
+}

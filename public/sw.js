@@ -13,7 +13,7 @@
  *    no JWTs, no medical data, no API responses enter this cache.
  *  - Opaque/failed responses are never stored.
  */
-const CACHE = "raksha-shell-v2";
+const CACHE = "raksha-shell-release8";
 
 self.addEventListener("install", (event) => {
   // Seed the shell cache; "/" pulls in index.html. Hashed JS/CSS are cached
@@ -28,7 +28,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("raksha-shell-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -39,19 +39,21 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // never touch the API origin
+  if (req.headers.has("Authorization")) return;
 
   // Navigations: network-first so refreshes pick up new builds; the cached
   // shell answers when the device is offline. Cache per-URL (not always "/")
   // so deep links reload offline.
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-store" })
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
+            const rootCopy = res.clone();
             caches.open(CACHE).then((cache) => {
               cache.put(req, copy).catch(() => undefined);
-              cache.put("/", res.clone()).catch(() => undefined);
+              cache.put("/", rootCopy).catch(() => undefined);
             }).catch(() => undefined);
           }
           return res;
@@ -69,7 +71,8 @@ self.addEventListener("fetch", (event) => {
       (cached) =>
         cached ||
         fetch(req).then((res) => {
-          if (res.ok && (res.type === "basic" || res.type === "default")) {
+          if (res.ok && (res.type === "basic" || res.type === "default") &&
+              !res.headers.get("Cache-Control")?.includes("no-store")) {
             const copy = res.clone();
             caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => undefined);
           }

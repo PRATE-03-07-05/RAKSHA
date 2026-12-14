@@ -1,0 +1,576 @@
+{
+  "reviewed_on": "2026-11-10",
+  "source_url": "https://www.cdc.gov/nchs/nhamcs/documentation/index.html",
+  "target": "nhamcs_immediacy",
+  "schema_version": "nhamcs-expanded-native-v1",
+  "label_scale": "NHAMCS_IMMEDR",
+  "labels": {
+    "1": "Immediate",
+    "2": "Emergent",
+    "3": "Urgent",
+    "4": "Semi-urgent",
+    "5": "Nonurgent"
+  },
+  "feature_names": [
+    "age",
+    "spo2",
+    "respiratory_rate",
+    "temperature",
+    "heart_rate",
+    "systolic",
+    "diastolic",
+    "pain_score",
+    "reason_1",
+    "reason_2",
+    "reason_3",
+    "reason_4",
+    "reason_5"
+  ],
+  "years": [
+    {
+      "year": 2015,
+      "raw_rows": 21061,
+      "retained_rows": 12134,
+      "excluded_nonlabel_codes": {
+        "-9": 488,
+        "-8": 4183,
+        "0": 573,
+        "7": 724
+      },
+      "excluded_labelled_imputed_age": 7,
+      "excluded_labelled_observed_age_outside_scope": 2952,
+      "class_counts": {
+        "1": 167,
+        "2": 1384,
+        "3": 5726,
+        "4": 4166,
+        "5": 691
+      },
+      "hospital_codes": 204,
+      "missing_numeric_fraction": {
+        "age": 0.0,
+        "spo2": 0.04326685346958958,
+        "respiratory_rate": 0.017389154442063622,
+        "temperature": 0.03749793967364431,
+        "heart_rate": 0.048294049777484756,
+        "systolic": 0.01326850173067414,
+        "diastolic": 0.014834349761002143,
+        "pain_score": 0.15609032470743367
+      },
+      "unsupported_or_sentinel_numeric_counts": {
+        "age": 0,
+        "spo2": 525,
+        "respiratory_rate": 211,
+        "temperature": 455,
+        "heart_rate": 586,
+        "systolic": 161,
+        "diastolic": 180,
+        "pain_score": 1894
+      },
+      "recorded_zero_counts": {
+        "age": 0,
+        "spo2": 7,
+        "respiratory_rate": 3,
+        "temperature": 0,
+        "heart_rate": 3,
+        "systolic": 3,
+        "diastolic": 3,
+        "pain_score": 2387
+      },
+      "reason_missing_counts": {
+        "reason_1": 14,
+        "reason_2": 4322,
+        "reason_3": 7368,
+        "reason_4": 9506,
+        "reason_5": 10756
+      }
+    },
+    {
+      "year": 2016,
+      "raw_rows": 19467,
+      "retained_rows": 11174,
+      "excluded_nonlabel_codes": {
+        "-9": 575,
+        "-8": 3518,
+        "0": 426,
+        "7": 1134
+      },
+      "excluded_labelled_imputed_age": 0,
+      "excluded_labelled_observed_age_outside_scope": 2640,
+      "class_counts": {
+        "1": 81,
+        "2": 1366,
+        "3": 5618,
+        "4": 3516,
+        "5": 593
+      },
+      "hospital_codes": 185,
+      "missing_numeric_fraction": {
+        "age": 0.0,
+        "spo2": 0.04429926615357079,
+        "respiratory_rate": 0.029085376767495973,
+        "temperature": 0.0494003937712547,
+        "heart_rate": 0.04465724002147843,
+        "systolic": 0.014945408985144085,
+        "diastolic": 0.015840343654913193,
+        "pain_score": 0.16959011992124576
+      },
+      "unsupported_or_sentinel_numeric_counts": {
+        "age": 0,
+        "spo2": 495,
+        "respiratory_rate": 325,
+        "temperature": 552,
+        "heart_rate": 499,
+        "systolic": 167,
+        "diastolic": 177,
+        "pain_score": 1895
+      },
+      "recorded_zero_counts": {
+        "age": 0,
+        "spo2": 9,
+        "respiratory_rate": 2,
+        "temperature": 0,
+        "heart_rate": 2,
+        "systolic": 3,
+        "diastolic": 3,
+        "pain_score": 2395
+      },
+      "reason_missing_counts": {
+        "reason_1": 3,
+        "reason_2": 3479,
+        "reason_3": 6264,
+        "reason_4": 8215,
+        "reason_5": 9523
+      }
+    },
+    {
+      "year": 2017,
+      "raw_rows": 16709,
+      "retained_rows": 9679,
+      "excluded_nonlabel_codes": {
+        "-9": 410,
+        "-8": 3165,
+        "0": 228,
+        "7": 696
+      },
+      "excluded_labelled_imputed_age": 2,
+      "excluded_labelled_observed_age_outside_scope": 2529,
+      "class_counts": {
+        "1": 118,
+        "2": 1345,
+        "3": 4907,
+        "4": 2892,
+        "5": 417
+      },
+      "hospital_codes": 167,
+      "missing_numeric_fraction": {
+        "age": 0.0,
+        "spo2": 0.03368116540964976,
+        "respiratory_rate": 0.020766608120673623,
+        "temperature": 0.0421531149912181,
+        "heart_rate": 0.027172228536005785,
+        "systolic": 0.01766711437131935,
+        "diastolic": 0.018080380204566586,
+        "pain_score": 0.22491992974480834
+      },
+      "unsupported_or_sentinel_numeric_counts": {
+        "age": 0,
+        "spo2": 326,
+        "respiratory_rate": 201,
+        "temperature": 408,
+        "heart_rate": 263,
+        "systolic": 171,
+        "diastolic": 175,
+        "pain_score": 2177
+      },
+      "recorded_zero_counts": {
+        "age": 0,
+        "spo2": 3,
+        "respiratory_rate": 5,
+        "temperature": 0,
+        "heart_rate": 2,
+        "systolic": 2,
+        "diastolic": 3,
+        "pain_score": 1860
+      },
+      "reason_missing_counts": {
+        "reason_1": 6,
+        "reason_2": 2952,
+        "reason_3": 5333,
+        "reason_4": 7086,
+        "reason_5": 8254
+      }
+    },
+    {
+      "year": 2018,
+      "raw_rows": 20291,
+      "retained_rows": 11130,
+      "excluded_nonlabel_codes": {
+        "-9": 620,
+        "-8": 4070,
+        "0": 467,
+        "7": 931
+      },
+      "excluded_labelled_imputed_age": 1,
+      "excluded_labelled_observed_age_outside_scope": 3072,
+      "class_counts": {
+        "1": 159,
+        "2": 1685,
+        "3": 5940,
+        "4": 2929,
+        "5": 417
+      },
+      "hospital_codes": 179,
+      "missing_numeric_fraction": {
+        "age": 0.0,
+        "spo2": 0.04375561545372866,
+        "respiratory_rate": 0.04007187780772686,
+        "temperature": 0.04231805929919137,
+        "heart_rate": 0.04788858939802336,
+        "systolic": 0.03036837376460018,
+        "diastolic": 0.03171608265947889,
+        "pain_score": 0.2119496855345912
+      },
+      "unsupported_or_sentinel_numeric_counts": {
+        "age": 0,
+        "spo2": 487,
+        "respiratory_rate": 446,
+        "temperature": 471,
+        "heart_rate": 533,
+        "systolic": 338,
+        "diastolic": 353,
+        "pain_score": 2359
+      },
+      "recorded_zero_counts": {
+        "age": 0,
+        "spo2": 6,
+        "respiratory_rate": 5,
+        "temperature": 0,
+        "heart_rate": 5,
+        "systolic": 0,
+        "diastolic": 0,
+        "pain_score": 2406
+      },
+      "reason_missing_counts": {
+        "reason_1": 5,
+        "reason_2": 3342,
+        "reason_3": 5947,
+        "reason_4": 7908,
+        "reason_5": 9261
+      }
+    },
+    {
+      "year": 2019,
+      "raw_rows": 19481,
+      "retained_rows": 10591,
+      "excluded_nonlabel_codes": {
+        "-9": 779,
+        "-8": 3580,
+        "0": 755,
+        "7": 772
+      },
+      "excluded_labelled_imputed_age": 1,
+      "excluded_labelled_observed_age_outside_scope": 3003,
+      "class_counts": {
+        "1": 183,
+        "2": 1624,
+        "3": 5828,
+        "4": 2614,
+        "5": 342
+      },
+      "hospital_codes": 170,
+      "missing_numeric_fraction": {
+        "age": 0.0,
+        "spo2": 0.021338872627702767,
+        "respiratory_rate": 0.02266074969313568,
+        "temperature": 0.03465206307241998,
+        "heart_rate": 0.028798036068359928,
+        "systolic": 0.01699556226985176,
+        "diastolic": 0.01822301954489661,
+        "pain_score": 0.16627325087338307
+      },
+      "unsupported_or_sentinel_numeric_counts": {
+        "age": 0,
+        "spo2": 226,
+        "respiratory_rate": 240,
+        "temperature": 367,
+        "heart_rate": 305,
+        "systolic": 180,
+        "diastolic": 193,
+        "pain_score": 1761
+      },
+      "recorded_zero_counts": {
+        "age": 0,
+        "spo2": 1,
+        "respiratory_rate": 0,
+        "temperature": 0,
+        "heart_rate": 0,
+        "systolic": 0,
+        "diastolic": 0,
+        "pain_score": 2545
+      },
+      "reason_missing_counts": {
+        "reason_1": 5,
+        "reason_2": 3028,
+        "reason_3": 5550,
+        "reason_4": 7421,
+        "reason_5": 8772
+      }
+    },
+    {
+      "year": 2020,
+      "raw_rows": 14860,
+      "retained_rows": 8090,
+      "excluded_nonlabel_codes": {
+        "-9": 912,
+        "-8": 3675,
+        "0": 316,
+        "7": 333
+      },
+      "excluded_labelled_imputed_age": 2,
+      "excluded_labelled_observed_age_outside_scope": 1532,
+      "class_counts": {
+        "1": 90,
+        "2": 1321,
+        "3": 4383,
+        "4": 2021,
+        "5": 275
+      },
+      "hospital_codes": 131,
+      "missing_numeric_fraction": {
+        "age": 0.0,
+        "spo2": 0.04412855377008652,
+        "respiratory_rate": 0.019159456118665017,
+        "temperature": 0.03584672435105068,
+        "heart_rate": 0.02484548825710754,
+        "systolic": 0.016810877626699628,
+        "diastolic": 0.017676143386897405,
+        "pain_score": 0.2545117428924598
+      },
+      "unsupported_or_sentinel_numeric_counts": {
+        "age": 0,
+        "spo2": 357,
+        "respiratory_rate": 155,
+        "temperature": 290,
+        "heart_rate": 201,
+        "systolic": 136,
+        "diastolic": 143,
+        "pain_score": 2059
+      },
+      "recorded_zero_counts": {
+        "age": 0,
+        "spo2": 9,
+        "respiratory_rate": 4,
+        "temperature": 0,
+        "heart_rate": 4,
+        "systolic": 2,
+        "diastolic": 2,
+        "pain_score": 1835
+      },
+      "reason_missing_counts": {
+        "reason_1": 2,
+        "reason_2": 2340,
+        "reason_3": 4353,
+        "reason_4": 5861,
+        "reason_5": 6859
+      }
+    },
+    {
+      "year": 2021,
+      "raw_rows": 16207,
+      "retained_rows": 8939,
+      "excluded_nonlabel_codes": {
+        "-9": 632,
+        "-8": 3844,
+        "0": 444,
+        "7": 792
+      },
+      "excluded_labelled_imputed_age": 6,
+      "excluded_labelled_observed_age_outside_scope": 1550,
+      "class_counts": {
+        "1": 206,
+        "2": 1517,
+        "3": 4920,
+        "4": 2017,
+        "5": 279
+      },
+      "hospital_codes": 148,
+      "missing_numeric_fraction": {
+        "age": 0.0,
+        "spo2": 0.019129656561136594,
+        "respiratory_rate": 0.019689003244210763,
+        "temperature": 0.03557444904351717,
+        "heart_rate": 0.019129656561136594,
+        "systolic": 0.01678040049222508,
+        "diastolic": 0.017227877838684416,
+        "pain_score": 0.23761047096990714
+      },
+      "unsupported_or_sentinel_numeric_counts": {
+        "age": 0,
+        "spo2": 171,
+        "respiratory_rate": 176,
+        "temperature": 318,
+        "heart_rate": 171,
+        "systolic": 150,
+        "diastolic": 154,
+        "pain_score": 2124
+      },
+      "recorded_zero_counts": {
+        "age": 0,
+        "spo2": 2,
+        "respiratory_rate": 1,
+        "temperature": 0,
+        "heart_rate": 2,
+        "systolic": 0,
+        "diastolic": 0,
+        "pain_score": 2078
+      },
+      "reason_missing_counts": {
+        "reason_1": 3,
+        "reason_2": 2699,
+        "reason_3": 4927,
+        "reason_4": 6529,
+        "reason_5": 7509
+      }
+    },
+    {
+      "year": 2022,
+      "raw_rows": 16025,
+      "retained_rows": 8411,
+      "excluded_nonlabel_codes": {
+        "-9": 364,
+        "-8": 3788,
+        "0": 587,
+        "7": 1079
+      },
+      "excluded_labelled_imputed_age": 1,
+      "excluded_labelled_observed_age_outside_scope": 1795,
+      "class_counts": {
+        "1": 130,
+        "2": 1434,
+        "3": 4612,
+        "4": 2014,
+        "5": 221
+      },
+      "hospital_codes": 147,
+      "missing_numeric_fraction": {
+        "age": 0.0,
+        "spo2": 0.01581262632267269,
+        "respiratory_rate": 0.018784924503626205,
+        "temperature": 0.029604089882296993,
+        "heart_rate": 0.01771489715848294,
+        "systolic": 0.013078111996195458,
+        "diastolic": 0.014148139341338723,
+        "pain_score": 0.25383426465343
+      },
+      "unsupported_or_sentinel_numeric_counts": {
+        "age": 0,
+        "spo2": 133,
+        "respiratory_rate": 158,
+        "temperature": 249,
+        "heart_rate": 149,
+        "systolic": 110,
+        "diastolic": 119,
+        "pain_score": 2135
+      },
+      "recorded_zero_counts": {
+        "age": 0,
+        "spo2": 3,
+        "respiratory_rate": 0,
+        "temperature": 0,
+        "heart_rate": 0,
+        "systolic": 0,
+        "diastolic": 0,
+        "pain_score": 1858
+      },
+      "reason_missing_counts": {
+        "reason_1": 5,
+        "reason_2": 2533,
+        "reason_3": 4472,
+        "reason_4": 5903,
+        "reason_5": 6925
+      }
+    }
+  ],
+  "download_manifest": [
+    {
+      "year": 2015,
+      "file": "ed2015-sas.zip",
+      "url": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/dataset_documentation/nhamcs/sas/ed2015-sas.zip",
+      "sha256": "e58e6d289c917697426f0dd15c649b8c55cc20343822ebfb5e3d3c1f4a67b5ff",
+      "bytes": 4507519
+    },
+    {
+      "year": 2016,
+      "file": "ed2016_sas.zip",
+      "url": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/dataset_documentation/nhamcs/sas/ed2016_sas.zip",
+      "sha256": "4f0c2d24ba319083e8583699acf706528080c90b111c9d980f94f790b931b013",
+      "bytes": 3735840
+    },
+    {
+      "year": 2017,
+      "file": "ed2017_sas.zip",
+      "url": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/dataset_documentation/nhamcs/sas/ed2017_sas.zip",
+      "sha256": "13458593464f8e1917dcaa2e4deebd4e0e21a7121d54169a220f9d1a0e247943",
+      "bytes": 3226186
+    },
+    {
+      "year": 2018,
+      "file": "ed2018_sas.zip",
+      "url": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/dataset_documentation/nhamcs/sas/ed2018_sas.zip",
+      "sha256": "0ae6bd22d874f579cc304be75e7f2066b49c6c2bcd179391d952111bd5ac560c",
+      "bytes": 3523267
+    },
+    {
+      "year": 2019,
+      "file": "ed2019_sas.zip",
+      "url": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/dataset_documentation/nhamcs/sas/ed2019_sas.zip",
+      "sha256": "c1aed6d425ab8790bfe586a758078f2c4aa5d0d03f2c145d37be53f4b97e79be",
+      "bytes": 3548292
+    },
+    {
+      "year": 2020,
+      "file": "ed2020_sas.zip",
+      "url": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/dataset_documentation/nhamcs/sas/ed2020_sas.zip",
+      "sha256": "48c94e484914cc83c7c5fe464b9315a096668ac71f35a6b7c2a55a93a3235139",
+      "bytes": 2859448
+    },
+    {
+      "year": 2021,
+      "file": "ed2021_sas.zip",
+      "url": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/dataset_documentation/nhamcs/sas/ed2021_sas.zip",
+      "sha256": "ab84d3c2ceb063de3e3de5b4e8ae4d144396aa406c0b4ac755bfb1443c5c222e",
+      "bytes": 3134388
+    },
+    {
+      "year": 2022,
+      "file": "ed2022_sas.zip",
+      "url": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/dataset_documentation/nhamcs/sas/ed2022_sas.zip",
+      "sha256": "f4479e0b72c084b93099db9b1816416656d9b1e0952de90167e176449de3bc72",
+      "bytes": 3110598
+    }
+  ],
+  "codebooks": {
+    "2015": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Dataset_Documentation/NHAMCS/doc15_ed.pdf",
+    "2016": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Dataset_Documentation/NHAMCS/doc16_ed.pdf",
+    "2017": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Dataset_Documentation/NHAMCS/doc17_ed-508.pdf",
+    "2018": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Dataset_Documentation/NHAMCS/doc18-ed-508.pdf",
+    "2022": "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Dataset_Documentation/NHAMCS/doc22-ed-508.pdf"
+  },
+  "raw_rows": 144101,
+  "eligible_rows": 80148,
+  "sha256": "3c44c42d3a74e11744a138c230480afd2c30d21ca43734ac1f5094a735e5b6fa",
+  "decisions": [
+    "Retain documented IMMEDR 1-5 only; missing/no-triage/unknown/DOA codes excluded.",
+    "CDC rescales some 3/4-level hospital systems into these categories; no KTAS or ESI equivalence claimed.",
+    "Keep recorded/calculated age 16-120; exclude age derived from source-imputed birth date.",
+    "Only initial vital signs and five patient reason-for-visit codes enter predictors.",
+    "Preserve measured zero; special/negative/out-of-range readings become missing and are counted.",
+    "Divide TEMPF by ten before Fahrenheit-to-Celsius conversion.",
+    "Reasons remain categorical codes; no invented English complaints, injury labels or diagnoses.",
+    "No final vitals, tests, diagnoses, procedures, disposition, resource use or outcomes as predictors.",
+    "Year, hospital/record keys, and survey variables remain metadata only.",
+    "No stable patient IDs or established cross-year hospital IDs; later-year evaluation is not proof of patient/site independence.",
+    "2022 has been inspected in prior experiments; subsequent comparisons are exploratory reuse."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "reviewed_on": "2026-11-09",
+  "backend_tests": {
+    "command": "python -u -B -m pytest -q -p no:cacheprovider tests",
+    "working_directory": "backend",
+    "passed": 192,
+    "warnings": 138,
+    "elapsed_seconds": 40.63,
+    "exit_code": 0,
+    "note": "Approved run outside the sandbox completed after local FastAPI TestClient stalled inside it. Warnings concern test JWT key length and deprecated HTTP 422 constants."
+  },
+  "focused_neural_tests": {"passed": 42, "elapsed_seconds": 3.46, "exit_code": 0},
+  "offline_triage_rules": {
+    "command": "npm run test:triage",
+    "shared_boundary_cases_passed": 23,
+    "offline_escalation_regressions_passed": 2,
+    "exit_code": 0
+  },
+  "legacy_artifact_inference": {
+    "triage_model.joblib": {
+      "sha256": "ea4762c8eceba50cb470a78e5d29ef52a87e96ad3f58ef8dadaed127d5db35a8",
+      "probability_shape": [3, 5], "finite_probabilities_sum_to_one": true
+    },
+    "ktas_neural_network.joblib": {
+      "sha256": "e814a2d957fa5653ad73b10545b4fb3cb669d3a3febdcdfd5f8487d62f83c4df",
+      "probability_shape": [3, 5], "finite_probabilities_sum_to_one": true
+    }
+  },
+  "active_artifacts_replaced": false
+}

@@ -1,8 +1,8 @@
 """Canonical clinical queue — database-backed priority queue for clinicians.
 
 Operational scheduling/prioritization ONLY — not a clinically validated
-triage device. Clinical urgency comes from existing RAKSHA data (latest
-Assessment level, falling back to referral priority). Existing triage
+triage device. Queue priority uses the more urgent of the latest assessment
+and the explicit referral priority. Existing triage
 disclaimer language remains authoritative.
 
 Algorithm (documented constants):
@@ -25,14 +25,16 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from ..models import (Appointment, AppointmentStatus, Assessment, Patient,
                       Referral, ReferralStatus, RiskLevel, Role, User)
 
 log = logging.getLogger("raksha.queue")
+LOCAL_TIME = ZoneInfo("Asia/Kolkata")
 
 # Queue-management constants (operational, not clinical validation).
 AGING_INTERVAL_MIN = 60
@@ -95,12 +97,12 @@ def queue_status_of_referral(s: ReferralStatus) -> str:
 
 
 def _appt_entry_time(a: Appointment) -> datetime:
-    """Scheduled datetime (naive date+time → UTC) falling back to created_at."""
+    """Convert the local clinic schedule to UTC."""
     try:
         hh, mm = (a.time or "09:00").split(":")[:2]
         naive = datetime(a.date.year, a.date.month, a.date.day,
-                         int(hh), int(mm), tzinfo=timezone.utc)
-        return naive
+                         int(hh), int(mm), tzinfo=LOCAL_TIME)
+        return naive.astimezone(timezone.utc)
     except Exception:
         return _aware(a.created_at) or datetime.now(timezone.utc)
 
@@ -112,9 +114,12 @@ def build_queue(db: Session, user: User, *,
                 include_completed: bool = False) -> tuple[list[dict], int]:
     """Role-aware, facility-aware, deterministic queue. Returns (page, total)."""
     now = datetime.now(timezone.utc)
+    today = now.astimezone(LOCAL_TIME).date()
     fid = user.facility_id
     role = user.role
 
+    if not fid and role != Role.SPECIALIST:
+        return [], 0
     # Latest assessment level per patient (single query, no N+1).
     latest: dict[str, str] = {}
     for pid, lvl in db.execute(
@@ -127,9 +132,15 @@ def build_queue(db: Session, user: User, *,
     candidates: list[dict] = []
 
     # ---- appointments at my facility (or mine, for specialists) ----
-    appts = db.execute(select(Appointment)).scalars().all()
+    appointment_query = select(Appointment).where(Appointment.facility_id == fid)
+    if role == Role.SPECIALIST:
+        appointment_query = select(Appointment).where(
+            or_(Appointment.facility_id == fid, Appointment.doctor_id == user.id))
+    if not include_completed:
+        appointment_query = appointment_query.where(Appointment.status.in_(ACTIVE_APPT))
+    appts = db.scalars(appointment_query)
     for a in appts:
-        if not include_completed and a.status not in ACTIVE_APPT:
+        if a.status == AppointmentStatus.SCHEDULED and (a.date != today or _appt_entry_time(a) > now):
             continue
         if role in (Role.PHC_DOCTOR, Role.CHC_DOCTOR):
             if not fid or a.facility_id != fid:
@@ -141,7 +152,7 @@ def build_queue(db: Session, user: User, *,
         else:
             continue  # router enforces CLINICAL; defensive
         p = db.get(Patient, a.patient_id)
-        if p is None:
+        if p is None or not p.consent_granted:
             continue
         lvl = triage_of(p.id, latest, fallback="MEDIUM")
         entry = _aware(_appt_entry_time(a)) or now
@@ -165,10 +176,11 @@ def build_queue(db: Session, user: User, *,
         })
 
     # ---- referrals to my facility ----
-    refs = db.execute(select(Referral)).scalars().all()
+    referral_query = select(Referral).where(Referral.to_facility_id == fid)
+    if not include_completed:
+        referral_query = referral_query.where(Referral.status.in_(ACTIVE_REF))
+    refs = db.scalars(referral_query)
     for r in refs:
-        if not include_completed and r.status not in ACTIVE_REF:
-            continue
         if role in (Role.PHC_DOCTOR, Role.CHC_DOCTOR):
             if not fid or r.to_facility_id != fid:
                 continue
@@ -185,11 +197,11 @@ def build_queue(db: Session, user: User, *,
         else:
             continue
         p = db.get(Patient, r.patient_id)
-        if p is None:
+        if p is None or not p.consent_granted:
             continue
         fallback = PRIORITY_FROM_REF.get(
             (r.priority.value if hasattr(r.priority, "value") else str(r.priority)), "MEDIUM")
-        lvl = triage_of(p.id, latest, fallback=fallback)
+        lvl = min(fallback, triage_of(p.id, latest, fallback=fallback), key=BASE_RANK.__getitem__)
         entry = _aware(r.created_at) or now
         wait_min = max(0, int((now - entry).total_seconds() // 60))
         eff, boost = effective_rank(lvl, wait_min)

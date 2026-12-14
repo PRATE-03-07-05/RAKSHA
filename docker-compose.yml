@@ -34,6 +34,9 @@ services:
       DATABASE_URL: postgresql+psycopg2://raksha:raksha@db:5432/raksha
       JWT_SECRET: dev-secret-do-not-use-in-production
       RAKSHA_SEED_DEMO: "true"
+      RAKSHA_TRAIN_KTAS: "${RAKSHA_TRAIN_KTAS:-false}"
+      LAMPANG_SERVICE_URL: "${LAMPANG_SERVICE_URL:-}"
+      LAMPANG_SERVICE_TOKEN: "${LAMPANG_SERVICE_TOKEN:-}"
       CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://localhost:3000
     ports:
       - "8000:8000"

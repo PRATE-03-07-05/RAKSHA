@@ -1,0 +1,130 @@
+{
+  "source_url": "https://data.mendeley.com/datasets/vhzyyktrz5/1",
+  "paper_url": "https://doi.org/10.1016/j.dib.2024.110827",
+  "authors": [
+    "Zohreh BaniHassan",
+    "MohammadReza Kazemi",
+    "Majid Jangi",
+    "Hamed Tabesh"
+  ],
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_sha256": "a732dea0e11139693e12724210718856f094c275f164eead443f73bacb24fa31",
+  "input_rows": 143582,
+  "output_rows": 134646,
+  "excluded_unsupported_age": 8708,
+  "removed_duplicate_adult_intake_rows": 228,
+  "target": "iran_triage_grade",
+  "label_scale": "IRAN_SOURCE_TRIAGE_GRADE",
+  "schema_version": "iran-ed-intake-v1",
+  "expert_ktas_labels": false,
+  "class_counts": {
+    "1": 9919,
+    "2": 78334,
+    "3": 32059,
+    "4": 14322,
+    "5": 12
+  },
+  "unsupported_measurement_counts": {
+    "age": 0,
+    "spo2": 0,
+    "respiratory_rate": 19,
+    "heart_rate": 0,
+    "systolic": 1,
+    "diastolic": 3,
+    "pain_score": 0,
+    "temperature": 0
+  },
+  "missing_fraction": {
+    "age": 0.0,
+    "spo2": 0.7379276027509172,
+    "respiratory_rate": 0.7684001010055999,
+    "heart_rate": 0.7554996063752358,
+    "systolic": 0.8229802593467315,
+    "diastolic": 0.8208041828201358,
+    "pain_score": 0.07366724596348945,
+    "temperature": 0.9990196515306804
+  },
+  "encoder_features": [
+    "age",
+    "spo2",
+    "respiratory_rate",
+    "heart_rate",
+    "systolic",
+    "diastolic",
+    "pain_score"
+  ],
+  "decisions": [
+    "Original TriageGrade values preserved; no KTAS/ESI equivalence assumed.",
+    "Temperature excluded from encoder: almost entirely unrecorded; observed 35-40 interpreted as Celsius but unit not explicit in released dictionary.",
+    "ChiefComplaint is ICD-10 coded, not usable English complaint text; left blank.",
+    "AVPU letters directly mapped, injury unknown; neither used by the source encoder.",
+    "No admission table join; released PatientCode is unique per admission and does not establish stable patient identity.",
+    "Duplicate imported intake rows removed; remaining encounter/signature overlap prevented during evaluation.",
+    "Out-of-range values masked and counted; no clipping, normal-value filling or synthetic records."
+  ],
+  "status": "Separate source-grade research data; no automatic KTAS merge or deployment",
+  "sha256": "9214b664fb9bcbc815787d4644a880c0fa355c41f0f3dccd4531b8e52eecf904",
+  "download_manifest": [
+    {
+      "name": "ED_admission.csv",
+      "bytes": 12022246,
+      "sha256": "152e7af2d5c3ab24bd5a379e5c13e71df7648698c768d69f0201e64da4b6cea8",
+      "url": "https://data.mendeley.com/public-files/datasets/vhzyyktrz5/files/f8197121-733f-49b6-8f9f-abf8f1243756/file_viewed"
+    },
+    {
+      "name": "ED_triage.csv",
+      "bytes": 10681835,
+      "sha256": "a732dea0e11139693e12724210718856f094c275f164eead443f73bacb24fa31",
+      "url": "https://data.mendeley.com/public-files/datasets/vhzyyktrz5/files/67ebb6a5-33e5-4fcf-a1ac-e566e8ee2265/file_viewed"
+    },
+    {
+      "name": "Tables Descriptions.docx",
+      "bytes": 14074,
+      "sha256": "d9b8b8bd79525403a0f3ee78c07a46eb6e0258dac44438a5e59e414712217aab",
+      "url": "https://data.mendeley.com/public-files/datasets/vhzyyktrz5/files/2ccce224-a0b0-4950-956e-1b3669eacf90/file_viewed"
+    }
+  ],
+  "missing_fraction_by_grade": {
+    "1": {
+      "spo2": 1.0,
+      "respiratory_rate": 1.0,
+      "heart_rate": 1.0,
+      "systolic": 1.0,
+      "diastolic": 1.0,
+      "pain_score": 0.9998991833854219
+    },
+    "2": {
+      "spo2": 0.961676921898537,
+      "respiratory_rate": 0.9724385324380218,
+      "heart_rate": 0.9648683840988588,
+      "systolic": 0.9733193760053106,
+      "diastolic": 0.9699491919217709,
+      "pain_score": 1.2765848801286797e-05
+    },
+    "3": {
+      "spo2": 0.002214666708256652,
+      "respiratory_rate": 0.10112604884743753,
+      "heart_rate": 0.06644000124769955,
+      "systolic": 0.32780186531083316,
+      "diastolic": 0.32817617517701736,
+      "pain_score": 0.0
+    },
+    "4": {
+      "spo2": 0.9792626728110599,
+      "respiratory_rate": 0.9854768887026951,
+      "heart_rate": 0.9832425638877251,
+      "systolic": 0.9863845831587768,
+      "diastolic": 0.9835218544895964,
+      "pain_score": 0.0
+    },
+    "5": {
+      "spo2": 1.0,
+      "respiratory_rate": 1.0,
+      "heart_rate": 1.0,
+      "systolic": 1.0,
+      "diastolic": 1.0,
+      "pain_score": 0.0
+    }
+  }
+}

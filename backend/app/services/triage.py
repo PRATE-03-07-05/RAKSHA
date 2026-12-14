@@ -6,13 +6,17 @@ it never claims a diagnosis. Thresholds are configurable via environment
 (see app/config.py) so rules live in exactly one place.
 """
 import logging
+from datetime import datetime
 
+from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from ..audit import AuditAction, log_action
 from ..config import get_settings
-from ..models import Assessment, RiskLevel, User
+from ..models import Assessment, Patient, RiskLevel, User
 from ..schemas import TriageFactor, TriageRequest, TriageResponse
+from .clinical_guardrails import adult_guardrails
+from .patients import can_view
 
 log = logging.getLogger("raksha.triage")
 
@@ -34,6 +38,8 @@ def assess(req: TriageRequest) -> TriageResponse:
     score = 0
     factors: list[TriageFactor] = []
     red_flags: list[str] = []
+    guards = adult_guardrails(req, s)
+    guarded_vitals = {guard.vital for guard in guards}
 
     def add(code: str, label: str, weight: int, red_flag: bool = False) -> None:
         nonlocal score
@@ -43,6 +49,8 @@ def assess(req: TriageRequest) -> TriageResponse:
             red_flags.append(label)
 
     # Oxygen saturation — strongest single signal
+    for guard in guards:
+        add(guard.code, guard.label, guard.weight, red_flag=True)
     if req.spo2 is not None:
         if req.spo2 < s.triage_spo2_critical:
             add("SPO2_CRITICAL", f"Severely low SpO₂ ({req.spo2}%)", 50, red_flag=True)
@@ -52,24 +60,32 @@ def assess(req: TriageRequest) -> TriageResponse:
     # Breathing
     if req.breathing_difficulty:
         add("BREATHING_DIFFICULTY", "Breathing difficulty reported", 20)
-    if req.respiratory_rate is not None:
+    if req.respiratory_rate is not None and "respiratory_rate" not in guarded_vitals:
         if req.respiratory_rate >= s.triage_rr_high + 6:
             add("RR_SEVERE", f"Very high respiratory rate ({req.respiratory_rate}/min)", 30, red_flag=True)
         elif req.respiratory_rate >= s.triage_rr_high:
             add("RR_HIGH", f"Elevated respiratory rate ({req.respiratory_rate}/min)", 20)
 
     # Temperature
-    if req.temperature is not None:
+    if req.temperature is not None and "temperature" not in guarded_vitals:
         if req.temperature >= s.triage_temp_critical:
             add("TEMP_CRITICAL", f"High fever ({req.temperature}°C)", 25, red_flag=True)
         elif req.temperature >= s.triage_temp_high:
             add("TEMP_HIGH", f"Elevated temperature ({req.temperature}°C)", 15)
 
     # Cardiac signals
-    if req.heart_rate is not None and req.heart_rate >= s.triage_hr_high:
+    if req.heart_rate is not None and "heart_rate" not in guarded_vitals and req.heart_rate >= s.triage_hr_high:
         add("HR_HIGH", f"Elevated heart rate ({req.heart_rate}/min)", 15)
     if req.chest_pain:
         add("CHEST_PAIN", "Chest pain reported", 25, red_flag=True)
+
+    # WHO/ICRC/MSF IITT: unresponsive is a red criterion; non-alert AVPU
+    # warrants up-triage/immediate clinician review. These are independent
+    # workflow guardrails, not a mapping of model-predicted KTAS levels.
+    if req.mental_status == "UNRESPONSIVE":
+        add("UNRESPONSIVE", "Unresponsive mental status recorded", 50, red_flag=True)
+    elif req.mental_status in {"VOICE", "PAIN"}:
+        add("ALTERED_CONSCIOUSNESS", "Responds only to voice/pain — clinician review required", 35, red_flag=True)
 
     # History & context
     if req.cough and (req.duration_days or 0) >= 7:
@@ -92,9 +108,9 @@ def assess(req: TriageRequest) -> TriageResponse:
     normal_checks: list[str] = []
     if req.spo2 is not None and req.spo2 >= s.triage_spo2_high:
         normal_checks.append(f"SpO₂ {req.spo2}%")
-    if req.temperature is not None and req.temperature < s.triage_temp_high:
+    if req.temperature is not None and s.triage_temp_review_low <= req.temperature < s.triage_temp_high:
         normal_checks.append(f"temperature {req.temperature}°C")
-    if req.respiratory_rate is not None and req.respiratory_rate < s.triage_rr_high:
+    if req.respiratory_rate is not None and s.triage_rr_review_low <= req.respiratory_rate < s.triage_rr_high:
         normal_checks.append(f"respiratory rate {req.respiratory_rate}/min")
     if normal_checks and not factors:
         factors.append(TriageFactor(
@@ -119,12 +135,15 @@ def assess(req: TriageRequest) -> TriageResponse:
     else:
         level = RiskLevel.LOW
 
-    if req.spo2 is not None and req.spo2 < s.triage_spo2_critical:
+    if req.mental_status == "UNRESPONSIVE" or (req.spo2 is not None and req.spo2 < s.triage_spo2_critical):
         level = RiskLevel.CRITICAL
     elif req.chest_pain and req.breathing_difficulty:
         level = max(level, RiskLevel.CRITICAL, key=list(RiskLevel).index)
-    elif any(f.code in {"SPO2_LOW", "RR_SEVERE", "CHEST_PAIN", "TEMP_CRITICAL"} for f in factors):
+    elif any(f.code in {"SPO2_LOW", "RR_SEVERE", "CHEST_PAIN", "TEMP_CRITICAL", "ALTERED_CONSCIOUSNESS"} for f in factors):
         level = max(level, RiskLevel.HIGH, key=list(RiskLevel).index)
+
+    for guard in guards:
+        level = max(level, guard.minimum, key=list(RiskLevel).index)
 
     factors.sort(key=lambda f: f.weight, reverse=True)
     return TriageResponse(
@@ -137,70 +156,75 @@ def assess(req: TriageRequest) -> TriageResponse:
     )
 
 
-def _ml_to_response(ml) -> TriageResponse:
-    """Adapt an ``ml.inference.MLResult`` into the shared TriageResponse."""
-    level = RiskLevel(ml.risk_level)
-    factors = []
-    for feat in ml.contributing_features:
-        rel = feat.get("relative_weight", 0.0)
-        severity = "high" if rel >= 0.3 else ("warn" if rel >= 0.15 else "info")
-        value = feat.get("value")
-        value_txt = "not recorded" if value is None else str(value)
-        factors.append(TriageFactor(
-            code=feat["feature"].upper(),
-            label=f"{feat['label']}: {value_txt}",
-            weight=int(round(rel * 100)),
-        ))
-    return TriageResponse(
-        risk_level=level.value,
-        score=int(round(ml.confidence * 100)),
-        recommended_action=ACTION_BY_LEVEL[level],
-        red_flags=ml.red_flags,
-        contributing_factors=factors,
-        rule_version=f"ml-{ml.model_name}@{ml.model_version}",
-        mode="ML_MODEL",
-        confidence=ml.confidence,
-        model_version=ml.model_version,
-    )
+# Metadata is stored independently of workflow score, factors and rule version.
+MODEL_METADATA_FIELDS = ("mode", "confidence", "model_version", "model_name", "model_family", "ktas_level",
+                         "ktas_probabilities", "model_features", "missing_features",
+                         "model_factors", "workflow_risk_source", "fallback_reason", "esi")
 
 
 def assess_with_fallback(req: TriageRequest) -> TriageResponse:
-    """ML-first decision support with a transparent rule-based fallback.
-
-    If a trained model is persisted it is used (``mode=ML_MODEL``). If the
-    model or its dependencies are unavailable — or anything at all goes wrong
-    during inference — the deterministic rule engine serves the request and the
-    response is clearly labelled ``mode=RULE_BASED_FALLBACK``. The app never
-    crashes and never silently pretends a rule result came from the model.
-    """
-    try:
-        from ml.inference import is_ml_available, predict_record  # noqa: PLC0415
-        from ml.preprocessing import request_to_record  # noqa: PLC0415
-
-        if is_ml_available():
-            record = request_to_record(req)
-            result = predict_record(record)
-            log.info("triage served by ML model (%s): %s", result.model_version, result.risk_level)
-            return _ml_to_response(result)
-        log.info("triage: ML model unavailable — using rule-based fallback")
-    except Exception as exc:  # noqa: BLE001 - degrade gracefully, never crash
-        log.warning("triage: ML inference failed (%s) — using rule-based fallback", exc)
-
+    """Keep research estimates separate from the RAKSHA workflow risk."""
     result = assess(req)
     result.mode = "RULE_BASED_FALLBACK"
-    result.confidence = None
-    result.model_version = None
+    if req.research_model == "LAMPANG_ESI":
+        from .lampang import assess_lampang
+
+        result.esi = assess_lampang(req)
+        if result.esi.status == "RESEARCH_ESTIMATE":
+            result.mode = "ML_MODEL"
+        return result
+    if req.age <= 15:
+        result.fallback_reason = "KTAS research data covers ages >15; workflow rules used."
+        return result
+    if req.pregnant:
+        result.fallback_reason = "Pregnancy-specific KTAS performance is unvalidated; workflow rules used."
+        return result
+    try:
+        from ml.inference import is_ml_available, predict_record
+        from ml.preprocessing.features import request_to_record
+        if not is_ml_available():
+            result.fallback_reason = "No compatible KTAS model is available; workflow rules used."
+            return result
+        ml = predict_record(request_to_record(req))
+        result.mode = "ML_MODEL"
+        result.confidence = ml.confidence
+        result.model_name = ml.model_name
+        result.model_family = ml.model_family
+        result.model_version = ml.model_version
+        result.ktas_level = ml.ktas_level
+        result.ktas_probabilities = ml.probabilities
+        result.model_features = ml.feature_names
+        result.missing_features = ml.missing_features
+        result.model_factors = [TriageFactor(
+            code=f["feature"].upper(),
+            label=f"{f['label']}: {f['value'] if f['value'] is not None else 'not recorded (imputed)'}",
+            weight=round(f["relative_weight"] * 100)) for f in ml.contributing_features]
+    except Exception as exc:
+        log.warning("KTAS inference unavailable (%s); workflow rules used", exc)
+        result.fallback_reason = "KTAS estimate unavailable for these inputs; workflow rules used."
     return result
 
 
+def patient_intake(db: Session, actor: User, req: TriageRequest) -> TriageRequest:
+    if not req.patient_id:
+        return req
+    patient = db.get(Patient, req.patient_id)
+    if patient is None:
+        raise HTTPException(404, "Patient not found")
+    if not can_view(actor, patient):
+        raise HTTPException(403, "Patient record access denied")
+    return req.model_copy(update={
+        "age": patient.age if req.research_model == "LAMPANG_ESI" or patient.age <= 15 else req.age,
+        "pregnant": patient.pregnant or req.pregnant,
+        "conditions": list(dict.fromkeys([*patient.conditions, *req.conditions])),
+    })
+
+
 def persist(db: Session, actor: User, req: TriageRequest, result: TriageResponse,
-            visit_id: str | None = None) -> Assessment:
+            visit_id: str | None = None, captured_at: datetime | None = None) -> Assessment:
     """Store the assessment in the longitudinal record with the rule version."""
-    from fastapi import HTTPException, status as _status
-    from ..models import Patient as _Patient
-    if not req.patient_id or db.get(_Patient, req.patient_id) is None:
-        raise HTTPException(_status.HTTP_404_NOT_FOUND, "Patient not found")
     a = Assessment(
+        id=str(req.submission_id) if req.submission_id else None,
         patient_id=req.patient_id or "",
         visit_id=visit_id,
         level=RiskLevel(result.risk_level),
@@ -209,7 +233,9 @@ def persist(db: Session, actor: User, req: TriageRequest, result: TriageResponse
         red_flags=result.red_flags,
         recommendation=result.recommended_action,
         rule_version=result.rule_version,
-        input_snapshot=req.model_dump(mode="json"),
+        input_snapshot=req.model_dump(mode="json", exclude={"visit", "vitals", "submission_id"}),
+        decision_support=result.model_dump(mode="json", include=set(MODEL_METADATA_FIELDS)),
+        **({"created_at": captured_at} if captured_at else {}),
     )
     db.add(a)
     db.flush()

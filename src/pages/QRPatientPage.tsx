@@ -1,12 +1,10 @@
-/**
- * Public QR code patient information page
- * This page is accessible without authentication and displays limited patient info
- */
+/** QR patient identification requires a signed-in account with record access. */
 import React, { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, Navigate, useLocation } from "react-router-dom";
 import { User, MapPin, AlertTriangle, ArrowLeft } from "lucide-react";
 import { Card, Btn, Banner, Spinner, EmptyState } from "../components/ui";
 import { rq } from "../lib/http";
+import { useAuth } from "../store/providers";
 
 interface PatientQRInfo {
   id: string;
@@ -19,31 +17,41 @@ interface PatientQRInfo {
 
 export function QRPatientPage() {
   const { patientId } = useParams<{ patientId: string }>();
+  const { user, booting } = useAuth();
+  const { pathname } = useLocation();
   const [patient, setPatient] = useState<PatientQRInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!user) return;
+    let active = true;
+    setPatient(null);
+    setError(null);
+    setLoading(true);
     if (!patientId) {
       setError("No patient ID provided");
       setLoading(false);
       return;
     }
 
-    // Public endpoint: must not clear the session on 401.
-    rq<PatientQRInfo>("GET", `/qr/patient/${patientId}`, { public: true })
+    rq<PatientQRInfo>("GET", `/qr/patient/${encodeURIComponent(patientId)}`)
       .then((data) => {
+        if (!active) return;
         setPatient(data);
         setLoading(false);
       })
       .catch((err) => {
-        console.error("Failed to fetch patient info:", err);
+        if (!active) return;
         setError(err instanceof Error ? err.message : "Failed to load patient information");
         setLoading(false);
       });
-  }, [patientId]);
+    return () => { active = false; };
+  }, [patientId, user]);
 
-  if (loading) {
+  if (!booting && !user) return <Navigate to={`/login?next=${encodeURIComponent(pathname)}`} replace />;
+
+  if (booting || loading) {
     return (
       <div className="min-h-screen bg-paper flex items-center justify-center">
         <Spinner label="Loading patient information..." />
@@ -57,7 +65,7 @@ export function QRPatientPage() {
         <Card className="max-w-md w-full">
           <EmptyState
             icon={<AlertTriangle className="h-12 w-12 text-rose-500" />}
-            title="Patient Not Found"
+            title="Patient information unavailable"
             hint={error || "The patient information could not be loaded."}
             action={
               <Link to="/">

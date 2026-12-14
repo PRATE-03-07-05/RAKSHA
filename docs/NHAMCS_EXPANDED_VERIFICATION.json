@@ -1,0 +1,47 @@
+{
+  "reviewed_on": "2026-11-10",
+  "backend_tests": {
+    "result": "301 passed, 138 warnings in 47.28s",
+    "new_tests": 17,
+    "existing_warning_types": [
+      "JWT test-key length",
+      "HTTP422 deprecation"
+    ]
+  },
+  "regime_checks": [
+    {
+      "regime": "recent_2019_2021",
+      "models_reloaded": 6,
+      "policies_recomputed": 9,
+      "all_8411_probabilities_reproduced": true,
+      "all_test_metrics_recomputed": true,
+      "artifact_sha256": "eb256a6ef6995d6bb31a42ec963750f04d9fea3b0085aabd238e1e2c9d75a829",
+      "rejected_by_ktas_serving_loader": true
+    },
+    {
+      "regime": "expanded_2015_2021",
+      "models_reloaded": 6,
+      "policies_recomputed": 9,
+      "all_8411_probabilities_reproduced": true,
+      "all_test_metrics_recomputed": true,
+      "artifact_sha256": "6bb411d68d73532c75e1de54318cfab531565e593bc530ef1478c8a819355d51",
+      "rejected_by_ktas_serving_loader": true
+    }
+  ],
+  "2019_2022_original_columns_and_rows_preserved": true,
+  "training_fit_warnings": [],
+  "source_rows_in_expanded_cohort": 80148,
+  "raw_release_rows": 144101,
+  "same_8411_evaluation_encounters_in_both_regimes": true,
+  "all_regime_selections_recorded_before_2022_scoring": true,
+  "2022_previously_inspected": true,
+  "patient_independence_established": false,
+  "expert_ktas_labels_in_new_source": false,
+  "serving_artifacts_unchanged": true,
+  "serving_hashes": {
+    "triage_model.joblib": "ea4762c8eceba50cb470a78e5d29ef52a87e96ad3f58ef8dadaed127d5db35a8",
+    "ktas_neural_network.joblib": "e814a2d957fa5653ad73b10545b4fb3cb669d3a3febdcdfd5f8487d62f83c4df"
+  },
+  "95_percent_reached": false,
+  "figure_visually_reviewed": true
+}

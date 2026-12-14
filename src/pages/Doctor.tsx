@@ -9,6 +9,7 @@ import {
 import { api, getDB, facilityName, nextStatuses, isOverdue, followUpState, REF_FLOW, ApiError } from "../store/backend";
 import { useAuth, useApi, useI18n, useToast } from "../store/providers";
 import { Card, StatCard, Pill, RiskBadge, RefStatusBadge, Btn, Spinner, EmptyState, Field, Input, Select, Textarea, Modal, Banner, KV, Avatar, SectionHead, Progress } from "../components/ui";
+import { DashboardHeader } from "../components/DashboardHeader";
 import { PatientRecordPage } from "./RecordPages";
 import { ReferralPanel } from "./FieldWorker";
 import type { Assessment, Referral, RefStatus, Patient, ClinicalQueueItem } from "../lib/types";
@@ -22,9 +23,9 @@ export function DoctorDashboard() {
   const { user } = useAuth();
   const { t } = useI18n();
   const nav = useNavigate();
-  const refQ = useApi(() => api.listReferrals(user as never), [user?.id]);
-  const apQ = useApi(() => api.listAppointments(user as never), [user?.id]);
-  const emgQ = useApi(() => api.listEmergencies(user as never), [user?.id]);
+  const refQ = useApi(() => api.listReferrals(user as never), [user?.id], true);
+  const apQ = useApi(() => api.listAppointments(user as never), [user?.id], true);
+  const emgQ = useApi(() => api.listEmergencies(user as never), [user?.id], true);
   const [q, setQ] = useState("");
   const searchQ = useApi(() => (q.length >= 2 ? api.searchPatients(user as never, q) : Promise.resolve([])), [q]);
 
@@ -41,18 +42,26 @@ export function DoctorDashboard() {
       if (!cur || a.ts > cur.ts) latestByPatient.set(a.patientId, a);
     });
     const highRisk = [...latestByPatient.values()].filter(a => a.level === "HIGH" || a.level === "CRITICAL").slice(0, 5);
-    const activeEmg = (emgQ.data ?? []).filter(e => e.status === "ACTIVE");
+    const activeEmg = (emgQ.data ?? []).filter(e => e.status !== "RESOLVED");
     return { incoming, waiting, inDept, queue, highRisk, activeEmg };
   }, [refQ.data, apQ.data, emgQ.data, user?.facilityId]);
 
   if (refQ.loading) return <Spinner label={t("loading")} />;
 
+  const role = user!.role;
+  const primaryAction: { to: string; label: Parameters<typeof t>[0] } = role === "SPECIALIST"
+    ? { to: "/app/tele", label: "teleconsultation" }
+    : role === "CHC_DOCTOR"
+      ? { to: "/app/referrals", label: "referrals" }
+      : { to: "/app/queue", label: "patientQueue" };
+
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-clay-600">{facilityName(user!.facilityId)} · {t("welcome")}</p>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-brand-950 sm:text-3xl">{user!.name}</h1>
-      </div>
+      <DashboardHeader role={role} eyebrow={facilityName(user!.facilityId)} title={user!.name} compact>
+        <Link to={primaryAction.to} className="dashboard-action saffron-action mt-4">
+          {t(primaryAction.label)} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </Link>
+      </DashboardHeader>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="In queue today" value={derived.queue.length + derived.inDept.length} sub={`${derived.inDept.length} referred patients in department`} icon={<ListOrdered className="h-4 w-4" />} onClick={() => nav("/app/queue")} />
@@ -233,7 +242,7 @@ export function QueuePage() {
           <Card key={row.id}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="font-display w-8 text-center text-xl font-extrabold text-brand-300">{i + 1}</span>
+                <span className="font-display w-8 text-center text-xl font-extrabold text-brand-600">{i + 1}</span>
                 <Avatar name={row.patientName} />
                 <div>
                   <p className="text-sm font-bold text-brand-950">{row.patientName}</p>
@@ -270,23 +279,33 @@ export function DoctorReferralsPage() {
   const { user } = useAuth();
   const { t } = useI18n();
   const { toast } = useToast();
-  const refQ = useApi(() => api.listReferrals(user as never), [user?.id]);
+  const refQ = useApi(() => api.listReferrals(user as never), [user?.id], true);
   const [busy, setBusy] = useState<string | null>(null);
+  const transitionLock = useRef(false);
   const [tab, setTab] = useState<"incoming" | "outgoing">("incoming");
+  const nav = useNavigate();
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
 
-  const advance = async (r: Referral, to: RefStatus) => {
-    setBusy(r.id + to);
+  const advance = async (r: Referral, to: RefStatus, outcome?: string, notes?: string) => {
+    if (to === "COMPLETED" && !outcome) { nav(`/app/referrals/${r.id}`); return; }
+    if (transitionLock.current) return;
+    transitionLock.current = true; setBusy(r.id + to);
     try {
-      await api.advanceReferral(user as never, r.id, to);
-      toast(`${r.code}: ${r.status} → ${to}`, "success");
-    } catch (e) { toast(e instanceof Error ? e.message : "Failed", "error"); }
-    setBusy(null);
+      const updated = await api.advanceReferral(user as never, r.id, to, undefined, outcome, notes);
+      refQ.update(old => (old ?? []).map(item => item.id === updated.id ? updated : item));
+      toast(`${r.code}: ${r.status} → ${updated.status}`, "success");
+
+    } catch (e) { refQ.reload(); toast(e instanceof Error ? e.message : "Failed", "error"); }
+    finally { transitionLock.current = false; setBusy(null); }
   };
 
   if (refQ.loading) return <Spinner label={t("loading")} />;
+  if (refQ.error && !refQ.data) return <EmptyState title="Unable to load referrals" hint={refQ.error} action={<Btn onClick={refQ.reload}>Retry</Btn>} />;
   const incoming = (refQ.data ?? []).filter(r => r.toFacilityId === user?.facilityId);
   const outgoing = (refQ.data ?? []).filter(r => r.fromFacilityId === user?.facilityId);
-  const list = tab === "incoming" ? incoming : outgoing;
+  const records = tab === "incoming" ? incoming : outgoing;
+  const list = records.filter(r => {const p = getDB().patients.find(x=>x.id===r.patientId); return (statusFilter === "all" || (statusFilter === "active" ? !["COMPLETED","CANCELLED"].includes(r.status) : r.status === statusFilter)) && `${r.code} ${p?.name ?? ""} ${facilityName(r.fromFacilityId)} ${facilityName(r.toFacilityId)} ${r.reason}`.toLowerCase().includes(query.trim().toLowerCase());});
 
   const ACTION_LABEL: Partial<Record<RefStatus, { key: Parameters<typeof t>[0]; to: RefStatus; variant?: "primary" | "warning" }>> = {
     SENT: { key: "acknowledge", to: "ACKNOWLEDGED" },
@@ -298,7 +317,7 @@ export function DoctorReferralsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
+    <div className="mx-auto max-w-7xl space-y-4">
       <SectionHead kicker="Closed loop" title={t("referrals")} right={
         <div className="flex overflow-hidden rounded-lg border border-brand-900/15 bg-white">
           {(["incoming", "outgoing"] as const).map(x => (
@@ -306,37 +325,38 @@ export function DoctorReferralsPage() {
           ))}
         </div>
       } />
-      {list.length === 0 && <EmptyState title="No referrals here." hint={tab === "incoming" ? "Referrals sent to your facility will appear here." : "Referrals you create appear here."} />}
+      <div className="referral-toolbar"><Input aria-label="Search referrals" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search patient, facility or referral ID"/><Select aria-label="Filter referral status" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">All statuses</option><option value="active">Active referrals</option>{REF_FLOW.map(s=><option key={s} value={s}>{s.replace(/_/g," ")}</option>)}<option value="CANCELLED">Cancelled</option></Select><span className="text-xs text-slate-600">{list.length} of {records.length} referrals</span></div>
+      {list.length === 0 && <EmptyState title="No matching referrals" hint={records.length ? "Try a different search or status." : tab === "incoming" ? "Referrals sent to your facility will appear here." : "Referrals you create appear here."} />}
+      {list.length > 0 && <div className="referral-worklist"><div className="referral-worklist-heading"><span>Patient &amp; referral</span><span>Route / receiving facility</span><span>Priority &amp; status</span><span>Action</span></div>
       {list.map(r => {
         const p = getDB().patients.find(x => x.id === r.patientId);
         const action = tab === "incoming" ? ACTION_LABEL[r.status] : undefined;
         return (
-          <Card key={r.id}>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-mono text-xs font-bold text-brand-600">{r.code}</p>
-                  <Pill tone={r.priority === "EMERGENCY" || r.priority === "URGENT" ? "red" : r.priority === "PRIORITY" ? "amber" : "slate"}>{r.priority}</Pill>
-                  <RefStatusBadge status={r.status} overdue={isOverdue(r)} />
-                </div>
-                <p className="font-display mt-1 text-[15px] font-bold text-brand-950">{p?.name} · {facilityName(r.fromFacilityId)} → {facilityName(r.toFacilityId)}</p>
-                <p className="truncate text-xs text-slate-500">{r.reason} · expected {fmtD(r.expectedDate)} · by {r.createdByName} · {relTime(r.ts)}</p>
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                {action && user?.facilityId === r.toFacilityId && (
-                  <Btn size="sm" variant={action.variant ?? "primary"} loading={busy === r.id + action.to} onClick={() => void advance(r, action.to)}>
-                    {t(action.key)} <ArrowRight className="h-3.5 w-3.5" />
-                  </Btn>
-                )}
-                <Link to={`/app/referrals/${r.id}`}><Btn size="sm" variant="secondary">Details</Btn></Link>
-                {p && <Link to={`/app/patients/${p.id}`}><Btn size="sm" variant="ghost">{t("viewRecord")}</Btn></Link>}
-              </div>
-            </div>
-          </Card>
+          <article className="referral-worklist-row" key={r.id}>
+            <div className="min-w-0"><Link className="font-semibold text-brand-900 hover:underline" to={`/app/referrals/${r.id}`}>{p?.name || r.code}</Link><p className="text-xs font-mono text-slate-500">{r.code}</p>{r.parentReferralCode && <p className="text-xs text-brand-700">From {r.parentReferralCode}</p>}{r.onwardReferralCode && <p className="text-xs text-brand-700">Next: {r.onwardReferralCode}</p>}<p className="text-xs text-slate-600 mt-1">{r.reason}</p></div>
+            <div className="min-w-0 text-sm"><p className="text-xs text-slate-500">{facilityName(r.fromFacilityId)}</p><p className="font-semibold text-brand-950">→ {facilityName(r.toFacilityId)}</p><p className="text-xs text-slate-500 mt-1">Expected {fmtD(r.expectedDate)} · {relTime(r.ts)}</p></div>
+            <div className="flex flex-wrap items-start gap-2"><Pill tone={r.priority === "EMERGENCY" || r.priority === "URGENT" ? "red" : r.priority === "PRIORITY" ? "amber" : "slate"}>{r.priority}</Pill><RefStatusBadge status={r.status} overdue={isOverdue(r)} /></div>
+            <div className="flex flex-wrap gap-2 items-center">{action && user?.facilityId === r.toFacilityId && <Btn size="sm" variant={action.variant ?? "primary"} loading={busy === r.id + action.to} disabled={busy !== null} onClick={() => void advance(r, action.to)}>{action.to === "COMPLETED" ? "Care decision" : t(action.key)} <ArrowRight className="h-3.5 w-3.5" /></Btn>}<Link className="text-sm font-semibold text-brand-700 hover:underline" to={`/app/referrals/${r.id}`}>Details</Link>{p && <Link className="text-xs text-slate-600 hover:underline" to={`/app/patients/${p.id}`}>{t("viewRecord")}</Link>}</div>
+          </article>
         );
-      })}
+      })}</div>}
     </div>
   );
+}
+
+function ReferralOutcomeModal({ busy, onClose, onSubmit, linked }: { busy: boolean; onClose: () => void; onSubmit: (outcome: string, notes: string) => void; linked?: boolean }) {
+  const [outcome, setOutcome] = useState("");
+  const [notes, setNotes] = useState("");
+  return <Modal open title="Record referral outcome" onClose={() => { if (!busy) onClose(); }}>
+    <div className="space-y-4">
+      <Banner tone="info">Record the actual clinical outcome before closing the referral.</Banner>
+      <Field label="Outcome" required><Select value={outcome} onChange={e => setOutcome(e.target.value)}>
+        <option value="">Select recorded outcome…</option><option value="TREATED_AND_DISCHARGED">Treated and discharged</option><option value="ADMITTED">Admitted</option>{linked && <option value="REFERRED_ONWARD">Referred onward (linked referral exists)</option>}<option value="OTHER">Other documented outcome</option>
+      </Select></Field>
+      <Field label="Outcome notes"><Textarea value={notes} onChange={e => setNotes(e.target.value)} /></Field>
+      <Btn className="w-full" loading={busy} disabled={!outcome || (outcome === "OTHER" && !notes.trim())} onClick={() => onSubmit(outcome, notes.trim())}>Complete referral</Btn>
+    </div>
+  </Modal>;
 }
 
 /* --------------------------------------------------------- referral detail */
@@ -347,27 +367,32 @@ export function ReferralDetailPage() {
   const { t } = useI18n();
   const { toast } = useToast();
   const nav = useNavigate();
-  const refQ = useApi(() => api.getReferral(user as never, id!), [id]);
+  const refQ = useApi(() => api.getReferral(user as never, id!), [id, user?.id], true);
   const [busy, setBusy] = useState(false);
+  const transitionLock = useRef(false);
   const [fuOpen, setFuOpen] = useState(false);
+  const [outcomeOpen, setOutcomeOpen] = useState(false);
   const [escOpen, setEscOpen] = useState(false);
   const [fu, setFu] = useState({ date: todayISO(7), notes: "" });
 
-  const r = refQ.data;
+  const r = refQ.data?.id === id ? refQ.data : undefined;
   const p = r ? getDB().patients.find(x => x.id === r.patientId) : undefined;
 
-  const advance = async (to: RefStatus) => {
-    if (!r) return;
-    setBusy(true);
+  const advance = async (to: RefStatus, outcome?: string, notes?: string) => {
+    if (!r || transitionLock.current) return;
+    if (to === "COMPLETED" && !outcome) { setOutcomeOpen(true); return; }
+    transitionLock.current = true; setBusy(true);
     try {
-      await api.advanceReferral(user as never, r.id, to);
-      toast(`${r.code} moved to ${to}`, "success");
-      if (to === "COMPLETED") setFuOpen(true);
-    } catch (e) { toast(e instanceof Error ? e.message : "Failed", "error"); }
-    setBusy(false);
+      const updated = await api.advanceReferral(user as never, r.id, to, undefined, outcome, notes);
+      refQ.update(() => updated);
+      toast(`${r.code} moved to ${updated.status}`, "success");
+      if (updated.status === "COMPLETED") { setOutcomeOpen(false); setFuOpen(true); }
+    } catch (e) { refQ.reload(); toast(e instanceof Error ? e.message : "Failed", "error"); }
+    finally { transitionLock.current = false; setBusy(false); }
   };
 
-  if (refQ.loading) return <Spinner label={t("loading")} />;
+  if (refQ.loading || (refQ.data && refQ.data.id !== id)) return <Spinner label={t("loading")} />;
+  if (refQ.error && !r) return <EmptyState title="Unable to load referral" hint={refQ.error} action={<Btn onClick={refQ.reload}>Retry</Btn>} />;
   if (!r) return <EmptyState title="Referral not found" action={<Link to="/app/referrals"><Btn size="sm" variant="secondary">{t("back")}</Btn></Link>} />;
   if (!p) return (
     <div className="mx-auto max-w-4xl space-y-4">
@@ -381,8 +406,9 @@ export function ReferralDetailPage() {
   const ACTION_LABEL: Record<string, string> = { ACKNOWLEDGED: t("acknowledge"), ACCEPTED: t("accept"), ARRIVED: t("markArrived"), IN_CONSULTATION: "Start consultation", TREATMENT: t("startTreatment"), COMPLETED: t("completeReferral") };
   const facilityMatch = user?.facilityId === r.toFacilityId;
   const clinical = isClinical(user?.role);
-  const fieldArrival = r.status === "ACCEPTED" && (user?.role === "ASHA" || user?.role === "ANM");
+  const fieldArrival = r.status === "ACCEPTED" && (user?.role === "ASHA" || user?.role === "ANM") && (r.createdBy === user.id || user.facilityId === r.fromFacilityId || user.facilityId === r.toFacilityId);
   const canAct = (facilityMatch && clinical) || fieldArrival;
+  const receivingDoctor = facilityMatch && ["PHC_DOCTOR", "CHC_DOCTOR", "SPECIALIST"].includes(user?.role ?? "");
   const overdue = isOverdue(r);
 
   return (
@@ -417,6 +443,8 @@ export function ReferralDetailPage() {
           <KV k="Created by" v={`${r.createdByName} (${r.creatorRole.replace("_", " ")})`} />
           <KV k="Follow-up date" v={r.followUpDate ? fmtD(r.followUpDate) : "Not scheduled"} />
           <KV k="Events recorded" v={r.events.length} />
+          {r.outcome && <KV k="Outcome" v={r.outcome.replace(/_/g, " ")} />}
+          {r.outcomeNotes && <KV k="Outcome notes" v={r.outcomeNotes} />}
         </div>
       </Card>
 
@@ -448,25 +476,27 @@ export function ReferralDetailPage() {
         </Card>
 
         <div className="space-y-4">
-          <Card title="Actions">
+          <Card title="Care decisions">
+            {r.parentReferralCode && <p className="mb-3 text-xs text-slate-600">Continued from {r.parentReferralCode}</p>}
+            {r.onwardReferralId && (facilityMatch || user?.role === "DISTRICT_ADMIN" || ((user?.role === "ASHA" || user?.role === "ANM") && p.ashaId === user.id && p.consent === "ACTIVE") ? <Link className="mb-3 block rounded border border-brand-200 bg-brand-50 p-3 text-sm font-semibold text-brand-800" to={`/app/referrals/${r.onwardReferralId}`}>Open onward referral · {r.onwardReferralCode} →</Link> : <p className="mb-3 text-xs text-slate-600">Next care episode: {r.onwardReferralCode}</p>)}
             {r.status === "COMPLETED"
-              ? <Banner tone="success"><CheckCircle2 className="mb-1 inline h-4 w-4" /> Referral loop closed on {r.completedAt ? fmtDT(r.completedAt) : "—"}. {r.followUpDate ? `Follow-up ${fmtD(r.followUpDate)}.` : ""}</Banner>
+              ? <Banner tone="success"><CheckCircle2 className="mb-1 inline h-4 w-4" /> This care episode closed on {r.completedAt ? fmtDT(r.completedAt) : "—"}. {r.followUpDate ? `Follow-up ${fmtD(r.followUpDate)}.` : ""}</Banner>
               : r.status === "CANCELLED"
                 ? <Banner tone="danger">Referral cancelled.</Banner>
                 : canAct && next.length > 0
                   ? (
                     <div className="space-y-2">
-                      <Btn className="w-full" size="lg" loading={busy} onClick={() => void advance(next[0])}>{ACTION_LABEL[next[0]] ?? next[0]} <ArrowRight className="h-4 w-4" /></Btn>
+                      <Btn className="w-full" size="lg" loading={busy} onClick={() => void advance(next[0])}>{next[0] === "COMPLETED" ? (r.onwardReferralId ? "Record outcome & close" : "Complete & discharge / record outcome") : ACTION_LABEL[next[0]] ?? next[0]} <ArrowRight className="h-4 w-4" /></Btn>
                       <p className="text-center text-[11px] text-slate-400">Moves {r.status} → {next[0]}. Every transition is audited.</p>
                     </div>
                   )
                   : <Banner tone="info">Waiting on {facilityName(r.toFacilityId)} to act. You'll be notified when it moves.</Banner>}
-            {isClinical(user?.role) && r.status !== "COMPLETED" && r.status !== "CANCELLED" && (
+            {receivingDoctor && r.status !== "CANCELLED" && !r.onwardReferralId && (
               <div className="mt-3 grid gap-2">
-                <Btn variant="warning" onClick={() => setEscOpen(true)}><Send className="h-4 w-4" /> {t("escalate")} ({facilityName(r.toFacilityId)} → next tier)</Btn>
-                <Btn variant="secondary" onClick={() => setFuOpen(true)}><CalendarClock className="h-4 w-4" /> {t("scheduleFollowup")}</Btn>
+                <Btn variant="secondary" disabled={busy} onClick={() => setEscOpen(true)}><Send className="h-4 w-4" /> {r.status === "TREATMENT" ? "Complete & refer onward" : "Refer onward"}</Btn>
               </div>
             )}
+            {clinical && r.status !== "CANCELLED" && (r.status !== "COMPLETED" || facilityMatch) && <Btn variant="secondary" className="mt-3 w-full" onClick={() => setFuOpen(true)}><CalendarClock className="h-4 w-4" /> {t("scheduleFollowup")}</Btn>}
             <Link to={`/app/patients/${p.id}`} className="mt-3 block"><Btn variant="dark" className="w-full"><Activity className="h-4 w-4" /> Longitudinal record</Btn></Link>
           </Card>
           <Card title="Patient snapshot">
@@ -481,6 +511,7 @@ export function ReferralDetailPage() {
         </div>
       </div>
 
+      {outcomeOpen && <ReferralOutcomeModal linked={!!r.onwardReferralId} busy={busy} onClose={() => setOutcomeOpen(false)} onSubmit={(outcome, notes) => void advance("COMPLETED", outcome, notes)} />}
       <Modal open={fuOpen} onClose={() => setFuOpen(false)} title={`${t("scheduleFollowup")} — ${p.name}`}>
         <div className="space-y-4">
           <Field label="Follow-up date" required><Input type="date" min={todayISO()} value={fu.date} onChange={e => setFu(f => ({ ...f, date: e.target.value }))} /></Field>
@@ -492,8 +523,8 @@ export function ReferralDetailPage() {
       </Modal>
 
       <Modal open={escOpen} onClose={() => setEscOpen(false)} title={`${t("escalate")} — ${p.name}`} wide>
-        <Banner tone="info">Escalation creates a new referral from {facilityName(r.toFacilityId)} to the next appropriate tier. The full longitudinal record travels with it.</Banner>
-        <div className="mt-4"><ReferralPanel patient={p} fromFacilityId={r.toFacilityId} onDone={() => setEscOpen(false)} /></div>
+        <Banner tone="info">{r.status === "TREATMENT" ? "Submitting closes this treatment episode and dispatches a linked onward referral in one transaction." : "Submitting dispatches a linked onward referral. The current episode retains its status and history."} The same patient record follows the referral.</Banner>
+        <div className="mt-4">{escOpen && <ReferralPanel key={r.id} patient={p} fromFacilityId={r.toFacilityId} parentReferral={r} onDone={child => { setEscOpen(false); nav(`/app/referrals/${child.id}`); }} />}</div>
       </Modal>
     </div>
   );
@@ -608,7 +639,7 @@ export function EmergencyPage() {
   const { user } = useAuth();
   const { t } = useI18n();
   const { toast } = useToast();
-  const emgQ = useApi(() => api.listEmergencies(user as never), [user?.id]);
+  const emgQ = useApi(() => api.listEmergencies(user as never), [user?.id], true);
   const [tokens, setTokens] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -616,7 +647,8 @@ export function EmergencyPage() {
     setBusy(id);
     try {
       await api.redeemSmsCommand(user as never, id, tokens[id] ?? "");
-      toast("Command verified — alarm triggered at receiving facility.", "success");
+      toast("Emergency acknowledged.", "success");
+      emgQ.reload();
     } catch (e) { toast(e instanceof Error ? e.message : "Rejected", "error"); }
     setBusy(null);
   };
@@ -626,7 +658,7 @@ export function EmergencyPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <SectionHead kicker="Critical events" title={t("emergency")} />
-      <Banner tone="info">Push notifications use an isolated FCM adapter (in-app simulation here). The SMS fallback sends only <span className="font-mono font-bold">EMERGENCY|EVENT_ID|ONE_TIME_TOKEN</span> — never medical data. Tokens expire in 10 minutes and replay is blocked.</Banner>
+      <Banner tone="info">Emergency alerts appear in Raksha. SMS and push delivery are simulated in this demo. A valid one-time token acknowledges an active event.</Banner>
       {list.length === 0 && <EmptyState icon={<Siren className="h-8 w-8" />} title="No emergency events" hint="Doctors can raise an emergency from any patient record." />}
       {list.map(e => {
         const p = getDB().patients.find(x => x.id === e.patientId);
@@ -670,7 +702,7 @@ export function EmergencyPage() {
             </div>
             {e.status !== "RESOLVED" && (
               <div className="mt-3 flex justify-end">
-                <Btn size="sm" variant="secondary" onClick={() => { void api.resolveEmergency(user as never, e.id).then(() => toast("Emergency resolved.", "success")).catch(err => toast(err instanceof Error ? err.message : "Failed", "error")); }}><CheckCircle2 className="h-4 w-4" /> Mark resolved</Btn>
+                <Btn size="sm" variant="secondary" onClick={() => { void api.resolveEmergency(user as never, e.id).then(() => { toast("Emergency resolved.", "success"); emgQ.reload(); }).catch(err => toast(err instanceof Error ? err.message : "Failed", "error")); }}><CheckCircle2 className="h-4 w-4" /> Mark resolved</Btn>
               </div>
             )}
           </Card>

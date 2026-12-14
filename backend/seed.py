@@ -22,6 +22,22 @@ def d(days: int, hours: int = 0) -> datetime:
     return NOW + timedelta(days=days, hours=hours)
 
 
+def ensure_demo_staff(db):
+    if not db.get(User, "u-admin") or not db.get(Facility, "F-PHC-02"):
+        return
+    samples = [
+        ("u-live-ranjani", "ranjani.cover@raksha.demo", "Dr. Kavya Deshmukh", Role.PHC_DOCTOR, "F-PHC-02", "General medicine", True),
+        ("u-live-ranjani-staff", "ranjani.staff@raksha.demo", "Anita More", Role.PHC_STAFF, "F-PHC-02", None, True),
+        ("u-live-demapur", "demapur.cover@raksha.demo", "Dr. Nikhil Patil", Role.PHC_DOCTOR, "F-PHC-01", "General medicine", False),
+        ("u-live-shirur", "shirur.cover@raksha.demo", "Dr. Asha Kulkarni", Role.CHC_DOCTOR, "F-CHC-01", "General medicine", True),
+        ("u-live-pune", "pune.cover@raksha.demo", "Dr. Dev Shah", Role.SPECIALIST, "F-DH-01", "Internal medicine", True),
+    ]
+    for uid,email,name,role,fid,specialty,duty in samples:
+        if db.get(Facility, fid) and not db.get(User, uid) and not db.query(User).filter(User.email == email).first():
+            db.add(User(id=uid,email=email,name=name,password_hash=hash_password("raksha123"),role=role,facility_id=fid,district="Pune",specialty=specialty,on_duty=duty,is_active=True))
+    db.commit()
+
+
 def main() -> None:
     import os
     if os.environ.get("RAKSHA_SEED_DEMO", "false").lower() != "true" and os.environ.get("ENVIRONMENT", "development").lower() == "production":
@@ -29,7 +45,9 @@ def main() -> None:
         return
     db = SessionLocal()
     if db.query(User).first() is not None:
-        print("[seed] already seeded — skipping.")
+        if os.environ.get("ENVIRONMENT", "development").lower() != "production":
+            ensure_demo_staff(db)
+        print("[seed] already seeded — preserving existing records.")
         db.close()
         return
 
@@ -355,6 +373,7 @@ def main() -> None:
                     resource_kind="database", detail={"note": "deterministic demo seed"}))
 
     db.commit()
+    ensure_demo_staff(db)
     print("[seed] RAKSHA demo data ready.")
     print("[seed] Login demo accounts (password: raksha123 — DEMO ONLY, change in production):")
     for u in ("patient", "asha", "anm", "phc.staff", "phc.doctor", "chc.doctor", "specialist", "admin"):

@@ -9,6 +9,7 @@ import {
 import { api, getDB, facilityName, isOverdue, PERMS } from "../store/backend";
 import { useAuth, useApi, useI18n, useToast } from "../store/providers";
 import { Card, StatCard, Pill, RefStatusBadge, RiskBadge, Btn, Spinner, EmptyState, Field, Input, Select, Textarea, Modal, Banner, KV, Avatar, SectionHead } from "../components/ui";
+import { DashboardHeader } from "../components/DashboardHeader";
 import { TimelineList } from "./RecordPages";
 import type { Appointment, Referral, Teleconsultation, Patient } from "../lib/types";
 import { fmtD, fmtDT, fmtTime, relTime, todayISO, cx } from "../lib/utils";
@@ -16,7 +17,7 @@ import { fmtD, fmtDT, fmtTime, relTime, todayISO, cx } from "../lib/utils";
 function useSelfPatient() {
   const { user } = useAuth();
   // Server is authoritative: PATIENT list endpoint already scopes to own record.
-  return useApi(() => api.searchPatients(user as never, "").then(l => l[0] ?? null), [user?.id]);
+  return useApi(() => api.searchPatients(user as never, "").then(l => l[0] ?? null), [user?.id], true);
 }
 
 /* ------------------------------------------------------------- patient home */
@@ -25,58 +26,58 @@ export function PatientHomePage() {
   const { user } = useAuth();
   const { t } = useI18n();
   const selfQ = useSelfPatient();
-  const apQ = useApi(() => api.listAppointments(user as never), [user?.id]);
-  const refQ = useApi(() => api.listReferrals(user as never), [user?.id]);
-  const fuQ = useApi(() => api.listFollowUps(user as never), [user?.id]);
-  const emgQ = useApi(() => api.listEmergencies(user as never), [user?.id]);
+  const apQ = useApi(() => api.listAppointments(user as never), [user?.id], true);
+  const refQ = useApi(() => api.listReferrals(user as never), [user?.id], true);
+  const fuQ = useApi(() => selfQ.data ? api.listFollowUps(user as never, selfQ.data.id) : Promise.resolve([]), [user?.id, selfQ.data?.id]);
+  const emgQ = useApi(() => api.listEmergencies(user as never), [user?.id], true);
   const tlQ = useApi(() => (selfQ.data ? api.getTimeline(user as never, selfQ.data.id) : Promise.resolve(null)), [selfQ.data?.id]);
 
   if (selfQ.loading || apQ.loading) return <Spinner label={t("loading")} />;
   const p = selfQ.data;
   if (!p) return <EmptyState title="Profile not linked" hint="Ask your ASHA worker to register you to activate the patient portal." />;
 
-  const upcoming = (apQ.data ?? []).filter(a => a.status !== "COMPLETED" && a.status !== "CANCELLED").sort((a, b) => a.date.localeCompare(b.date))[0];
+  const upcoming = (apQ.data ?? []).find(a => a.date >= todayISO() && a.status !== "COMPLETED" && a.status !== "CANCELLED");
   const activeRef = (refQ.data ?? []).find(r => !["COMPLETED", "CANCELLED"].includes(r.status));
   const nextFu = (fuQ.data ?? []).find(f => f.status === "SCHEDULED");
   const latestAssessment = (tlQ.data?.events ?? []).find(e => e.kind === "assessment")?.data as { level?: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL" } | undefined;
-  const myEmergency = (emgQ.data ?? []).find(e => e.patientId === p.id && e.status === "ACTIVE");
+  const myEmergency = (emgQ.data ?? []).find(e => e.patientId === p.id && e.status !== "RESOLVED");
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <Card pad={false} className="overflow-hidden">
-        <div className="bg-brand-950 px-6 py-6 text-white">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-300">{t("welcome")}</p>
-          <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
-            <h1 className="font-display text-3xl font-extrabold tracking-tight">{p.name}</h1>
-            <div className="flex items-center gap-2">
-              {latestAssessment?.level && <RiskBadge level={latestAssessment.level} />}
-              <Pill tone="green"><ShieldCheck className="h-3 w-3" /> Consent active</Pill>
-            </div>
-          </div>
-          <p className="mt-1 font-mono text-sm font-bold text-emerald-300">{p.rakId}</p>
-          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-brand-200">
-            <span>{p.age} yrs · {p.gender.toLowerCase()}</span>
-            <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {p.village}</span>
-            <span>ASHA: <b className="text-white">{p.ashaName}</b></span>
-            <span>PHC: <b className="text-white">{facilityName(p.phcId)}</b></span>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-4 p-5 lg:grid-cols-4">
-          <StatCard label="Next appointment" value={upcoming ? fmtD(upcoming.date) : "—"} sub={upcoming ? `${upcoming.time} · ${facilityName(upcoming.facilityId)}` : "No appointment booked"} icon={<CalendarDays className="h-4 w-4" />} onClick={() => window.location.assign("/app/appointments")} />
-          <StatCard label="Active referral" value={activeRef ? activeRef.status.replace("_", " ") : "None"} sub={activeRef ? `${facilityName(activeRef.fromFacilityId)} → ${facilityName(activeRef.toFacilityId)}` : "All referrals closed"} icon={<Signpost className="h-4 w-4" />} tone={activeRef ? "amber" : "brand"} />
-          <StatCard label="Follow-up" value={nextFu ? fmtD(nextFu.date) : "—"} sub={nextFu ? nextFu.notes.slice(0, 34) : "Nothing scheduled"} icon={<ClipboardList className="h-4 w-4" />} tone={nextFu ? "sky" : "slate"} />
-          <StatCard label="Care status" value={myEmergency ? "Emergency" : latestAssessment?.level ?? "Stable"} sub={myEmergency ? "Emergency team alerted" : "Longitudinal record up to date"} icon={<Activity className="h-4 w-4" />} tone={myEmergency ? "red" : "brand"} />
-        </div>
-      </Card>
-
       {myEmergency && (
         <Banner tone="danger">
-          <b>Active emergency alert {myEmergency.code}.</b> The emergency team at {facilityName(myEmergency.facilityId)} has been notified.
+          <b>Unresolved emergency alert {myEmergency.code}.</b> Recorded at {facilityName(myEmergency.facilityId)}.
           Status: <b>{myEmergency.status}</b>{myEmergency.ackBy ? ` — acknowledged by ${myEmergency.ackBy}` : ""}.
         </Banner>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+      <DashboardHeader role="PATIENT" eyebrow={t("welcome")} title={p.name}>
+        <p className="dashboard-header__detail mt-1 font-mono text-xs font-semibold">{p.rakId}</p>
+        <div className="dashboard-header__detail mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
+          <span>{p.age} yrs · {p.gender.toLowerCase()}</span>
+          <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {p.village}</span>
+          <span>ASHA: <b>{p.ashaName}</b></span>
+          <span>PHC: <b>{facilityName(p.phcId)}</b></span>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {latestAssessment?.level && <RiskBadge level={latestAssessment.level} />}
+          {p.consent === "ACTIVE"
+            ? <Pill tone="green"><ShieldCheck className="h-3 w-3 shrink-0" /> {t("consentActive")}</Pill>
+            : <Pill tone="amber">{t("consentLimited")}</Pill>}
+        </div>
+        <Link to="/app/appointments" className="dashboard-action saffron-action mt-4">
+          <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" /> {t("appointments")}
+        </Link>
+      </DashboardHeader>
+
+      <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Next appointment" value={upcoming ? fmtD(upcoming.date) : "—"} sub={upcoming ? `${upcoming.time} · ${facilityName(upcoming.facilityId)}` : "No appointment booked"} icon={<CalendarDays className="h-4 w-4" />} onClick={() => window.location.assign("/app/appointments")} />
+        <StatCard label="Active referral" value={activeRef ? <RefStatusBadge status={activeRef.status} overdue={isOverdue(activeRef)} /> : "None"} sub={activeRef ? `${facilityName(activeRef.fromFacilityId)} → ${facilityName(activeRef.toFacilityId)}` : "All referrals closed"} icon={<Signpost className="h-4 w-4" />} tone={activeRef ? "amber" : "brand"} />
+        <StatCard label="Follow-up" value={nextFu ? fmtD(nextFu.date) : "—"} sub={fuQ.loading ? "Checking schedule" : fuQ.error ? "Schedule unavailable" : nextFu ? nextFu.notes.slice(0, 34) : "Nothing scheduled"} icon={<ClipboardList className="h-4 w-4" />} tone={nextFu ? "sky" : "slate"} />
+        <StatCard label="Care status" value={myEmergency ? "Emergency" : latestAssessment?.level ?? "—"} sub={myEmergency ? "Emergency unresolved" : latestAssessment?.level ? "Latest recorded assessment" : "No assessment available"} icon={<Activity className="h-4 w-4" />} tone={myEmergency ? "red" : "brand"} />
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
         <Card title="Recent health events" action={<Link to="/app/record" className="inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:text-brand-900">Full record <ArrowRight className="h-3.5 w-3.5" /></Link>}>
           {tlQ.loading ? <Spinner /> : <TimelineList events={tlQ.data?.events ?? []} limit={4} />}
         </Card>
@@ -116,7 +117,7 @@ export function AppointmentsPage() {
   const { t } = useI18n();
   const { toast } = useToast();
   const selfQ = useSelfPatient();
-  const apQ = useApi(() => api.listAppointments(user as never), [user?.id]);
+  const apQ = useApi(() => api.listAppointments(user as never), [user?.id], true);
   const facQ = useApi(() => api.listFacilities(user as never), []);
   const [form, setForm] = useState({ facilityId: "", date: todayISO(1), time: "10:00", purpose: "" });
   const [saving, setSaving] = useState(false);
@@ -190,10 +191,18 @@ export function AppointmentsPage() {
 export function ReferralListPage() {
   const { user } = useAuth();
   const { t } = useI18n();
-  const refQ = useApi(() => api.listReferrals(user as never), [user?.id]);
+  const refQ = useApi(() => api.listReferrals(user as never), [user?.id], true);
   const [open, setOpen] = useState<string | null>(null);
+  const detailQ = useApi(() => open ? api.getReferral(user as never, open) : Promise.resolve(null), [user?.id, open], true);
   if (refQ.loading) return <Spinner label={t("loading")} />;
-  const list = refQ.data ?? [];
+  if (refQ.error && !refQ.data) return <EmptyState title="Unable to load referrals" hint={refQ.error} action={<Btn onClick={refQ.reload}>Retry</Btn>} />;
+  const all = refQ.data ?? [];
+  const ids = new Set(all.map(r=>r.id));
+  const children = new Map(all.filter(r=>r.parentReferralId).map(r=>[r.parentReferralId!,r]));
+  const seen = new Set<string>();
+  const list: typeof all = [];
+  const append = (r: (typeof all)[number]) => { if(seen.has(r.id))return; seen.add(r.id);list.push(r);const child=children.get(r.id);if(child)append(child); };
+  all.filter(r=>!r.parentReferralId || !ids.has(r.parentReferralId)).forEach(append); all.forEach(append);
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <SectionHead kicker="Closed-loop tracking" title={t("referrals")} />
@@ -207,12 +216,15 @@ export function ReferralListPage() {
             </div>
             <p className="font-display mt-1 text-[15px] font-bold text-brand-950">{facilityName(r.fromFacilityId)} → {facilityName(r.toFacilityId)}</p>
             <p className="text-xs text-slate-500">{r.reason} · expected {fmtD(r.expectedDate)} · {r.priority}</p>
+            {r.parentReferralCode && <p className="mt-2 text-xs text-brand-700">Continued from {r.parentReferralCode}</p>}{r.onwardReferralCode && <p className="mt-1 text-xs font-semibold text-brand-700">Next care episode: {r.onwardReferralCode}</p>}
           </button>
           {open === r.id && (
             <div className="border-t border-dashed border-brand-900/10 bg-brand-50/40 px-4 py-3">
               <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-brand-500">Referral event log</p>
               <div className="space-y-1.5">
-                {r.events.map(e => (
+                {detailQ.loading && <Spinner />}
+                {detailQ.error && <p className="text-xs text-rose-700">{detailQ.error} <button className="underline" onClick={detailQ.reload}>Retry</button></p>}
+                {(detailQ.data?.id === r.id ? detailQ.data.events : r.events).map(e => (
                   <p key={e.id} className="flex flex-wrap items-baseline gap-x-2 text-xs text-slate-600">
                     <span className="font-mono font-bold text-brand-700">{fmtTime(e.ts)}</span>
                     <b>{e.to.replace("_", " ")}</b> · {e.actorName} @ {facilityName(e.facilityId)}
@@ -220,6 +232,8 @@ export function ReferralListPage() {
                   </p>
                 ))}
               </div>
+              {user?.role !== "PATIENT" && <Link className="mt-3 block text-sm font-semibold text-brand-700 hover:underline" to={`/app/referrals/${r.id}`}>Open referral details →</Link>}
+              {r.outcome && <p className="mt-2 text-sm">Outcome: {r.outcome.replace(/_/g, " ").toLowerCase()}{r.outcomeNotes ? ` · ${r.outcomeNotes}` : ""}</p>}
               {r.followUpDate && <p className="mt-2 text-xs font-semibold text-brand-800">Follow-up scheduled: {fmtD(r.followUpDate)}</p>}
             </div>
           )}
@@ -285,7 +299,6 @@ function TeleRoom({ tele, onClose }: { tele: Teleconsultation; onClose: () => vo
               {tl.name}
             </div>
             <span className="absolute right-3 top-2 rounded bg-white/10 px-2 py-0.5 font-mono text-[10px]">{tl.sub}</span>
-            {!tl.self && <span className="absolute left-3 top-2 rounded bg-emerald-500/90 px-2 py-0.5 text-[10px] font-bold">LIVE</span>}
           </div>
         ))}
       </div>
@@ -302,7 +315,7 @@ function TeleRoom({ tele, onClose }: { tele: Teleconsultation; onClose: () => vo
           <p className="text-xs font-bold uppercase tracking-wider text-brand-600">Consultation note — becomes part of the longitudinal record</p>
           <Textarea placeholder="Assessment / observations…" value={note.summary} onChange={e => setNote(n => ({ ...n, summary: e.target.value }))} />
           <Input placeholder="Recommendation…" value={note.recommendation} onChange={e => setNote(n => ({ ...n, recommendation: e.target.value }))} />
-          <Input placeholder="Follow-up instruction (optional)…" value={note.followUp} onChange={e => setNote(n => ({ ...n, followUp: e.target.value }))} />
+          <Field label="Follow-up date (optional)"><Input type="date" min={todayISO()} value={note.followUp} onChange={e => setNote(n => ({ ...n, followUp: e.target.value }))} /></Field>
         </div>
       )}
       <p className="mt-3 text-[11px] text-slate-400">WebRTC-ready prototype — media simulated in-browser; signaling adapter isolated for eSanjeevani/deployment.</p>
@@ -319,6 +332,10 @@ export function TelePage() {
   const isDoctor = user ? ["PHC_DOCTOR", "CHC_DOCTOR", "SPECIALIST"].includes(user.role) : false;
 
   const join = async (tc: Teleconsultation) => {
+    if (tc.scheduledAt > Date.now()) {
+      toast("This consultation is scheduled for a later time.", "info");
+      return;
+    }
     if (tc.status === "SCHEDULED" && isDoctor) {
       try {
         await api.startTele(user as never, tc.id);
@@ -336,7 +353,7 @@ export function TelePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <SectionHead kicker="Specialists without travel" title={t("teleconsultation")} />
-      <Banner tone="info">Video consultations connect the village to the district hospital. The specialist's note is written straight into the patient's longitudinal record.</Banner>
+      <Banner tone="info">Demo consultation room. Audio and video are simulated. Saved notes appear in the patient's record.</Banner>
       {list.length === 0 && <EmptyState title={t("noData")} hint="No teleconsultations scheduled." />}
       {list.map(tc => (
         <Card key={tc.id}>
@@ -362,7 +379,7 @@ export function TelePage() {
           )}
         </Card>
       ))}
-      {room && <TeleRoom tele={room} onClose={() => setRoom(null)} />}
+      {room && <TeleRoom tele={room} onClose={() => { setRoom(null); tlQ.reload(); }} />}
     </div>
   );
 }
@@ -372,7 +389,7 @@ export function TelePage() {
 export function NotificationsPage() {
   const { user } = useAuth();
   const { t } = useI18n();
-  const nQ = useApi(() => api.listNotifications(user as never), [user?.id]);
+  const nQ = useApi(() => api.listNotifications(user as never), [user?.id], true);
   if (nQ.loading) return <Spinner label={t("loading")} />;
   const list = nQ.data ?? [];
   const kindTone = { info: "sky", warning: "amber", critical: "red", success: "green" } as const;
@@ -398,6 +415,8 @@ export function NotificationsPage() {
 }
 
 /* ----------------------------------------------------------------- profile */
+
+import { AccountSettings } from "../components/AccountSettings";
 
 export function ProfilePage() {
   const { user } = useAuth();
@@ -426,6 +445,7 @@ export function ProfilePage() {
             <KV k="Facility / village" v={user!.facilityId ? facilityName(user!.facilityId) : user!.village ?? "District office"} />
             <KV k="Audit trail" v="Every action logged with actor + purpose" />
           </Card>
+          {isPatient && selfQ.data && <AccountSettings key={selfQ.data.id} address={selfQ.data.address} />}
           {isPatient && selfQ.data && (
             <Card title="Patient identity">
               <KV k="RAKSHA ID" v={selfQ.data.rakId} mono />

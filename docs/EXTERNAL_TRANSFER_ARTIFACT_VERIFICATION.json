@@ -1,0 +1,53 @@
+{
+  "checked_on": "2026-11-03",
+  "artifacts": [
+    {
+      "artifact": "triage_model.joblib",
+      "sha256": "ea4762c8eceba50cb470a78e5d29ef52a87e96ad3f58ef8dadaed127d5db35a8",
+      "unchanged": true,
+      "prediction_ok": true
+    },
+    {
+      "artifact": "ktas_neural_network.joblib",
+      "sha256": "e814a2d957fa5653ad73b10545b4fb3cb669d3a3febdcdfd5f8487d62f83c4df",
+      "unchanged": true,
+      "prediction_ok": true
+    },
+    {
+      "artifact": "ktas_baseline.joblib",
+      "prediction_ok": true,
+      "input_policy": "baseline",
+      "sha256": "08feb804cf95c2675609bd7f7fe01a510c333d959501f13181dc16fea97b8907"
+    },
+    {
+      "artifact": "ktas_neural_baseline.joblib",
+      "prediction_ok": true,
+      "input_policy": "baseline",
+      "sha256": "33f18ed1db83927fda8a39fc91fe5d70701989af56503e8472fe452ff14646b7"
+    },
+    {
+      "artifact": "ktas_neural_pretrained_hidden_features.joblib",
+      "prediction_ok": true,
+      "input_policy": "pretrained_hidden_features",
+      "sha256": "c4853bda87506d6a76db139bbfbade6e6eb216ad39c516098ca853ac38f6b5c7"
+    },
+    {
+      "artifact": "ktas_neural_random_hidden_features.joblib",
+      "prediction_ok": true,
+      "input_policy": "random_hidden_features",
+      "sha256": "779d56b9d6df59177b1c1f28f81c034c6f08ed4ff9481d52fda926d2d7319a0f"
+    },
+    {
+      "artifact": "ktas_pretrained_hidden_features.joblib",
+      "prediction_ok": true,
+      "input_policy": "pretrained_hidden_features",
+      "sha256": "a07ba10e81a4abe016608fcb759be11a54d369ce7ee473691ee142322590a3d2"
+    },
+    {
+      "artifact": "ktas_random_hidden_features.joblib",
+      "prediction_ok": true,
+      "input_policy": "random_hidden_features",
+      "sha256": "3af3e4de9eaca128a5570f767ad122b06990b3299aa63bcc8fbfcb77fb9779ff"
+    }
+  ]
+}

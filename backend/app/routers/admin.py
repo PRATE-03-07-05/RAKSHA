@@ -1,6 +1,6 @@
 """District administration: analytics, bottleneck visibility, audit logs and
 real, database-driven user management."""
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -11,11 +11,12 @@ from ..audit import AuditAction, log_action
 from ..database import get_db
 from ..models import (Assessment, AuditLog, EmergencyEvent, EmergencyStatus,
                       Facility, FacilityResource, FollowUp, FollowUpStatus,
-                      Patient, Referral, ReferralStatus, Role, User)
+                      Patient, Referral, ReferralStatus, Role, User, Visit)
 from ..schemas import (AnalyticsOut, AuditOut, PasswordReset, UserCreate,
                        UserOut, UserUpdate)
 from ..security import CurrentUser, hash_password, require_roles
 from ..services.referrals import is_overdue
+from ..services.queue import LOCAL_TIME
 
 router = APIRouter(prefix="/admin", tags=["admin"],
                    dependencies=[Depends(require_roles(Role.DISTRICT_ADMIN))])
@@ -35,7 +36,7 @@ def analytics(_: CurrentUser, db: DB):
     total_referrals = db.execute(select(_func.count()).select_from(Referral)).scalar() or 0
     total_users = db.execute(select(_func.count()).select_from(User)).scalar() or 0
     active_emergencies = db.execute(select(_func.count()).select_from(EmergencyEvent)
-                                    .where(EmergencyEvent.status == EmergencyStatus.ACTIVE)).scalar() or 0
+                                    .where(EmergencyEvent.status != EmergencyStatus.RESOLVED)).scalar() or 0
     patients = db.execute(select(Patient)).scalars().all()
     referrals = db.execute(select(Referral)).scalars().all()
     facilities = db.execute(select(Facility).where(Facility.is_active.is_(True))).scalars().all()
@@ -85,6 +86,16 @@ def analytics(_: CurrentUser, db: DB):
         key = p.created_at.strftime("%Y-%m")
         by_month[key] = by_month.get(key, 0) + 1
     patients_by_month = [{"month": k, "patients": v} for k, v in sorted(by_month.items())][-6:]
+    local_today = datetime.now(LOCAL_TIME).date()
+    first_week = local_today - timedelta(days=local_today.weekday() + 49)
+    from_date = datetime.combine(first_week, time.min, tzinfo=LOCAL_TIME)
+    counts = [{"week": (first_week + timedelta(weeks=i)).isoformat(), "patients": 0, "visits": 0}
+              for i in range(8)]
+    for model, field in ((Patient, "patients"), (Visit, "visits")):
+        for stamp in db.scalars(select(model.created_at).where(model.created_at >= from_date)):
+            week = (_aware(stamp).astimezone(LOCAL_TIME).date() - first_week).days // 7
+            if 0 <= week < len(counts):
+                counts[week][field] += 1
 
     pmap = {p.id: p for p in patients}
     hr_by_fac: dict[str, dict[str, int]] = {}
@@ -126,6 +137,7 @@ def analytics(_: CurrentUser, db: DB):
         referral_status_distribution=distribution,
         facility_workload=workload,
         patients_by_month=patients_by_month,
+        activity_by_week=counts,
         high_risk_by_facility=high_risk_by_facility,
     )
 
@@ -222,13 +234,26 @@ def update_user(user_id: str, body: UserUpdate, admin: CurrentUser, db: DB):
     if body.facility_id and db.get(Facility, body.facility_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Facility not found")
 
+    linked_patient = db.scalar(select(Patient).where(Patient.user_id == u.id))
+    if linked_patient and body.role is not None and body.role != Role.PATIENT:
+        raise HTTPException(409, "A linked patient account cannot become a staff account")
+    if linked_patient and linked_patient.archived and body.is_active is True:
+        raise HTTPException(409, "Restore the patient record before enabling its login")
+    old_facility = u.facility_id
     changes: dict[str, object] = {}
-    for field in ("name", "role", "facility_id", "district", "phone", "specialty", "village", "is_active"):
+    for field in ("name", "role", "facility_id", "district", "phone", "specialty", "village", "is_active", "on_duty"):
         value = getattr(body, field)
-        if value is not None:
+        if value is not None and getattr(u, field) != value:
             changes[field] = value
             setattr(u, field, value)
     if changes:
+        if any(k in changes for k in ("role", "facility_id", "is_active")):
+            u.session_version += 1
+        db.flush()
+        from ..services.staffing import alert
+        for fid in sorted({fid for fid in (old_facility, u.facility_id) if fid}):
+            f = db.get(Facility, fid)
+            if f: alert(db, admin, f)
         log_action(db, admin, AuditAction.USER_UPDATE, "user", u.id,
                    detail={"fields": sorted(str(k) for k in changes)})
     db.commit()
@@ -239,11 +264,24 @@ def update_user(user_id: str, body: UserUpdate, admin: CurrentUser, db: DB):
 @router.post("/users/{user_id}/reset-password", response_model=UserOut,
              summary="Reset a user's password (admin only)")
 def reset_user_password(user_id: str, body: PasswordReset, admin: CurrentUser, db: DB):
-    u = db.get(User, user_id)
+    u = db.get(User, user_id, with_for_update=True)
     if u is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found")
+    if len(body.new_password.encode()) > 72:
+        raise HTTPException(422, "Password must be at most 72 UTF-8 bytes")
     u.password_hash = hash_password(body.new_password)
+    if u.role == Role.PATIENT:
+        u.must_change_password = True
+    u.session_version += 1
     log_action(db, admin, AuditAction.USER_RESET_PASSWORD, "user", u.id)
     db.commit()
     db.refresh(u)
     return u
+
+
+@router.post("/staffing-scan")
+def staffing_scan(admin: CurrentUser, db: DB):
+    from ..services.staffing import scan_district
+    scan_district(db, admin)
+    db.commit()
+    return {"checked": True}

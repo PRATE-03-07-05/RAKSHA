@@ -203,17 +203,17 @@ export function buildSeed(): DB {
   ];
 
   const vitals: Vitals[] = [
-    { id: "vt-s1", patientId: "p-sita", workerId: "u-asha1", workerName: "Sunita Bai", facilityId: "F-SC-01", ts: d(60), sys: 158, dia: 98, temp: 98.4, spo2: 97, hr: 84, weight: 62, device: "OMRON-HBP1300" },
-    { id: "vt-s2", patientId: "p-sita", workerId: "u-asha1", workerName: "Sunita Bai", facilityId: "F-SC-01", ts: d(30), sys: 152, dia: 95, temp: 98.6, spo2: 97, hr: 82, weight: 62, device: "OMRON-HBP1300" },
-    { id: "vt-s3", patientId: "p-sita", workerId: "u-phcdr", workerName: "Dr. Anil Sharma", facilityId: "F-PHC-01", ts: d(28), sys: 148, dia: 92, temp: 98.2, spo2: 98, hr: 80, device: "PHC triage kit" },
-    { id: "vt-s4", patientId: "p-sita", workerId: "u-chcdr", workerName: "Dr. Meera Joshi", facilityId: "F-CHC-01", ts: d(26), sys: 146, dia: 90, temp: 98.4, spo2: 98, hr: 78, device: "CHC monitor" },
-    { id: "vt-s5", patientId: "p-sita", workerId: "u-asha1", workerName: "Sunita Bai", facilityId: "F-SC-01", ts: d(12), sys: 142, dia: 90, temp: 98.5, spo2: 97, hr: 79, weight: 61, device: "OMRON-HBP1300" },
-    { id: "vt-a1", patientId: "p-arjun", workerId: "u-asha1", workerName: "Sunita Bai", facilityId: "F-SC-01", ts: h(5), sys: 100, dia: 64, temp: 103.2, spo2: 86, hr: 128, rr: 32, device: "Pulse oximeter (field)" },
-    { id: "vt-a2", patientId: "p-arjun", workerId: "u-chcdr", workerName: "Dr. Meera Joshi", facilityId: "F-CHC-01", ts: h(3), sys: 96, dia: 60, temp: 102.8, spo2: 88, hr: 124, rr: 30, device: "CHC monitor" },
-    { id: "vt-g1", patientId: "p-gita", workerId: "u-asha2", workerName: "Rekha Kumari", facilityId: "F-PHC-02", ts: d(1), sys: 148, dia: 96, temp: 98.8, spo2: 98, hr: 92, weight: 64, device: "PHC Ashti kit" },
-    { id: "vt-r1", patientId: "p-ramesh", workerId: "u-asha1", workerName: "Sunita Bai", facilityId: "F-SC-01", ts: d(8), sys: 150, dia: 94, temp: 98.3, spo2: 97, hr: 86, weight: 71, device: "OMRON-HBP1300" },
-    { id: "vt-m1", patientId: "p-meena", workerId: "u-asha1", workerName: "Sunita Bai", facilityId: "F-SC-01", ts: d(1), temp: 101.0, hr: 132, rr: 34, spo2: 96, weight: 7.4, device: "Digital thermometer" },
-    { id: "vt-k1", patientId: "p-kanta", workerId: "u-asha2", workerName: "Rekha Kumari", facilityId: "F-PHC-02", ts: d(40), sys: 172, dia: 100, temp: 98.4, spo2: 96, hr: 88, device: "PHC Ashti kit" },
+    { id: "vt-s1", patientId: "p-sita", workerId: "u-asha1", workerName: "Sunita Bai", facilityId: "F-SC-01", ts: d(60), sys: 158, dia: 98, temp: 36.9, spo2: 97, hr: 84, weight: 62, device: "OMRON-HBP1300" },
+    { id: "vt-s2", patientId: "p-sita", workerId: "u-asha1", workerName: "Sunita Bai", facilityId: "F-SC-01", ts: d(30), sys: 152, dia: 95, temp: 37.0, spo2: 97, hr: 82, weight: 62, device: "OMRON-HBP1300" },
+    { id: "vt-s3", patientId: "p-sita", workerId: "u-phcdr", workerName: "Dr. Anil Sharma", facilityId: "F-PHC-01", ts: d(28), sys: 148, dia: 92, temp: 36.8, spo2: 98, hr: 80, device: "PHC triage kit" },
+    { id: "vt-s4", patientId: "p-sita", workerId: "u-chcdr", workerName: "Dr. Meera Joshi", facilityId: "F-CHC-01", ts: d(26), sys: 146, dia: 90, temp: 36.9, spo2: 98, hr: 78, device: "CHC monitor" },
+    { id: "vt-s5", patientId: "p-sita", workerId: "u-asha1", workerName: "Sunita Bai", facilityId: "F-SC-01", ts: d(12), sys: 142, dia: 90, temp: 36.9, spo2: 97, hr: 79, weight: 61, device: "OMRON-HBP1300" },
+    { id: "vt-a1", patientId: "p-arjun", workerId: "u-asha1", workerName: "Sunita Bai", facilityId: "F-SC-01", ts: h(5), sys: 100, dia: 64, temp: 39.6, spo2: 86, hr: 128, rr: 32, device: "Pulse oximeter (field)" },
+    { id: "vt-a2", patientId: "p-arjun", workerId: "u-chcdr", workerName: "Dr. Meera Joshi", facilityId: "F-CHC-01", ts: h(3), sys: 96, dia: 60, temp: 39.3, spo2: 88, hr: 124, rr: 30, device: "CHC monitor" },
+    { id: "vt-g1", patientId: "p-gita", workerId: "u-asha2", workerName: "Rekha Kumari", facilityId: "F-PHC-02", ts: d(1), sys: 148, dia: 96, temp: 37.1, spo2: 98, hr: 92, weight: 64, device: "PHC Ashti kit" },
+    { id: "vt-r1", patientId: "p-ramesh", workerId: "u-asha1", workerName: "Sunita Bai", facilityId: "F-SC-01", ts: d(8), sys: 150, dia: 94, temp: 36.8, spo2: 97, hr: 86, weight: 71, device: "OMRON-HBP1300" },
+    { id: "vt-m1", patientId: "p-meena", workerId: "u-asha1", workerName: "Sunita Bai", facilityId: "F-SC-01", ts: d(1), temp: 38.3, hr: 132, rr: 34, spo2: 96, weight: 7.4, device: "Digital thermometer" },
+    { id: "vt-k1", patientId: "p-kanta", workerId: "u-asha2", workerName: "Rekha Kumari", facilityId: "F-PHC-02", ts: d(40), sys: 172, dia: 100, temp: 36.9, spo2: 96, hr: 88, device: "PHC Ashti kit" },
     { id: "vt-k2", patientId: "p-kanta", workerId: "u-asha2", workerName: "Rekha Kumari", facilityId: "F-PHC-02", ts: d(25), sys: 170, dia: 98, spo2: 96, hr: 86, device: "PHC Ashti kit" },
     { id: "vt-k3", patientId: "p-kanta", workerId: "u-asha2", workerName: "Rekha Kumari", facilityId: "F-PHC-02", ts: d(12), sys: 166, dia: 96, spo2: 97, hr: 84, device: "PHC Ashti kit" },
     { id: "vt-k4", patientId: "p-kanta", workerId: "u-asha2", workerName: "Rekha Kumari", facilityId: "F-PHC-02", ts: d(4), sys: 168, dia: 98, spo2: 96, hr: 87, weight: 58, device: "PHC Ashti kit" },
@@ -223,7 +223,7 @@ export function buildSeed(): DB {
   const assessments: Assessment[] = [
     {
       id: "as-arjun", patientId: "p-arjun", workerId: "u-chcdr", workerName: "Dr. Meera Joshi", role: "CHC_DOCTOR", ts: h(3),
-      inputs: { symptoms: ["High fever", "Breathing difficulty", "Cough"], sys: 96, dia: 60, temp: 102.8, spo2: 88, hr: 124, age: 67, conditions: ["Hypertension", "Asthma"], severity: "SEVERE" },
+      inputs: { symptoms: ["High fever", "Breathing difficulty", "Cough"], sys: 96, dia: 60, temp: 39.3, spo2: 88, hr: 124, age: 67, conditions: ["Hypertension", "Asthma"], severity: "SEVERE" },
       level: "CRITICAL", version: RULE_VERSION, confirmed: true, confirmedBy: "Dr. Meera Joshi", confirmedAt: h(3),
       factors: [
         { label: "Very low oxygen saturation", detail: "SpO₂ 88% is below 90%.", severity: "critical" },
@@ -235,7 +235,7 @@ export function buildSeed(): DB {
     },
     {
       id: "as-gita", patientId: "p-gita", workerId: "u-asha2", workerName: "Rekha Kumari", role: "ASHA", ts: d(1),
-      inputs: { symptoms: ["Severe headache", "Swelling (feet/face)", "Reduced urine output"], sys: 148, dia: 96, temp: 98.8, spo2: 98, hr: 92, age: 26, pregnant: true, conditions: [], severity: "MODERATE" },
+      inputs: { symptoms: ["Severe headache", "Swelling (feet/face)", "Reduced urine output"], sys: 148, dia: 96, temp: 37.1, spo2: 98, hr: 92, age: 26, pregnant: true, conditions: [], severity: "MODERATE" },
       level: "HIGH", version: RULE_VERSION, confirmed: true, confirmedBy: "Rekha Kumari", confirmedAt: d(1),
       factors: [
         { label: "Severe headache reported", detail: "Warrants clinical evaluation, especially with high BP or pregnancy.", severity: "high" },
@@ -246,7 +246,7 @@ export function buildSeed(): DB {
     },
     {
       id: "as-meena", patientId: "p-meena", workerId: "u-asha1", workerName: "Sunita Bai", role: "ASHA", ts: d(1),
-      inputs: { symptoms: ["Fever", "Cough"], temp: 101.0, hr: 132, spo2: 96, age: 0, conditions: [], severity: "MILD" },
+      inputs: { symptoms: ["Fever", "Cough"], temp: 38.3, hr: 132, spo2: 96, age: 0, conditions: [], severity: "MILD" },
       level: "MEDIUM", version: RULE_VERSION, confirmed: true, confirmedBy: "Sunita Bai", confirmedAt: d(1),
       factors: [
         { label: "Elevated temperature", detail: "Temperature 101°F exceeds 100.4°F.", severity: "warn" },

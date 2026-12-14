@@ -1,0 +1,141 @@
+{
+  "source_url": "https://doi.org/10.5061/dryad.m2bq5",
+  "paper_url": "https://doi.org/10.1186/s13049-017-0458-x",
+  "license": "CC0-1.0",
+  "target": "danish_triage_colour",
+  "features": [
+    "age",
+    "spo2",
+    "respiratory_rate",
+    "heart_rate",
+    "systolic"
+  ],
+  "cohorts": {
+    "primary_2009_2010": {
+      "raw_rows": 6249,
+      "eligible_rows": 6203,
+      "excluded_missing_label": 46,
+      "excluded_labelled_missing_or_out_of_scope_age": 0,
+      "native_class_counts": {
+        "yellow": 2382,
+        "green": 1972,
+        "orange": 1576,
+        "red": 273
+      },
+      "missing_counts": {
+        "age": 0,
+        "spo2": 186,
+        "respiratory_rate": 764,
+        "heart_rate": 119,
+        "systolic": 116
+      },
+      "out_of_range_to_missing_all_source_rows": {
+        "age": 0,
+        "spo2": 0,
+        "respiratory_rate": 0,
+        "heart_rate": 0,
+        "systolic": 0
+      },
+      "unparseable_to_missing_all_source_rows": {
+        "age": 0,
+        "spo2": 0,
+        "respiratory_rate": 0,
+        "heart_rate": 0,
+        "systolic": 0
+      },
+      "all_four_vitals_recorded_zero": 0,
+      "all_four_vitals_missing": 85,
+      "zero_policy": "Preserve zero; source readmes do not document zero as a missing-value sentinel.",
+      "excluded_source_columns": [
+        "sex",
+        "crp",
+        "k",
+        "na",
+        "hb",
+        "crea",
+        "leu",
+        "alb",
+        "ldh",
+        "mort30",
+        "icutime",
+        "icustatus",
+        "inddage",
+        "genindl.1",
+        "gcs"
+      ],
+      "sha256": "2254d025b1cfe354229d6cee1102a40b7940cd3c152ef520c4b69a39ffee6508",
+      "label_scale": "HAPT"
+    },
+    "later_2013": {
+      "raw_rows": 6383,
+      "eligible_rows": 6285,
+      "excluded_missing_label": 93,
+      "excluded_labelled_missing_or_out_of_scope_age": 5,
+      "native_class_counts": {
+        "yellow": 2486,
+        "green": 1995,
+        "orange": 1703,
+        "blue": 63,
+        "red": 38
+      },
+      "missing_counts": {
+        "age": 0,
+        "spo2": 832,
+        "respiratory_rate": 1074,
+        "heart_rate": 755,
+        "systolic": 730
+      },
+      "out_of_range_to_missing_all_source_rows": {
+        "age": 5,
+        "spo2": 0,
+        "respiratory_rate": 0,
+        "heart_rate": 0,
+        "systolic": 0
+      },
+      "unparseable_to_missing_all_source_rows": {
+        "age": 0,
+        "spo2": 0,
+        "respiratory_rate": 0,
+        "heart_rate": 0,
+        "systolic": 0
+      },
+      "all_four_vitals_recorded_zero": 76,
+      "all_four_vitals_missing": 680,
+      "zero_policy": "Preserve zero; source readmes do not document zero as a missing-value sentinel.",
+      "excluded_source_columns": [
+        "crp",
+        "k",
+        "natr",
+        "hb",
+        "crea",
+        "leu",
+        "alb",
+        "ldh",
+        "sex",
+        "mort30",
+        "ev_intensiv",
+        "LOS"
+      ],
+      "sha256": "1046369dfe896a831207397c77ad16e61e83b40d7c54e684207828b43117c758",
+      "label_scale": "DEPT"
+    }
+  },
+  "raw_rows": 12632,
+  "eligible_rows": 12488,
+  "derived_sha256": "b4c6c74445f41bd7fac1734442b15103e7e0b28da791dea75b6683663d538cef",
+  "population": "Selected Danish adult emergency admissions; not all ED arrivals, not pediatric validation.",
+  "age_policy": "Recorded age rounded down; retain 16-120. Exact age >16 cannot be reconstructed.",
+  "patient_ids_available": false,
+  "missing_raksha_inputs": [
+    "temperature",
+    "diastolic",
+    "pain_score",
+    "mental_status",
+    "injury",
+    "chief_complaint"
+  ],
+  "gcs_policy": "GCS exists only in primary release. Excluded from shared-feature temporal experiment; never translated to AVPU.",
+  "sex_policy": "Available but outside the current KTAS feature schema; excluded from this shared-feature experiment.",
+  "lab_outcome_policy": "All blood tests, mortality, ICU use, readmission and length of stay excluded from predictors.",
+  "known_shift": "HAPT earlier vs DEPT later; blue absent in training; no ESI/KTAS crosswalk."
+}

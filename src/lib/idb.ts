@@ -2,7 +2,7 @@
  * RAKSHA offline persistence — IndexedDB (with a localStorage fallback for
  * environments without IDB).
  *
- * Database: "raksha-offline" (v2)
+ * Database: "raksha-offline"
  *  - sync_ops        pending/synced/failed operation queue (idempotent by op id)
  *  - cached_patients permitted patient profiles for offline field workflows
  *  - meta            sync metadata (last warm, sync watermark, …)
@@ -50,7 +50,7 @@ function open(): Promise<IDBDatabase | null> {
 function lsRead(): SyncOp[] {
   try { return JSON.parse(localStorage.getItem(LS_KEY) || "[]") as SyncOp[]; } catch { return []; }
 }
-function lsWrite(ops: SyncOp[]) { try { localStorage.setItem(LS_KEY, JSON.stringify(ops)); } catch { /* full */ } }
+function lsWrite(ops: SyncOp[]) { localStorage.setItem(LS_KEY, JSON.stringify(ops)); }
 
 function tx<T>(store: string, mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest, fallback: T): Promise<T> {
   return open().then(db => new Promise<T>(resolve => {
@@ -66,9 +66,17 @@ function tx<T>(store: string, mode: IDBTransactionMode, run: (s: IDBObjectStore)
 
 /* ------------------------------------------------------------- sync queue */
 
-export async function syncOpsAll(): Promise<SyncOp[]> {
+async function readOps(): Promise<SyncOp[]> {
   const ops = await tx<SyncOp[]>(OPS, "readonly", s => s.getAll(), lsRead());
   return ops ?? lsRead();
+}
+
+export async function syncOpsAll(ownerId: string): Promise<SyncOp[]> {
+  return (await readOps()).filter(op => op.ownerId === ownerId);
+}
+
+export async function unassignedSyncCount(): Promise<number> {
+  return (await readOps()).filter(op => !op.ownerId && op.status !== "SYNCED").length;
 }
 
 export async function syncOpsPut(op: SyncOp): Promise<void> {
@@ -77,7 +85,12 @@ export async function syncOpsPut(op: SyncOp): Promise<void> {
     const ops = lsRead().filter(o => o.id !== op.id);
     ops.push(op); lsWrite(ops); return;
   }
-  await tx(OPS, "readwrite", s => s.put(op), null);
+  await new Promise<void>((resolve, reject) => {
+    const t = db.transaction(OPS, "readwrite");
+    t.oncomplete = () => resolve();
+    t.onabort = () => reject(new Error("Could not save the operation to offline storage."));
+    t.objectStore(OPS).put(op);
+  });
 }
 
 export async function syncOpsRemove(id: string): Promise<void> {
@@ -88,57 +101,50 @@ export async function syncOpsRemove(id: string): Promise<void> {
 
 /* -------------------------------------------------------- patient cache */
 
-export interface CachedPatientRecord { id: string; cachedAt: number; data: unknown }
+interface CachedRecord { id: string; ownerId: string; data: { id: string } }
 
-export async function cachedPatientsPutMany(patients: { id: string }[]): Promise<void> {
+async function cachedPutMany(store: string, ownerId: string, items: { id: string }[]): Promise<void> {
   const db = await open();
-  if (!db || patients.length === 0) return;
-  return new Promise(resolve => {
-    try {
-      const t = db.transaction(PATIENTS, "readwrite");
-      const store = t.objectStore(PATIENTS);
-      patients.slice(0, 250).forEach(p => store.put({ id: p.id, cachedAt: Date.now(), data: p }));
-      t.oncomplete = () => resolve();
-      t.onerror = () => resolve();
-    } catch { resolve(); }
-  });
-}
-
-export async function cachedPatientsAll(): Promise<{ id: string }[]> {
-  const rows = await tx<CachedPatientRecord[]>(PATIENTS, "readonly", s => s.getAll(), []);
-  return (rows ?? []).map(r => r.data as { id: string });
-}
-
-async function cachedPutMany(store: string, items: { id: string }[]): Promise<void> {
-  const db = await open();
-  if (!db || items.length === 0) return;
+  if (!db) return;
   return new Promise(resolve => {
     try {
       const t = db.transaction(store, "readwrite");
       const s = t.objectStore(store);
-      items.slice(0, 250).forEach(p => s.put({ id: p.id, cachedAt: Date.now(), data: p }));
+      const existing = s.getAll();
+      existing.onsuccess = () => {
+        for (const row of existing.result as CachedRecord[]) {
+          if (row.ownerId === ownerId) s.delete(row.id);
+        }
+        items.slice(0, 250).forEach(p => s.put({ id: `${ownerId}:${p.id}`, ownerId, data: p }));
+      };
       t.oncomplete = () => resolve();
-      t.onerror = () => resolve();
+      t.onabort = () => resolve();
     } catch { resolve(); }
   });
 }
 
-async function cachedAll(store: string): Promise<{ id: string }[]> {
-  const rows = await tx<CachedPatientRecord[]>(store, "readonly", s => s.getAll(), []);
-  return (rows ?? []).map(r => r.data as { id: string });
+async function cachedAll(store: string, ownerId: string): Promise<{ id: string }[]> {
+  const rows = await tx<CachedRecord[]>(store, "readonly", s => s.getAll(), []);
+  return (rows ?? []).filter(row => row.ownerId === ownerId).map(row => row.data);
 }
 
-export async function cachedReferralsPutMany(items: { id: string }[]): Promise<void> {
-  return cachedPutMany(REFERRALS, items);
+export async function cachedPatientsPutMany(ownerId: string, items: { id: string }[]): Promise<void> {
+  return cachedPutMany(PATIENTS, ownerId, items);
 }
-export async function cachedReferralsAll(): Promise<{ id: string }[]> {
-  return cachedAll(REFERRALS);
+export async function cachedPatientsAll(ownerId: string): Promise<{ id: string }[]> {
+  return cachedAll(PATIENTS, ownerId);
 }
-export async function cachedFollowupsPutMany(items: { id: string }[]): Promise<void> {
-  return cachedPutMany(FOLLOWUPS, items);
+export async function cachedReferralsPutMany(ownerId: string, items: { id: string }[]): Promise<void> {
+  return cachedPutMany(REFERRALS, ownerId, items);
 }
-export async function cachedFollowupsAll(): Promise<{ id: string }[]> {
-  return cachedAll(FOLLOWUPS);
+export async function cachedReferralsAll(ownerId: string): Promise<{ id: string }[]> {
+  return cachedAll(REFERRALS, ownerId);
+}
+export async function cachedFollowupsPutMany(ownerId: string, items: { id: string }[]): Promise<void> {
+  return cachedPutMany(FOLLOWUPS, ownerId, items);
+}
+export async function cachedFollowupsAll(ownerId: string): Promise<{ id: string }[]> {
+  return cachedAll(FOLLOWUPS, ownerId);
 }
 
 /* ----------------------------------------------------------------- metadata */

@@ -37,7 +37,21 @@ class Settings(BaseSettings):
     triage_temp_critical: float = 39.5
     triage_rr_high: int = 24
     triage_hr_high: int = 120
-    triage_rule_version: str = "respiratory-v1.2"
+    # Selected WHO/ICRC/MSF IITT thresholds, ages >=12. Strict < / > for
+    # vital signs; pregnancy blood pressure uses >=. Local workflow floors.
+    triage_hr_red_low: int = 50
+    triage_hr_red_high: int = 150
+    triage_hr_review_low: int = 60
+    triage_hr_review_high: int = 130
+    triage_rr_review_low: int = 10
+    triage_rr_review_high: int = 30
+    triage_temp_review_low: float = 36.
+    triage_temp_review_high: float = 39.
+    triage_pregnancy_systolic_red: int = 160
+    triage_pregnancy_diastolic_red: int = 110
+    triage_rule_version: str = "respiratory-v1.4-guardrails"
+    lampang_service_url: str = ""
+    lampang_service_token: str = ""
 
     # Integration placeholders — dev-null providers until real credentials exist
     sms_provider: str = "dev-null"

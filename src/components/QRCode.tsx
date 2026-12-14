@@ -32,7 +32,7 @@ export function QRCode({ value, size = 200, label, errorCorrectionLevel = "M" }:
       margin: 2,
       errorCorrectionLevel,
       color: {
-        dark: "#0a2b24",
+        dark: "#351b10",
         light: "#ffffff",
       },
     })

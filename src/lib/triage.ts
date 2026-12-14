@@ -1,16 +1,16 @@
 /**
  * RAKSHA AI-assisted preliminary risk assessment.
- * Transparent, deterministic rule-set — thresholds are configurable HERE and nowhere else.
+ * Provisional offline rule-set; the server computes authoritative workflow risk.
  * The engine never produces a diagnosis; it surfaces observed risk signals and
  * recommends a level of care. A qualified clinician always makes the final decision.
  */
-import type { RiskLevel, TriageFactor } from "./types";
+import type { RiskLevel, TriageFactor, MentalStatus, Presence, LampangIntake } from "./types";
 
 export const TRIAGE_THRESHOLDS = {
   spo2Critical: 90,
   spo2High: 94,
-  tempHighF: 100.4,
-  tempVeryHighF: 102.5,
+  tempHighC: 38,
+  tempVeryHighC: 39.2,
   hrHigh: 120,
   hrElevated: 105,
   hrLow: 45,
@@ -22,15 +22,26 @@ export const TRIAGE_THRESHOLDS = {
   rrHigh: 28,
   ageInfant: 1,
   ageElder: 65,
+  hrRedLow: 50, hrRedHigh: 150, hrReviewLow: 60, hrReviewHigh: 130,
+  rrReviewLow: 10, rrReviewHigh: 30,
+  tempReviewLowC: 36, tempReviewHighC: 39,
+  pregnancySysRed: 160, pregnancyDiaRed: 110,
 };
 
-export const RULE_VERSION = "RAKSHA-TRIAGE v1.3.0 · deterministic rule-set";
+export const RULE_VERSION = "RAKSHA-TRIAGE v1.6.0 · clinical guardrails offline rules";
 
 export interface TriageInput {
   symptoms: string[];
   sys?: number; dia?: number; temp?: number; spo2?: number; hr?: number; rr?: number;
   age: number; pregnant?: boolean; conditions: string[];
-  severity: "MILD" | "MODERATE" | "SEVERE";
+  severity?: "MILD" | "MODERATE" | "SEVERE";
+  chiefComplaint?: string;
+  painScore?: number;
+  painPresent?: Presence;
+  mentalStatus?: MentalStatus;
+  injury?: Presence;
+  researchModel?: "KTAS" | "LAMPANG_ESI";
+  esiIntake?: LampangIntake;
 }
 
 export interface TriageResult {
@@ -71,15 +82,35 @@ export function assessRisk(input: TriageInput): TriageResult {
   const norm = input.symptoms.map(s => s.toLowerCase());
   const has = (...keys: string[]) => norm.some(s => keys.some(k => s.includes(k)));
 
+  // Selected IITT adult/older-child vital criteria (https://www.who.int/tools/triage).
+  // Local workflow floors; these never assign a learned KTAS level.
+  const adult = input.age >= 12;
+  const hrGuard = adult && input.hr !== undefined && (input.hr < T.hrReviewLow || input.hr > T.hrReviewHigh);
+  const tempGuard = adult && input.temp !== undefined && (input.temp < T.tempReviewLowC || input.temp > T.tempReviewHighC);
+  const rrGuard = adult && input.rr !== undefined && (input.rr < T.rrReviewLow || input.rr > T.rrReviewHigh);
+  if (hrGuard && input.hr !== undefined) {
+    const red = input.hr < T.hrRedLow || input.hr > T.hrRedHigh;
+    factors.push({ code: red ? "IITT_HR_RED" : "IITT_HR_REVIEW", label: "Abnormal heart rate",
+      detail: `Heart rate ${input.hr}/min requires immediate clinician review.`, severity: red ? "critical" : "high" });
+  }
+  if (tempGuard) factors.push({ code: "IITT_TEMP_REVIEW", label: "Abnormal temperature",
+    detail: `Temperature ${input.temp}°C requires immediate clinician review.`, severity: "high" });
+  if (rrGuard) factors.push({ code: "IITT_RR_REVIEW", label: "Abnormal breathing rate",
+    detail: `Respiratory rate ${input.rr}/min requires immediate clinician review.`, severity: "high" });
+  if (adult && input.pregnant && ((input.sys !== undefined && input.sys >= T.pregnancySysRed)
+      || (input.dia !== undefined && input.dia >= T.pregnancyDiaRed)))
+    factors.push({ code: "IITT_PREGNANCY_BP_RED", label: "Severe blood pressure in pregnancy",
+      detail: "Emergency obstetric review required.", severity: "critical" });
+
   if (input.spo2 !== undefined && input.spo2 > 0) {
     if (input.spo2 < T.spo2Critical) factors.push({ label: "Very low oxygen saturation", detail: `SpO₂ ${input.spo2}% is below ${T.spo2Critical}%.`, severity: "critical" });
     else if (input.spo2 < T.spo2High) factors.push({ label: "Low oxygen saturation", detail: `SpO₂ ${input.spo2}% is below ${T.spo2High}%.`, severity: "high" });
   }
-  if (input.temp !== undefined && input.temp > 0) {
-    if (input.temp >= T.tempVeryHighF) factors.push({ label: "High-grade fever", detail: `Temperature ${input.temp}°F exceeds ${T.tempVeryHighF}°F.`, severity: "high" });
-    else if (input.temp >= T.tempHighF) factors.push({ label: "Elevated temperature", detail: `Temperature ${input.temp}°F exceeds ${T.tempHighF}°F.`, severity: "warn" });
+  if (!tempGuard && input.temp !== undefined && input.temp > 0) {
+    if (input.temp >= T.tempVeryHighC) factors.push({ label: "High-grade fever", detail: `Temperature ${input.temp}°C exceeds ${T.tempVeryHighC}°C.`, severity: "high" });
+    else if (input.temp >= T.tempHighC) factors.push({ label: "Elevated temperature", detail: `Temperature ${input.temp}°C exceeds ${T.tempHighC}°C.`, severity: "warn" });
   }
-  if (input.hr !== undefined && input.hr > 0) {
+  if (!hrGuard && input.hr !== undefined && input.hr > 0) {
     if (input.hr > T.hrHigh) factors.push({ label: "Markedly fast heart rate", detail: `Heart rate ${input.hr}/min exceeds ${T.hrHigh}/min.`, severity: "high" });
     else if (input.hr > T.hrElevated) factors.push({ label: "Elevated heart rate", detail: `Heart rate ${input.hr}/min exceeds ${T.hrElevated}/min.`, severity: "warn" });
     else if (input.hr < T.hrLow) factors.push({ label: "Very slow heart rate", detail: `Heart rate ${input.hr}/min is below ${T.hrLow}/min.`, severity: "high" });
@@ -92,7 +123,7 @@ export function assessRisk(input: TriageInput): TriageResult {
     else if (input.sys < T.sysLow)
       factors.push({ label: "Low blood pressure", detail: `Systolic ${input.sys} mmHg is below ${T.sysLow}.`, severity: "high" });
   }
-  if (input.rr !== undefined && input.rr > 0 && input.rr > T.rrHigh)
+  if (!rrGuard && input.rr !== undefined && input.rr > 0 && input.rr > T.rrHigh)
     factors.push({ label: "Fast breathing rate", detail: `Respiratory rate ${input.rr}/min exceeds ${T.rrHigh}/min.`, severity: "high" });
 
   for (const rule of SYMPTOM_RULES) {
@@ -105,7 +136,14 @@ export function assessRisk(input: TriageInput): TriageResult {
   if (input.conditions.some(c => /diabet|hypertens|heart|asthma|copd|kidney/i.test(c)) && factors.length > 0)
     factors.push({ label: "Pre-existing condition", detail: `Known ${input.conditions.filter(c => /diabet|hypertens|heart|asthma|copd|kidney/i.test(c)).join(", ")} may worsen outcomes.`, severity: "warn" });
 
+  // Include every warning BEFORE counting severities and choosing the level.
+  if (input.dia !== undefined && input.dia > 0 && input.dia < 40)
+    factors.push({ label: "Very low diastolic pressure", detail: `Diastolic ${input.dia} mmHg is abnormally low.`, severity: "high" });
   const sev = { critical: 0, high: 0, warn: 0, info: 0 };
+  if (input.mentalStatus === "UNRESPONSIVE")
+    factors.push({ label: "Unresponsive mental status", detail: "Emergency clinician assessment required.", severity: "critical" });
+  else if (input.mentalStatus === "VOICE" || input.mentalStatus === "PAIN")
+    factors.push({ label: "Altered consciousness", detail: "Responds only to voice/pain; urgent clinician review required.", severity: "high" });
   factors.forEach(f => { sev[f.severity] += 1; });
 
   let level: RiskLevel = "LOW";
@@ -123,12 +161,6 @@ export function assessRisk(input: TriageInput): TriageResult {
     if (level === "MEDIUM") level = "HIGH";
     // HIGH stays HIGH (elderly escalation already reflected in factors); CRITICAL never downgrades.
   }
-
-  // Low RR / low diastolic are also abnormal — flag them (previously ignored).
-  if (input.rr !== undefined && input.rr > 0 && input.rr < 10)
-    factors.push({ label: "Very slow breathing rate", detail: `Respiratory rate ${input.rr}/min is abnormally low.`, severity: "high" });
-  if (input.dia !== undefined && input.dia > 0 && input.dia < 40)
-    factors.push({ label: "Very low diastolic pressure", detail: `Diastolic ${input.dia} mmHg is abnormally low.`, severity: "high" });
 
   if (factors.length === 0) factors.push({ label: "No risk signals detected", detail: "Reported observations are within configured normal ranges.", severity: "info" });
 

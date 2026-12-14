@@ -1,0 +1,8 @@
+import type { ReactNode } from "react";
+import type { Role } from "../lib/types";
+import { Activity, ClipboardList, HeartPulse, Building2, Users, ShieldCheck } from "lucide-react";
+import "./dashboard.css";
+const roleInfo: Record<Role, {label:string; note:string; icon:typeof Activity}> = {
+ ASHA:{label:"Community care",note:"Register, assess and coordinate care in the field.",icon:HeartPulse}, ANM:{label:"Field health services",note:"Manage visits and follow-up care.",icon:HeartPulse}, PHC_STAFF:{label:"Facility intake",note:"Coordinate patient records and arrival.",icon:ClipboardList}, PHC_DOCTOR:{label:"Primary care",note:"Review assessments and manage referrals.",icon:Activity}, CHC_DOCTOR:{label:"Community health centre",note:"Coordinate consultation, treatment and escalation.",icon:Building2}, SPECIALIST:{label:"Specialist care",note:"Review cases and document treatment outcomes.",icon:Activity}, PATIENT:{label:"My health",note:"Your appointments, records and care journey.",icon:HeartPulse}, DISTRICT_ADMIN:{label:"District operations",note:"Monitor the network, staffing and referral performance.",icon:Users}
+};
+export function DashboardHeader({role,eyebrow,title,compact,children}:{role:Role;eyebrow?:string;title:string;compact?:boolean;children?:ReactNode}){const info=roleInfo[role];return <header className="dashboard-header" data-role={role} data-compact={compact||undefined}><div className="dashboard-header__copy"><p className="dashboard-header__context">{info.label}{eyebrow ? ` / ${eyebrow}` : ""}</p><h1 className="dashboard-header__title">{title}</h1><p className="mt-2 text-sm text-slate-600">{info.note}</p></div>{children && <div className="dashboard-header__actions">{children}</div>}</header>;}

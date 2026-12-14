@@ -60,20 +60,14 @@ else
   echo "[boot] Skipping demo seed (RAKSHA_SEED_DEMO!=true)."
 fi
 
-# First-run ML triage model training (only if no artifact is present). The
-# synthetic, clearly-labelled dev dataset is used. A failure here never blocks
-# startup — the API transparently falls back to the rule-based engine.
-# Never train prod on synthetic data: require explicit opt-in.
-if [ ! -f ml/models/triage_model.joblib ]; then
-  if [ "${RAKSHA_TRAIN_SYNTHETIC:-false}" = "true" ]; then
-    echo "[boot] No ML triage model found — training on the synthetic set (first run only)..."
-    python -m ml.training.train --synthetic \
-      || echo "[boot] WARNING: ML training failed — the rule-based fallback will serve triage."
-  else
-    echo "[boot] No ML model found — synthetic training disabled (RAKSHA_TRAIN_SYNTHETIC!=true); using rule fallback."
-  fi
+# Explicit research training opt-in. Models must be trained with the serving
+# environment's sklearn version. Workflow risk remains rule-based in all modes.
+if [ "${RAKSHA_TRAIN_KTAS:-false}" = "true" ]; then
+  echo "[boot] Training native five-level KTAS research model..."
+  python -m ml.training.train \
+    || echo "[boot] WARNING: KTAS training failed; workflow rules remain active."
 else
-  echo "[boot] ML triage model already present — skipping training."
+  echo "[boot] KTAS training disabled; loading compatible artifact if available."
 fi
 
 echo "[boot] Starting Uvicorn on 0.0.0.0:8000"

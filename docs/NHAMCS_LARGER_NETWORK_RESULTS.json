@@ -1,0 +1,1888 @@
+{
+  "reviewed_on": "2026-11-04",
+  "dataset": "CDC/NCHS NHAMCS ED public-use files, 2019-2022",
+  "source_url": "https://www.cdc.gov/nchs/nhamcs/documentation/index.html",
+  "data_sha256": "3c9eec27be155fa554ad37554a2bd0197933f8b378ed8ce787a42848b20d0c62",
+  "target": "nhamcs_immediacy",
+  "label_scale": "NHAMCS_IMMEDR",
+  "label_names": {
+    "1": "Immediate",
+    "2": "Emergent",
+    "3": "Urgent",
+    "4": "Semi-urgent",
+    "5": "Nonurgent"
+  },
+  "feature_names": [
+    "age",
+    "spo2",
+    "respiratory_rate",
+    "temperature",
+    "heart_rate",
+    "systolic",
+    "diastolic",
+    "pain_score",
+    "reason_1",
+    "reason_2",
+    "reason_3"
+  ],
+  "specs_fixed_before_run": [
+    {
+      "id": "small_relu_reference",
+      "layers": [
+        32,
+        16
+      ],
+      "activation": "relu",
+      "balance": 0.5,
+      "family": "neural_network",
+      "solver": "adam",
+      "weight_cap": 4.0,
+      "max_epochs": 150,
+      "patience": 15
+    },
+    {
+      "id": "large_he_sqrt_weights",
+      "layers": [
+        128,
+        64
+      ],
+      "activation": "relu",
+      "balance": 0.0,
+      "initialization": "he_normal",
+      "weight_power": 0.5,
+      "family": "neural_network",
+      "solver": "adam",
+      "weight_cap": 4.0,
+      "max_epochs": 150,
+      "patience": 15
+    },
+    {
+      "id": "deep_he_urgent_weights",
+      "layers": [
+        256,
+        128,
+        64
+      ],
+      "activation": "relu",
+      "balance": 0.0,
+      "initialization": "he_normal",
+      "weight_power": 0.5,
+      "urgent_weight": 1.5,
+      "alpha": 0.3,
+      "lr": 0.0005,
+      "family": "neural_network",
+      "solver": "adam",
+      "weight_cap": 4.0,
+      "max_epochs": 150,
+      "patience": 15
+    },
+    {
+      "id": "large_tanh_clinical_weights",
+      "layers": [
+        128,
+        64
+      ],
+      "activation": "tanh",
+      "balance": 0.0,
+      "weight_power": 0.5,
+      "clinical_signals": true,
+      "lr": 0.0005,
+      "family": "neural_network",
+      "solver": "adam",
+      "weight_cap": 4.0,
+      "max_epochs": 150,
+      "patience": 15
+    }
+  ],
+  "seed": 42,
+  "exploratory_repeat_of_previous_test_year": true,
+  "runtime": {
+    "python": "3.14.0",
+    "scikit_learn": "1.8.0",
+    "numpy": "2.3.4",
+    "pandas": "2.3.3"
+  },
+  "split": {
+    "initial_training_years": [
+      2019,
+      2020
+    ],
+    "initial_training_rows": 18681,
+    "validation_year": 2021,
+    "validation_rows": 8939,
+    "final_refit_years": [
+      2019,
+      2020,
+      2021
+    ],
+    "final_refit_rows": 27620,
+    "test_year": 2022,
+    "test_rows": 8411,
+    "test_class_counts": {
+      "1": 130,
+      "2": 1434,
+      "3": 4612,
+      "4": 2014,
+      "5": 221
+    },
+    "test_hospital_codes": 147,
+    "test_rows_with_exact_past_intake_signature": 0,
+    "encounter_id_overlap": 0,
+    "stable_patient_or_crossyear_hospital_independence_established": false
+  },
+  "selection_before_test": {
+    "selected_id": "deep_he_urgent_weights",
+    "objective": "0.4 macro-F1 + 0.3 exact accuracy + 0.3 recall of immediate/emergent levels 1/2",
+    "selection_year": 2021,
+    "rankings": [
+      {
+        "spec": {
+          "id": "deep_he_urgent_weights",
+          "layers": [
+            256,
+            128,
+            64
+          ],
+          "activation": "relu",
+          "balance": 0.0,
+          "initialization": "he_normal",
+          "weight_power": 0.5,
+          "urgent_weight": 1.5,
+          "alpha": 0.3,
+          "lr": 0.0005,
+          "family": "neural_network",
+          "solver": "adam",
+          "weight_cap": 4.0,
+          "max_epochs": 150,
+          "patience": 15
+        },
+        "selection_score": 0.48350450989479965,
+        "validation_metrics": {
+          "accuracy": 0.5097,
+          "macro_f1": 0.3581,
+          "balanced_accuracy": 0.3741,
+          "prediction_counts": {
+            "1": 86,
+            "2": 2801,
+            "3": 3525,
+            "4": 2360,
+            "5": 167
+          },
+          "ordinal_mae": 0.5899,
+          "quadratic_weighted_kappa": 0.3715,
+          "per_class": {
+            "1": {
+              "precision": 0.2326,
+              "recall": 0.0971,
+              "f1": 0.137,
+              "support": 206
+            },
+            "2": {
+              "precision": 0.3388,
+              "recall": 0.6256,
+              "f1": 0.4396,
+              "support": 1517
+            },
+            "3": {
+              "precision": 0.6982,
+              "recall": 0.5002,
+              "f1": 0.5828,
+              "support": 4920
+            },
+            "4": {
+              "precision": 0.4648,
+              "recall": 0.5439,
+              "f1": 0.5013,
+              "support": 2017
+            },
+            "5": {
+              "precision": 0.1737,
+              "recall": 0.1039,
+              "f1": 0.13,
+              "support": 279
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "matrix": [
+              [
+                20,
+                95,
+                46,
+                44,
+                1
+              ],
+              [
+                12,
+                949,
+                406,
+                140,
+                10
+              ],
+              [
+                38,
+                1413,
+                2461,
+                955,
+                53
+              ],
+              [
+                12,
+                279,
+                555,
+                1097,
+                74
+              ],
+              [
+                4,
+                65,
+                57,
+                124,
+                29
+              ]
+            ]
+          },
+          "multiclass_brier_score": 0.6137,
+          "log_loss": 1.1358,
+          "probabilities_calibrated": false,
+          "immediate_emergent_recall": 0.6245,
+          "immediate_emergent_precision": 0.3727,
+          "less_urgent_prediction_rate": 0.204,
+          "immediate_emergent_roc_auc": 0.7508655879177375,
+          "immediate_emergent_average_precision": 0.43058177142547305,
+          "label_scale": "NHAMCS_IMMEDR",
+          "target": "nhamcs_immediacy"
+        }
+      },
+      {
+        "spec": {
+          "id": "large_tanh_clinical_weights",
+          "layers": [
+            128,
+            64
+          ],
+          "activation": "tanh",
+          "balance": 0.0,
+          "weight_power": 0.5,
+          "clinical_signals": true,
+          "lr": 0.0005,
+          "family": "neural_network",
+          "solver": "adam",
+          "weight_cap": 4.0,
+          "max_epochs": 150,
+          "patience": 15
+        },
+        "selection_score": 0.43875132404518025,
+        "validation_metrics": {
+          "accuracy": 0.5496,
+          "macro_f1": 0.3686,
+          "balanced_accuracy": 0.3659,
+          "prediction_counts": {
+            "1": 68,
+            "2": 1499,
+            "3": 4528,
+            "4": 2641,
+            "5": 203
+          },
+          "ordinal_mae": 0.5352,
+          "quadratic_weighted_kappa": 0.3739,
+          "per_class": {
+            "1": {
+              "precision": 0.2794,
+              "recall": 0.0922,
+              "f1": 0.1387,
+              "support": 206
+            },
+            "2": {
+              "precision": 0.4196,
+              "recall": 0.4146,
+              "f1": 0.4171,
+              "support": 1517
+            },
+            "3": {
+              "precision": 0.6725,
+              "recall": 0.6189,
+              "f1": 0.6446,
+              "support": 4920
+            },
+            "4": {
+              "precision": 0.4498,
+              "recall": 0.589,
+              "f1": 0.5101,
+              "support": 2017
+            },
+            "5": {
+              "precision": 0.1576,
+              "recall": 0.1147,
+              "f1": 0.1328,
+              "support": 279
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "matrix": [
+              [
+                19,
+                61,
+                69,
+                47,
+                10
+              ],
+              [
+                17,
+                629,
+                672,
+                190,
+                9
+              ],
+              [
+                21,
+                690,
+                3045,
+                1087,
+                77
+              ],
+              [
+                8,
+                87,
+                659,
+                1188,
+                75
+              ],
+              [
+                3,
+                32,
+                83,
+                129,
+                32
+              ]
+            ]
+          },
+          "multiclass_brier_score": 0.5773,
+          "log_loss": 1.0814,
+          "probabilities_calibrated": false,
+          "immediate_emergent_recall": 0.4214,
+          "immediate_emergent_precision": 0.4633,
+          "less_urgent_prediction_rate": 0.257,
+          "immediate_emergent_roc_auc": 0.7611024800758744,
+          "immediate_emergent_average_precision": 0.45102238253127286,
+          "label_scale": "NHAMCS_IMMEDR",
+          "target": "nhamcs_immediacy"
+        }
+      },
+      {
+        "spec": {
+          "id": "large_he_sqrt_weights",
+          "layers": [
+            128,
+            64
+          ],
+          "activation": "relu",
+          "balance": 0.0,
+          "initialization": "he_normal",
+          "weight_power": 0.5,
+          "family": "neural_network",
+          "solver": "adam",
+          "weight_cap": 4.0,
+          "max_epochs": 150,
+          "patience": 15
+        },
+        "selection_score": 0.4298795264172931,
+        "validation_metrics": {
+          "accuracy": 0.5636,
+          "macro_f1": 0.3682,
+          "balanced_accuracy": 0.3631,
+          "prediction_counts": {
+            "1": 70,
+            "2": 1219,
+            "3": 4694,
+            "4": 2827,
+            "5": 129
+          },
+          "ordinal_mae": 0.5133,
+          "quadratic_weighted_kappa": 0.3847,
+          "per_class": {
+            "1": {
+              "precision": 0.2571,
+              "recall": 0.0874,
+              "f1": 0.1304,
+              "support": 206
+            },
+            "2": {
+              "precision": 0.4619,
+              "recall": 0.3711,
+              "f1": 0.4115,
+              "support": 1517
+            },
+            "3": {
+              "precision": 0.6749,
+              "recall": 0.6439,
+              "f1": 0.659,
+              "support": 4920
+            },
+            "4": {
+              "precision": 0.4475,
+              "recall": 0.6272,
+              "f1": 0.5223,
+              "support": 2017
+            },
+            "5": {
+              "precision": 0.186,
+              "recall": 0.086,
+              "f1": 0.1176,
+              "support": 279
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "matrix": [
+              [
+                18,
+                52,
+                80,
+                48,
+                8
+              ],
+              [
+                19,
+                563,
+                725,
+                203,
+                7
+              ],
+              [
+                23,
+                525,
+                3168,
+                1158,
+                46
+              ],
+              [
+                7,
+                58,
+                643,
+                1265,
+                44
+              ],
+              [
+                3,
+                21,
+                78,
+                153,
+                24
+              ]
+            ]
+          },
+          "multiclass_brier_score": 0.5662,
+          "log_loss": 1.0607,
+          "probabilities_calibrated": false,
+          "immediate_emergent_recall": 0.3784,
+          "immediate_emergent_precision": 0.5058,
+          "less_urgent_prediction_rate": 0.2652,
+          "immediate_emergent_roc_auc": 0.7633439844133049,
+          "immediate_emergent_average_precision": 0.4598990725761086,
+          "label_scale": "NHAMCS_IMMEDR",
+          "target": "nhamcs_immediacy"
+        }
+      },
+      {
+        "spec": {
+          "id": "small_relu_reference",
+          "layers": [
+            32,
+            16
+          ],
+          "activation": "relu",
+          "balance": 0.5,
+          "family": "neural_network",
+          "solver": "adam",
+          "weight_cap": 4.0,
+          "max_epochs": 150,
+          "patience": 15
+        },
+        "selection_score": 0.42887370981443396,
+        "validation_metrics": {
+          "accuracy": 0.5135,
+          "macro_f1": 0.3536,
+          "balanced_accuracy": 0.3832,
+          "prediction_counts": {
+            "1": 467,
+            "2": 1280,
+            "3": 4497,
+            "4": 1923,
+            "5": 772
+          },
+          "ordinal_mae": 0.6387,
+          "quadratic_weighted_kappa": 0.3283,
+          "per_class": {
+            "1": {
+              "precision": 0.0878,
+              "recall": 0.199,
+              "f1": 0.1218,
+              "support": 206
+            },
+            "2": {
+              "precision": 0.4313,
+              "recall": 0.3639,
+              "f1": 0.3947,
+              "support": 1517
+            },
+            "3": {
+              "precision": 0.6727,
+              "recall": 0.6148,
+              "f1": 0.6425,
+              "support": 4920
+            },
+            "4": {
+              "precision": 0.4623,
+              "recall": 0.4408,
+              "f1": 0.4513,
+              "support": 2017
+            },
+            "5": {
+              "precision": 0.1075,
+              "recall": 0.2975,
+              "f1": 0.1579,
+              "support": 279
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "matrix": [
+              [
+                41,
+                44,
+                70,
+                36,
+                15
+              ],
+              [
+                129,
+                552,
+                631,
+                123,
+                82
+              ],
+              [
+                207,
+                597,
+                3025,
+                799,
+                292
+              ],
+              [
+                77,
+                63,
+                688,
+                889,
+                300
+              ],
+              [
+                13,
+                24,
+                83,
+                76,
+                83
+              ]
+            ]
+          },
+          "multiclass_brier_score": 0.6182,
+          "log_loss": 1.1746,
+          "probabilities_calibrated": false,
+          "immediate_emergent_recall": 0.4446,
+          "immediate_emergent_precision": 0.4385,
+          "less_urgent_prediction_rate": 0.2676,
+          "immediate_emergent_roc_auc": 0.7467535225133288,
+          "immediate_emergent_average_precision": 0.41518643786963183,
+          "label_scale": "NHAMCS_IMMEDR",
+          "target": "nhamcs_immediacy"
+        }
+      }
+    ],
+    "test_year_used_for_selection": false
+  },
+  "majority_test_baseline": {
+    "accuracy": 0.5483,
+    "macro_f1": 0.1417,
+    "balanced_accuracy": 0.2,
+    "prediction_counts": {
+      "1": 0,
+      "2": 0,
+      "3": 8411,
+      "4": 0,
+      "5": 0
+    },
+    "ordinal_mae": 0.4934,
+    "quadratic_weighted_kappa": 0.0,
+    "per_class": {
+      "1": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 130
+      },
+      "2": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1434
+      },
+      "3": {
+        "precision": 0.5483,
+        "recall": 1.0,
+        "f1": 0.7083,
+        "support": 4612
+      },
+      "4": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 2014
+      },
+      "5": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 221
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "matrix": [
+        [
+          0,
+          0,
+          130,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1434,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          4612,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2014,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          221,
+          0,
+          0
+        ]
+      ]
+    },
+    "immediate_emergent_recall": 0.0,
+    "immediate_emergent_precision": 0.0,
+    "less_urgent_prediction_rate": 0.1859,
+    "label_scale": "NHAMCS_IMMEDR",
+    "target": "nhamcs_immediacy",
+    "predicted_class": "3"
+  },
+  "results": [
+    {
+      "spec": {
+        "id": "deep_he_urgent_weights",
+        "layers": [
+          256,
+          128,
+          64
+        ],
+        "activation": "relu",
+        "balance": 0.0,
+        "initialization": "he_normal",
+        "weight_power": 0.5,
+        "urgent_weight": 1.5,
+        "alpha": 0.3,
+        "lr": 0.0005,
+        "family": "neural_network",
+        "solver": "adam",
+        "weight_cap": 4.0,
+        "max_epochs": 150,
+        "patience": 15
+      },
+      "selected_on_validation": true,
+      "test_metrics": {
+        "accuracy": 0.5641,
+        "macro_f1": 0.3794,
+        "balanced_accuracy": 0.3822,
+        "prediction_counts": {
+          "1": 174,
+          "2": 1487,
+          "3": 4566,
+          "4": 2041,
+          "5": 143
+        },
+        "ordinal_mae": 0.5074,
+        "quadratic_weighted_kappa": 0.4096,
+        "per_class": {
+          "1": {
+            "precision": 0.1437,
+            "recall": 0.1923,
+            "f1": 0.1645,
+            "support": 130
+          },
+          "2": {
+            "precision": 0.4378,
+            "recall": 0.454,
+            "f1": 0.4457,
+            "support": 1434
+          },
+          "3": {
+            "precision": 0.6643,
+            "recall": 0.6576,
+            "f1": 0.6609,
+            "support": 4612
+          },
+          "4": {
+            "precision": 0.4963,
+            "recall": 0.503,
+            "f1": 0.4996,
+            "support": 2014
+          },
+          "5": {
+            "precision": 0.1608,
+            "recall": 0.1041,
+            "f1": 0.1264,
+            "support": 221
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "matrix": [
+            [
+              25,
+              40,
+              47,
+              14,
+              4
+            ],
+            [
+              54,
+              651,
+              590,
+              123,
+              16
+            ],
+            [
+              72,
+              684,
+              3033,
+              780,
+              43
+            ],
+            [
+              19,
+              99,
+              826,
+              1013,
+              57
+            ],
+            [
+              4,
+              13,
+              70,
+              111,
+              23
+            ]
+          ]
+        },
+        "multiclass_brier_score": 0.5614,
+        "log_loss": 1.0452,
+        "probabilities_calibrated": false,
+        "immediate_emergent_recall": 0.4923,
+        "immediate_emergent_precision": 0.4636,
+        "less_urgent_prediction_rate": 0.2038,
+        "immediate_emergent_roc_auc": 0.7808907479781876,
+        "immediate_emergent_average_precision": 0.46826652753892817,
+        "label_scale": "NHAMCS_IMMEDR",
+        "target": "nhamcs_immediacy"
+      },
+      "test_cluster_intervals": {
+        "accuracy_95_interval": [
+          0.5468867296081869,
+          0.5806000971192024
+        ],
+        "immediate_emergent_recall_95_interval": [
+          0.4640961786073693,
+          0.5175347849638324
+        ],
+        "method": "1000 masked-hospital-code bootstrap draws, unweighted observed visits; not design-based national intervals",
+        "hospital_codes": 147
+      },
+      "survey_weighted_test_summary": {
+        "accuracy": 0.5752458079292626,
+        "macro_f1": 0.3751039222105909,
+        "interpretation": "PATWT-weighted descriptive test scores, not a national performance claim"
+      },
+      "neural_training": {
+        "architecture": [
+          207,
+          256,
+          128,
+          64,
+          5
+        ],
+        "raw_feature_names": [
+          "age",
+          "spo2",
+          "respiratory_rate",
+          "temperature",
+          "heart_rate",
+          "systolic",
+          "diastolic",
+          "pain_score",
+          "reason_1",
+          "reason_2",
+          "reason_3"
+        ],
+        "text_components": null,
+        "missing_indicators": true,
+        "external_frozen_encoder": false,
+        "clinical_signal_features": false,
+        "weight_initialization": "he_normal",
+        "class_loss_weight_power": 0.5,
+        "class_loss_weight_cap": 4.0,
+        "urgent_class_multiplier": 1.5,
+        "inner_training_class_weights": {
+          "1": 4.0,
+          "2": 1.7244749580602614,
+          "3": 0.6243378799469708,
+          "4": 0.9416275409403917,
+          "5": 2.564953928612151
+        },
+        "full_training_class_weights": {
+          "1": 4.0,
+          "2": 1.7245406580825533,
+          "3": 0.6243284792991664,
+          "4": 0.9416095216215892,
+          "5": 2.565623689211108
+        },
+        "parameter_count": 94725,
+        "hidden_activation": "relu",
+        "output_activation": "softmax",
+        "optimizer": "adam",
+        "learning_rate": 0.0005,
+        "momentum": null,
+        "nesterovs_momentum": null,
+        "l2_alpha": 0.3,
+        "batch_size": 128,
+        "max_epochs": 150,
+        "patience": 15,
+        "minimum_loss_improvement": 0.0001,
+        "validation_fraction": 0.15,
+        "epochs_searched": 26,
+        "selected_epoch": 11,
+        "best_validation_log_loss": 1.0462496230787677,
+        "stopped_early": true,
+        "inner_training_rows": 23477,
+        "inner_validation_rows": 4143,
+        "refit_training_rows": 27620,
+        "class_counts_before_resampling": {
+          "1": 479,
+          "2": 4462,
+          "3": 15131,
+          "4": 6652,
+          "5": 896
+        },
+        "balance_strength": 0.0,
+        "balancing": "Training-only class resampling; 0=original, 0.5=partial, 1=equal classes",
+        "early_stopping_train_loss": [
+          2.200311551357888,
+          1.7963345681083576,
+          1.6248881265767912,
+          1.5314672219782937,
+          1.468389547771603,
+          1.4241232690042158,
+          1.39305624422811,
+          1.365519571281887,
+          1.3421963073313041,
+          1.3231412703409944,
+          1.3078372924191224,
+          1.2901622601362006,
+          1.2789519551052209,
+          1.2657418704963939,
+          1.2563515012735977,
+          1.2429908089381871,
+          1.2365153984023478,
+          1.2230197359085664,
+          1.2156731303065427,
+          1.2014925628558273,
+          1.1947913369759626,
+          1.18445750159319,
+          1.1727594256885188,
+          1.1685902387427751,
+          1.157020950511445,
+          1.1482713126040058
+        ],
+        "validation_log_loss": [
+          1.155641485251582,
+          1.105134763405096,
+          1.0836027621578974,
+          1.0943884968294257,
+          1.0876343642293762,
+          1.0893982166137492,
+          1.0547330770949166,
+          1.0547443039415387,
+          1.060857265762539,
+          1.0480334138757197,
+          1.0462496230787677,
+          1.0878045585927816,
+          1.0799241323638664,
+          1.0725038337388146,
+          1.0534513514854058,
+          1.0706036638797873,
+          1.0790677698642743,
+          1.0648651092957984,
+          1.0761365647766434,
+          1.0865484555011813,
+          1.0765140998973786,
+          1.0959212113960413,
+          1.0826780128946751,
+          1.115101245061164,
+          1.092004862531595,
+          1.0800101149531462
+        ],
+        "full_training_refit_loss": [
+          2.1598835890606596,
+          1.7529114228473879,
+          1.5899152792404057,
+          1.4999415514216314,
+          1.4452078317710992,
+          1.4036766487290788,
+          1.3740440206084117,
+          1.3492639994770455,
+          1.3306419163670191,
+          1.3111932045454968,
+          1.2989538110529968
+        ],
+        "coded_reason_features": [
+          "reason_1",
+          "reason_2",
+          "reason_3"
+        ],
+        "preprocessor": "NHAMCS numeric and categorical reason codes"
+      }
+    },
+    {
+      "spec": {
+        "id": "large_tanh_clinical_weights",
+        "layers": [
+          128,
+          64
+        ],
+        "activation": "tanh",
+        "balance": 0.0,
+        "weight_power": 0.5,
+        "clinical_signals": true,
+        "lr": 0.0005,
+        "family": "neural_network",
+        "solver": "adam",
+        "weight_cap": 4.0,
+        "max_epochs": 150,
+        "patience": 15
+      },
+      "selected_on_validation": false,
+      "test_metrics": {
+        "accuracy": 0.5789,
+        "macro_f1": 0.3844,
+        "balanced_accuracy": 0.3819,
+        "prediction_counts": {
+          "1": 117,
+          "2": 1151,
+          "3": 4442,
+          "4": 2612,
+          "5": 89
+        },
+        "ordinal_mae": 0.4857,
+        "quadratic_weighted_kappa": 0.4241,
+        "per_class": {
+          "1": {
+            "precision": 0.188,
+            "recall": 0.1692,
+            "f1": 0.1781,
+            "support": 130
+          },
+          "2": {
+            "precision": 0.4796,
+            "recall": 0.3849,
+            "f1": 0.4271,
+            "support": 1434
+          },
+          "3": {
+            "precision": 0.6776,
+            "recall": 0.6526,
+            "f1": 0.6649,
+            "support": 4612
+          },
+          "4": {
+            "precision": 0.4858,
+            "recall": 0.6301,
+            "f1": 0.5486,
+            "support": 2014
+          },
+          "5": {
+            "precision": 0.1798,
+            "recall": 0.0724,
+            "f1": 0.1032,
+            "support": 221
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "matrix": [
+            [
+              22,
+              41,
+              50,
+              17,
+              0
+            ],
+            [
+              26,
+              552,
+              670,
+              178,
+              8
+            ],
+            [
+              51,
+              494,
+              3010,
+              1019,
+              38
+            ],
+            [
+              14,
+              56,
+              648,
+              1269,
+              27
+            ],
+            [
+              4,
+              8,
+              64,
+              129,
+              16
+            ]
+          ]
+        },
+        "multiclass_brier_score": 0.5591,
+        "log_loss": 1.0382,
+        "probabilities_calibrated": false,
+        "immediate_emergent_recall": 0.4098,
+        "immediate_emergent_precision": 0.5055,
+        "less_urgent_prediction_rate": 0.2435,
+        "immediate_emergent_roc_auc": 0.7845247998171208,
+        "immediate_emergent_average_precision": 0.4628796116300732,
+        "label_scale": "NHAMCS_IMMEDR",
+        "target": "nhamcs_immediacy"
+      },
+      "test_cluster_intervals": {
+        "accuracy_95_interval": [
+          0.5613129981851531,
+          0.5951112849668538
+        ],
+        "immediate_emergent_recall_95_interval": [
+          0.3817238966894335,
+          0.4414474704149656
+        ],
+        "method": "1000 masked-hospital-code bootstrap draws, unweighted observed visits; not design-based national intervals",
+        "hospital_codes": 147
+      },
+      "survey_weighted_test_summary": {
+        "accuracy": 0.5922545419384959,
+        "macro_f1": 0.37983920704375457,
+        "interpretation": "PATWT-weighted descriptive test scores, not a national performance claim"
+      },
+      "neural_training": {
+        "architecture": [
+          219,
+          128,
+          64,
+          5
+        ],
+        "raw_feature_names": [
+          "age",
+          "spo2",
+          "respiratory_rate",
+          "temperature",
+          "heart_rate",
+          "systolic",
+          "diastolic",
+          "pain_score",
+          "reason_1",
+          "reason_2",
+          "reason_3"
+        ],
+        "text_components": null,
+        "missing_indicators": true,
+        "external_frozen_encoder": false,
+        "clinical_signal_features": true,
+        "weight_initialization": "glorot",
+        "class_loss_weight_power": 0.5,
+        "class_loss_weight_cap": 4.0,
+        "urgent_class_multiplier": 1.0,
+        "inner_training_class_weights": {
+          "1": 3.905526772389146,
+          "2": 1.2793383023401232,
+          "3": 0.6947674360401562,
+          "4": 1.0478495272135655,
+          "5": 2.8542981641516794
+        },
+        "full_training_class_weights": {
+          "1": 3.904847794088224,
+          "2": 1.2794021730898986,
+          "3": 0.6947651910034254,
+          "4": 1.047841866631537,
+          "5": 2.855077241516521
+        },
+        "parameter_count": 36741,
+        "hidden_activation": "tanh",
+        "output_activation": "softmax",
+        "optimizer": "adam",
+        "learning_rate": 0.0005,
+        "momentum": null,
+        "nesterovs_momentum": null,
+        "l2_alpha": 0.1,
+        "batch_size": 128,
+        "max_epochs": 150,
+        "patience": 15,
+        "minimum_loss_improvement": 0.0001,
+        "validation_fraction": 0.15,
+        "epochs_searched": 30,
+        "selected_epoch": 15,
+        "best_validation_log_loss": 1.029179982238722,
+        "stopped_early": true,
+        "inner_training_rows": 23477,
+        "inner_validation_rows": 4143,
+        "refit_training_rows": 27620,
+        "class_counts_before_resampling": {
+          "1": 479,
+          "2": 4462,
+          "3": 15131,
+          "4": 6652,
+          "5": 896
+        },
+        "balance_strength": 0.0,
+        "balancing": "Training-only class resampling; 0=original, 0.5=partial, 1=equal classes",
+        "early_stopping_train_loss": [
+          1.4298602126658824,
+          1.3243463857753983,
+          1.2946142231827487,
+          1.2799681978214625,
+          1.2686007187181068,
+          1.260574692354463,
+          1.254975914115858,
+          1.2494922083796531,
+          1.2440085014309505,
+          1.2411707999077919,
+          1.2374000675010448,
+          1.2339285048778121,
+          1.2305550787200987,
+          1.2269276448277142,
+          1.2243883781875275,
+          1.222624231137283,
+          1.2221318876528637,
+          1.2173559994726277,
+          1.2162047887785652,
+          1.2133663544631836,
+          1.2111313035313145,
+          1.2101530472061306,
+          1.2065514809633116,
+          1.2075070427190464,
+          1.205011240192117,
+          1.2025049037503999,
+          1.2022766525827757,
+          1.2003372264169,
+          1.1998077706892807,
+          1.1962752627534563
+        ],
+        "validation_log_loss": [
+          1.0763623324853102,
+          1.0540731685932296,
+          1.0644487261290312,
+          1.0530014904143392,
+          1.0479435627604758,
+          1.062079740795295,
+          1.056154869348154,
+          1.0394949500043809,
+          1.0465983779197054,
+          1.0464161872386346,
+          1.0475390299603917,
+          1.0449789775284326,
+          1.0538693621069652,
+          1.0486286033949817,
+          1.029179982238722,
+          1.0564961430817754,
+          1.0492334193196122,
+          1.0480675009188287,
+          1.0360769414380047,
+          1.0479843687545538,
+          1.0325564546253079,
+          1.0556420417775576,
+          1.0488666481366762,
+          1.0486228286578307,
+          1.046138311650419,
+          1.042291193407323,
+          1.050750649317084,
+          1.0468807754594514,
+          1.0373240643033121,
+          1.0590881525065459
+        ],
+        "full_training_refit_loss": [
+          1.4190731760414739,
+          1.3171665376132446,
+          1.291025966221769,
+          1.2758679331546652,
+          1.2667322881523786,
+          1.2598084117975599,
+          1.254346276197445,
+          1.2496232108953242,
+          1.244447027366374,
+          1.2396418304167678,
+          1.236955458876149,
+          1.2326834602085064,
+          1.2307886892922233,
+          1.2281923383089917,
+          1.2252558554256567
+        ],
+        "coded_reason_features": [
+          "reason_1",
+          "reason_2",
+          "reason_3"
+        ],
+        "preprocessor": "NHAMCS numeric and categorical reason codes"
+      }
+    },
+    {
+      "spec": {
+        "id": "large_he_sqrt_weights",
+        "layers": [
+          128,
+          64
+        ],
+        "activation": "relu",
+        "balance": 0.0,
+        "initialization": "he_normal",
+        "weight_power": 0.5,
+        "family": "neural_network",
+        "solver": "adam",
+        "weight_cap": 4.0,
+        "max_epochs": 150,
+        "patience": 15
+      },
+      "selected_on_validation": false,
+      "test_metrics": {
+        "accuracy": 0.5515,
+        "macro_f1": 0.3917,
+        "balanced_accuracy": 0.4137,
+        "prediction_counts": {
+          "1": 231,
+          "2": 1676,
+          "3": 3899,
+          "4": 2365,
+          "5": 240
+        },
+        "ordinal_mae": 0.5373,
+        "quadratic_weighted_kappa": 0.413,
+        "per_class": {
+          "1": {
+            "precision": 0.1385,
+            "recall": 0.2462,
+            "f1": 0.1773,
+            "support": 130
+          },
+          "2": {
+            "precision": 0.4135,
+            "recall": 0.4833,
+            "f1": 0.4457,
+            "support": 1434
+          },
+          "3": {
+            "precision": 0.6981,
+            "recall": 0.5902,
+            "f1": 0.6396,
+            "support": 4612
+          },
+          "4": {
+            "precision": 0.4875,
+            "recall": 0.5725,
+            "f1": 0.5266,
+            "support": 2014
+          },
+          "5": {
+            "precision": 0.1625,
+            "recall": 0.1765,
+            "f1": 0.1692,
+            "support": 221
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "matrix": [
+            [
+              32,
+              46,
+              37,
+              13,
+              2
+            ],
+            [
+              70,
+              693,
+              505,
+              140,
+              26
+            ],
+            [
+              89,
+              772,
+              2722,
+              954,
+              75
+            ],
+            [
+              35,
+              141,
+              587,
+              1153,
+              98
+            ],
+            [
+              5,
+              24,
+              48,
+              105,
+              39
+            ]
+          ]
+        },
+        "multiclass_brier_score": 0.5766,
+        "log_loss": 1.0765,
+        "probabilities_calibrated": false,
+        "immediate_emergent_recall": 0.5377,
+        "immediate_emergent_precision": 0.441,
+        "less_urgent_prediction_rate": 0.2254,
+        "immediate_emergent_roc_auc": 0.7864316591693415,
+        "immediate_emergent_average_precision": 0.4795145943218456,
+        "label_scale": "NHAMCS_IMMEDR",
+        "target": "nhamcs_immediacy"
+      },
+      "test_cluster_intervals": {
+        "accuracy_95_interval": [
+          0.5327405149582974,
+          0.5689032764358168
+        ],
+        "immediate_emergent_recall_95_interval": [
+          0.5099052499659081,
+          0.5626899936422058
+        ],
+        "method": "1000 masked-hospital-code bootstrap draws, unweighted observed visits; not design-based national intervals",
+        "hospital_codes": 147
+      },
+      "survey_weighted_test_summary": {
+        "accuracy": 0.5691471785056645,
+        "macro_f1": 0.393841181324342,
+        "interpretation": "PATWT-weighted descriptive test scores, not a national performance claim"
+      },
+      "neural_training": {
+        "architecture": [
+          207,
+          128,
+          64,
+          5
+        ],
+        "raw_feature_names": [
+          "age",
+          "spo2",
+          "respiratory_rate",
+          "temperature",
+          "heart_rate",
+          "systolic",
+          "diastolic",
+          "pain_score",
+          "reason_1",
+          "reason_2",
+          "reason_3"
+        ],
+        "text_components": null,
+        "missing_indicators": true,
+        "external_frozen_encoder": false,
+        "clinical_signal_features": false,
+        "weight_initialization": "he_normal",
+        "class_loss_weight_power": 0.5,
+        "class_loss_weight_cap": 4.0,
+        "urgent_class_multiplier": 1.0,
+        "inner_training_class_weights": {
+          "1": 3.905526772389146,
+          "2": 1.2793383023401232,
+          "3": 0.6947674360401562,
+          "4": 1.0478495272135655,
+          "5": 2.8542981641516794
+        },
+        "full_training_class_weights": {
+          "1": 3.904847794088224,
+          "2": 1.2794021730898986,
+          "3": 0.6947651910034254,
+          "4": 1.047841866631537,
+          "5": 2.855077241516521
+        },
+        "parameter_count": 35205,
+        "hidden_activation": "relu",
+        "output_activation": "softmax",
+        "optimizer": "adam",
+        "learning_rate": 0.001,
+        "momentum": null,
+        "nesterovs_momentum": null,
+        "l2_alpha": 0.1,
+        "batch_size": 128,
+        "max_epochs": 150,
+        "patience": 15,
+        "minimum_loss_improvement": 0.0001,
+        "validation_fraction": 0.15,
+        "epochs_searched": 25,
+        "selected_epoch": 10,
+        "best_validation_log_loss": 1.0266899116519193,
+        "stopped_early": true,
+        "inner_training_rows": 23477,
+        "inner_validation_rows": 4143,
+        "refit_training_rows": 27620,
+        "class_counts_before_resampling": {
+          "1": 479,
+          "2": 4462,
+          "3": 15131,
+          "4": 6652,
+          "5": 896
+        },
+        "balance_strength": 0.0,
+        "balancing": "Training-only class resampling; 0=original, 0.5=partial, 1=equal classes",
+        "early_stopping_train_loss": [
+          1.4832858371352116,
+          1.3274411479502017,
+          1.281251334061016,
+          1.2552027913414643,
+          1.2346025561909104,
+          1.2184440270512236,
+          1.2080474987428347,
+          1.1960494527060388,
+          1.183996366393901,
+          1.1757116206411038,
+          1.1678796732233896,
+          1.156953496079599,
+          1.14983253319817,
+          1.1398973389225862,
+          1.1341474440824888,
+          1.1222240874919365,
+          1.117799327803968,
+          1.1065909585566138,
+          1.0999618702205733,
+          1.0870004346686288,
+          1.081259540279142,
+          1.0713183147175769,
+          1.0614135862215333,
+          1.0596510106617656,
+          1.049443549748608
+        ],
+        "validation_log_loss": [
+          1.098792014946485,
+          1.0642946247737357,
+          1.045327630983214,
+          1.083241271318915,
+          1.0461046667394809,
+          1.0543303051790296,
+          1.0490492597453134,
+          1.0356564454468493,
+          1.04735505604584,
+          1.0266899116519193,
+          1.0352882387339282,
+          1.0509797993174341,
+          1.0717183704072653,
+          1.044867767510705,
+          1.0362009271529447,
+          1.0731890050844306,
+          1.0700582180608162,
+          1.0573570549637268,
+          1.067085978849185,
+          1.0903160863589683,
+          1.0879876684558907,
+          1.1170755799128185,
+          1.072493571009459,
+          1.1106812755871378,
+          1.073556620202353
+        ],
+        "full_training_refit_loss": [
+          1.4648255280064009,
+          1.3169897266832802,
+          1.2751431776181392,
+          1.2490706192552896,
+          1.2328069950438632,
+          1.2195748496605998,
+          1.209044292067264,
+          1.1990977992623384,
+          1.190689973881967,
+          1.1815894725311047
+        ],
+        "coded_reason_features": [
+          "reason_1",
+          "reason_2",
+          "reason_3"
+        ],
+        "preprocessor": "NHAMCS numeric and categorical reason codes"
+      }
+    },
+    {
+      "spec": {
+        "id": "small_relu_reference",
+        "layers": [
+          32,
+          16
+        ],
+        "activation": "relu",
+        "balance": 0.5,
+        "family": "neural_network",
+        "solver": "adam",
+        "weight_cap": 4.0,
+        "max_epochs": 150,
+        "patience": 15
+      },
+      "selected_on_validation": false,
+      "test_metrics": {
+        "accuracy": 0.5071,
+        "macro_f1": 0.3587,
+        "balanced_accuracy": 0.4148,
+        "prediction_counts": {
+          "1": 623,
+          "2": 1374,
+          "3": 3644,
+          "4": 2131,
+          "5": 639
+        },
+        "ordinal_mae": 0.6538,
+        "quadratic_weighted_kappa": 0.3397,
+        "per_class": {
+          "1": {
+            "precision": 0.0642,
+            "recall": 0.3077,
+            "f1": 0.1062,
+            "support": 130
+          },
+          "2": {
+            "precision": 0.4461,
+            "recall": 0.4275,
+            "f1": 0.4366,
+            "support": 1434
+          },
+          "3": {
+            "precision": 0.6948,
+            "recall": 0.549,
+            "f1": 0.6134,
+            "support": 4612
+          },
+          "4": {
+            "precision": 0.4772,
+            "recall": 0.505,
+            "f1": 0.4907,
+            "support": 2014
+          },
+          "5": {
+            "precision": 0.0986,
+            "recall": 0.2851,
+            "f1": 0.1465,
+            "support": 221
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "matrix": [
+            [
+              40,
+              35,
+              37,
+              9,
+              9
+            ],
+            [
+              154,
+              613,
+              466,
+              139,
+              62
+            ],
+            [
+              291,
+              633,
+              2532,
+              881,
+              275
+            ],
+            [
+              123,
+              83,
+              561,
+              1017,
+              230
+            ],
+            [
+              15,
+              10,
+              48,
+              85,
+              63
+            ]
+          ]
+        },
+        "multiclass_brier_score": 0.6242,
+        "log_loss": 1.1616,
+        "probabilities_calibrated": false,
+        "immediate_emergent_recall": 0.5384,
+        "immediate_emergent_precision": 0.4216,
+        "less_urgent_prediction_rate": 0.2548,
+        "immediate_emergent_roc_auc": 0.7626300950590865,
+        "immediate_emergent_average_precision": 0.43144091901853404,
+        "label_scale": "NHAMCS_IMMEDR",
+        "target": "nhamcs_immediacy"
+      },
+      "test_cluster_intervals": {
+        "accuracy_95_interval": [
+          0.4907814491852578,
+          0.5236757408112633
+        ],
+        "immediate_emergent_recall_95_interval": [
+          0.5046842113408444,
+          0.568858775708242
+        ],
+        "method": "1000 masked-hospital-code bootstrap draws, unweighted observed visits; not design-based national intervals",
+        "hospital_codes": 147
+      },
+      "survey_weighted_test_summary": {
+        "accuracy": 0.5182207963661664,
+        "macro_f1": 0.36377314535200983,
+        "interpretation": "PATWT-weighted descriptive test scores, not a national performance claim"
+      },
+      "neural_training": {
+        "architecture": [
+          207,
+          32,
+          16,
+          5
+        ],
+        "raw_feature_names": [
+          "age",
+          "spo2",
+          "respiratory_rate",
+          "temperature",
+          "heart_rate",
+          "systolic",
+          "diastolic",
+          "pain_score",
+          "reason_1",
+          "reason_2",
+          "reason_3"
+        ],
+        "text_components": null,
+        "missing_indicators": true,
+        "external_frozen_encoder": false,
+        "clinical_signal_features": false,
+        "weight_initialization": "glorot",
+        "class_loss_weight_power": 0.0,
+        "class_loss_weight_cap": 4.0,
+        "urgent_class_multiplier": 1.0,
+        "inner_training_class_weights": null,
+        "full_training_class_weights": null,
+        "parameter_count": 7269,
+        "hidden_activation": "relu",
+        "output_activation": "softmax",
+        "optimizer": "adam",
+        "learning_rate": 0.001,
+        "momentum": null,
+        "nesterovs_momentum": null,
+        "l2_alpha": 0.1,
+        "batch_size": 128,
+        "max_epochs": 150,
+        "patience": 15,
+        "minimum_loss_improvement": 0.0001,
+        "validation_fraction": 0.15,
+        "epochs_searched": 28,
+        "selected_epoch": 13,
+        "best_validation_log_loss": 1.134964364794779,
+        "stopped_early": true,
+        "inner_training_rows": 23477,
+        "inner_validation_rows": 4143,
+        "refit_training_rows": 27620,
+        "class_counts_before_resampling": {
+          "1": 479,
+          "2": 4462,
+          "3": 15131,
+          "4": 6652,
+          "5": 896
+        },
+        "balance_strength": 0.5,
+        "balancing": "Training-only class resampling; 0=original, 0.5=partial, 1=equal classes",
+        "early_stopping_train_loss": [
+          1.4955839767788863,
+          1.3120961700379288,
+          1.2600508896488976,
+          1.2239463387380758,
+          1.1867550745153561,
+          1.1544618063858187,
+          1.1227420965617831,
+          1.1053705022707387,
+          1.094003374215607,
+          1.078211583938669,
+          1.0652687152614844,
+          1.0551254177477196,
+          1.047850186230703,
+          1.0323055354507908,
+          1.0265022821779834,
+          1.0268271836091458,
+          1.019519895523247,
+          1.0173134255296736,
+          1.0085032988816645,
+          0.9996518244877411,
+          0.9882884287392857,
+          0.9936883119385889,
+          0.9919354309872707,
+          0.9848272794753781,
+          0.9833670344436852,
+          0.9811994191656173,
+          0.9753327131970855,
+          0.9742220728307415
+        ],
+        "validation_log_loss": [
+          1.2547111716908748,
+          1.1896188264095722,
+          1.1895938291383352,
+          1.2077203301163086,
+          1.1996855879147559,
+          1.1389431435937183,
+          1.1595344719383898,
+          1.1612352586384165,
+          1.1684513802195118,
+          1.1429080704151366,
+          1.1449381075154073,
+          1.183371565773127,
+          1.134964364794779,
+          1.191355793456177,
+          1.1755904018406613,
+          1.1752179867026107,
+          1.1804625597455207,
+          1.2024000638896513,
+          1.2022247765776684,
+          1.1933406851353092,
+          1.1929454104716002,
+          1.1775233001218686,
+          1.1755381271578484,
+          1.1873568964836885,
+          1.1796964236284242,
+          1.1887342744037113,
+          1.1873201221439529,
+          1.2319025161210109
+        ],
+        "full_training_refit_loss": [
+          1.4853691845497816,
+          1.3106348909619443,
+          1.2674048374114755,
+          1.2336043154195715,
+          1.198363218782072,
+          1.172542284514106,
+          1.1464227130888884,
+          1.1294503485754046,
+          1.1162298740588386,
+          1.0962001613912162,
+          1.0910767813082431,
+          1.0763905192163323,
+          1.0672704725757063
+        ],
+        "coded_reason_features": [
+          "reason_1",
+          "reason_2",
+          "reason_3"
+        ],
+        "preprocessor": "NHAMCS numeric and categorical reason codes"
+      }
+    }
+  ],
+  "test_predictions_sha256": "79fe140eeaede1d56476c6b4270bd06f1cd28f517cc5812b33222ca4a77a3be2",
+  "active_artifact_replaced": false,
+  "limitations": [
+    "Native NHAMCS immediacy is not KTAS or ESI; accuracy numbers cannot be compared as the same task.",
+    "Predictive scores concern retained observed US visits aged >=16 with recorded labels and non-imputed age.",
+    "Substantial unknown/no-triage labels are excluded; no labels are fabricated or imputed.",
+    "Year-separated evaluation does not establish separate patients or hospitals; public hospital codes are masked.",
+    "Unweighted primary scores; PATWT summaries and hospital bootstrap are descriptive, not full national survey estimates.",
+    "Coded patient reasons require source coding; no code-to-English-complaint or immediacy-to-KTAS mapping is invented.",
+    "2022 test outcomes never select models. All fixed models' test scores are shown descriptively after selection.",
+    "Source-only research artifacts; no current RAKSHA model, workflow rule or database is replaced.",
+    "2022 was examined in the preceding benchmark. This follow-up is exploratory, not an untouched test."
+  ]
+}
